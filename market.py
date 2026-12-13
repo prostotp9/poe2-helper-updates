@@ -3,6 +3,8 @@
 в окне их меняет «Строгость» и кнопки - и + в фильтре вещи.
 """
 import json
+import treeview as tv
+from build import LIB, cls_of
 from follow import near
 from urllib.parse import quote
 HOST = "https://ru.pathofexile.com/trade2/search/poe2/"
@@ -21,15 +23,21 @@ ATTACK = ["phys", "fire", "cold", "light"]
 # сборка: ((название, категория сайта, вид), ...), броня. Виды: p2/p1 физический урон двуруч/одноруч, d общий урон, c чары, m приспешники, any любые
 OWN = {
  "Воин": ([("Двуручная булава", "weapon.twomace", "p2")], "ar"), "Охотница": ([("Лук", "weapon.bow", "d"), ("Колчан", "armour.quiver", "atk")], "ev"),
- "Охотница2": ([("Лук", "weapon.bow", "p2"), ("Колчан", "armour.quiver", "any")], "ev"), "Копейщица": ([("Копьё", "weapon.spear", "d")], "ev"), "Копейщица2": ([("Копьё", "weapon.spear", "p1")], "ev"),
+ "Охотница2": ([("Лук", "weapon.bow", "p2"), ("Колчан", "armour.quiver", "any")], "ev"), "Копейщица": ([("Копьё", "weapon.spear", "d")], "ev"),
  "Ведьма": ([("Жезл", "weapon.wand", "c"), ("Фокус", "armour.focus", "c")], "es"), "Ведьма2": ([("Скипетр", "weapon.sceptre", "m"), ("Фокус", "armour.focus", "es")], "es"),
  "Чародейка": ([("Посох", "weapon.staff", "c")], "es"), "Чародейка2": ([("Скипетр", "weapon.sceptre", "m"), ("Фокус", "armour.focus", "es")], "es"),
  "Наёмник": ([("Самострел", "weapon.crossbow", "p2")], None), "Наёмник2": ([("Самострел", "weapon.crossbow", "d")], None),
  "Дуэлянт": ([("Одноручный меч", "weapon.onesword", "p1")], None), "Дуэлянт2": ([("Двуручный меч", "weapon.twosword", "p2"), ("Кинжал", "weapon.dagger", "any")], None),
- "Монах": ([("Боевой посох", "weapon.warstaff", "p2")], "ev"), "Монах2": ([("Копьё", "weapon.spear", "d")], "ev"),
+ "Монах2": ([("Копьё", "weapon.spear", "d")], "ev"),
  "Тень": ([("Кинжал", "weapon.dagger", "p1")], "ev"), "Тень2": ([("Ловушка", "weapon.trap", "p1")], "ev"),
- "Друид": ([("Талисман", "weapon.talisman", "p2"), ("Посох", "weapon.staff", "c")], "ar"), "Друид2": ([("Талисман", "weapon.talisman", "p2")], None)}
-CASTER = ("Ведьма", "Чародейка")
+ "Друид": ([("Талисман", "weapon.talisman", "p2"), ("Посох", "weapon.staff", "c")], "ar"), "Друид2": ([("Талисман", "weapon.talisman", "p2")], None), **{k: ([tuple(q) for q in b["own"]], b["arm"]) for k, b in LIB.items()}}
+BARE = {k: q[1] for k, p in tv.PLANS.items() for q in p if tv.NODES[q[0]][3] == "Техника пустой длани" and k in OWN and OWN[k][0][0][0] == "Боевой посох"}      # с какого уровня сборка бьёт голыми руками
+
+
+ICE = ("Чародейка", "Ведьма5", "Тень5")                       # чары холода
+def gun(key): return OWN.get(near(key)) or OWN[cls_of(key)]
+def kind(key): return gun(key)[0][0][2]                      # вид оружия: по нему видно, чары это, приспешники или удары
+def caster(key): return kind(key) in "cm"
 
 
 def step(lvl, *t): return next(v for top, v in t if lvl < top)
@@ -38,17 +46,17 @@ def res(l): return step(l, (12, 0), (25, 12), (40, 25), (65, 40), (999, 60))
 def speed(l): return step(l, (16, 10), (33, 15), (46, 20), (65, 25), (999, 30))
 
 
-def bare(key, lvl): return key == "Монах" and lvl >= 13       # дальше сборка бьёт голыми руками
+def bare(key, lvl): return lvl >= BARE.get(near(key), 999)
 
 
 def slots(key, lvl):
     """Что искать: name, cat, must {свойство: минимум}, some {хотя бы одно из: минимум}, eq {урон, броня: минимум}."""
-    own, arm = OWN.get(near(key)) or OWN[key.rstrip("23")]; out = []
+    own, arm = gun(key); out = []
     if bare(key, lvl): own = []
     add = lambda name, cat, must=(), some=(), eq=(): out.append(dict(name=name, cat=cat, must=dict(must), some=dict(some), eq=dict(eq)))
     for name, cat, kind in own:
         if kind in ("p1", "p2", "d"): add(name, cat, eq={"dps" if kind == "d" else "pdps": round(lvl * (1.3 if kind == "p1" or cat == "weapon.spear" else 2))})
-        elif kind == "c": add(name, cat, some={**({"ice": 1} if key == "Чародейка" else {}), "spell": 1, "sdmg": 10 + round(lvl * (1 if cat == "weapon.staff" else .6)), "cast": 8})
+        elif kind == "c": add(name, cat, some={**({"ice": 1} if key in ICE else {}), "spell": 1, "sdmg": 10 + round(lvl * (1 if cat == "weapon.staff" else .6)), "cast": 8})
         elif kind == "m": add(name, cat, {"minion": 1})
         elif kind == "atk": add(name, cat, some=dict.fromkeys(ATTACK))
         elif kind == "es": add(name, cat, eq={"es": max(5, lvl // 2)})
@@ -56,7 +64,7 @@ def slots(key, lvl):
     L, R = life(lvl), res(lvl); r = {"res": R} if R else {}; both = {"life": L, **r}
     add("Сапоги", "armour.boots", {"speed": speed(lvl), **r})
     for name, cat in (("Нагрудник", "armour.chest"), ("Шлем", "armour.helmet"), ("Перчатки", "armour.gloves")): add(name, cat, both, eq={arm: 1} if arm else {})
-    melee = key.rstrip("23") not in CASTER
+    melee = not caster(key)
     add("Кольцо", "accessory.ring", r if melee else both, dict.fromkeys(ATTACK) if melee else {})
     add("Амулет", "accessory.amulet", both); add("Пояс", "accessory.belt", both)
     return out

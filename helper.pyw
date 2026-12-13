@@ -3,10 +3,10 @@ import ctypes, glob, json, os, queue, subprocess, sys, threading, time, tkinter 
 from ctypes import wintypes
 from route import ZONES, BONUS
 from PIL import Image, ImageDraw, ImageTk
-from build import BUILDS, ALT, FEEL, FILE, PART_TREE, TREE_SRC, base, plan
+from build import BUILDS, FEEL, FILE, LIB, PART_TREE, TREE_SRC, base, cls_of as b_cls, key_of, keys, num, plan
 from bosses import DMG, advice
-import coach, filters, follow, fresh, gear, market, novice, suggest, treeview as tv, why
-from extra import SEARCH, OWN, MAPS, TIERS
+import coach, extra, filters, follow, fresh, gear, market, novice, suggest, treeview as tv, why
+from extra import SEARCH, MAPS, TIERS
 from tracker import Tracker, Log, ZONE, ORDER, TEMP, act_of
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -32,7 +32,14 @@ cut = lambda t, n: t if len(t) <= n else t[:n].rsplit(" ", 1)[0].rstrip(" ,.;") 
 
 
 def many(n, one, few, lot): return lot if 10 < n % 100 < 20 else one if n % 10 == 1 else few if 1 < n % 10 < 5 else lot
-b_cls = lambda key: key.rstrip("23")
+SWAP = {k: (b["swap"][0], tv.PHASES[k], (TREE[k], TREE.pop(b["swap"][1])), (b["own"], b["own2"])) for k, b in LIB.items() if "swap" in b}
+
+
+def phase(lvl):
+    """Сборки, которые с какого-то уровня играют иначе: подставить нынешнее древо и оружие."""
+    for k, (at, plans, trees, own) in SWAP.items(): i = lvl >= at; tv.PLANS[k], TREE[k] = plans[i], trees[i]; market.OWN[k] = ([tuple(q) for q in own[i]], LIB[k]["arm"])
+
+
 bad_weapon = lambda key, g, s: s["cat"].startswith("weapon") and bool(gear.wrong(key, g))
 
 
@@ -106,7 +113,7 @@ class App:
         r.update_idletasks(); self.style(); self.adapt()
         ctypes.windll.dwmapi.DwmSetWindowAttribute(self.h, 33, ctypes.byref(ctypes.c_int(2)), 4)   # скруглённые углы Windows 11
         threading.Thread(target=self.hotkeys, daemon=True).start()
-        self.last = time.time(); self.saved = 0; self.tr.backfill(self.log.find()); follow.sync(); self.follow(not os.path.exists(os.path.join(os.path.dirname(CFG), "builds.json"))); self.draw(); self.loop()
+        self.last = time.time(); self.saved = 0; self.tr.backfill(self.log.find()); self.retire(); follow.sync(); self.follow(not os.path.exists(os.path.join(os.path.dirname(CFG), "builds.json"))); self.draw(); self.loop()
 
     # --- окно: не забирает фокус у игры
     def style(self):
@@ -515,14 +522,23 @@ class App:
         self.bopen = None; self.show("builds" if self.cfg["met"] or c else None)                   # класс известен, теперь сборка
 
     def key(self):
-        """Ключ сборки: класс, а для второй сборки класс с двойкой."""
+        """Ключ сборки: класс и номер, см. build.key_of. Сборки, которой больше нет, тоже нет: берётся первая."""
         h = self.hero(); v = self.variant()                                   # 3 — сборка из файла
-        return h and h + (("3" if h + "3" in FILE else "") if v == 3 else "2" if v else "")
+        k = h and key_of(h, v); return k if not h or k in FILE or k in keys(h) else h
 
     def variant(self):
         """Какая из сборок класса выбрана. Выбор, сделанный до входа в игру, остаётся, когда журнал назовёт класс."""
         c = self.tr.c; mine = self.cfg.get("alt") if self.hero() == self.cfg.get("build") else False
         return c.get("alt", mine) if c and base(c["cls"]) else self.cfg.get("alt")
+
+    def retire(self):
+        """Один раз: сборки под 0.5 убраны, их места заняли другие. Кто играл такой, пусть выберет заново, а не сменит сборку молча."""
+        if self.cfg.get("lib") == 1: return
+        self.cfg["lib"] = 1; hit = False
+        for s, cls in [(c, c.get("build") or base(c["cls"])) for c in self.tr.s["chars"].values()] + [(self.cfg, self.cfg.get("build"))]:
+            if (cls, s.get("alt") or False) in (("Копейщица", True), ("Монах", False)) and s.get("sure", "alt" in s and s is not self.cfg): s["alt"] = s["sure"] = False; hit = True
+        if hit: self.cfg["news"] = self.cfg["news"][-4:] + ["Сборки под 0.5 убраны: Кровоточащее копьё и прежняя Штормовая волна. Выбери новую во вкладке «Умения»"]
+        self.save(); self.save_cfg()
 
     # --- помощник сам советует сборку
     def picked(self):
@@ -543,7 +559,7 @@ class App:
         """Карточка с советом на главном экране."""
         q = self.advice()
         if not q: return
-        k, why_, swap = q; b, now = plan(k), self.key(); rest = k[:-1] if k[-1] == "2" else k + "2"
+        k, why_, swap = q; b, now = plan(k), self.key(); rest = [o for o in keys(self.hero()) if o != k]
         def keep():
             c = self.tr.c; c["stay"] = [now, len(suggest.nodes(self.took()))]; self.save(); self.draw()
         def body(x, w):
@@ -551,8 +567,8 @@ class App:
             self.y = self.text(x, self.y, ("Больше подходит: " if swap else "Советую: ") + b["name"], TXT, 14, True, w)[2]
             self.y = self.text(x, self.y, FEEL[k], TXT, 12.5, w=w)[2]
             self.y = self.text(x, self.y, "Почему: " + why_, DIM, 12.5, w=w)[2] + 1
-            if not swap: self.y = self.text(x, self.y, f"Другая: {plan(rest)['name']}. {FEEL[rest]}", DIM, 12.5, w=w)[2] + 1
-            self.y += 5; self.buttons(x, (("Переключить" if swap else "Играть этой", lambda: self.pickb(k[-1] == "2")), ("Оставить мою", keep) if swap else ("Сравнить", lambda: self.show("builds", None)))); self.y += 24
+            if not swap: self.y = self.text(x, self.y, f"Другая: {plan(rest[0])['name']}. {FEEL[rest[0]]}" if len(rest) == 1 else f"Есть ещё {len(rest)}: " + ", ".join(f"«{plan(o)['name']}»" for o in rest), DIM, 12.5, w=w)[2] + 1
+            self.y += 5; self.buttons(x, (("Переключить" if swap else "Играть этой", lambda: self.pickb(num(k))), ("Оставить мою", keep) if swap else ("Сравнить", lambda: self.show("builds", None)))); self.y += 24
         self.card(body)
 
     def alt(self, on):
@@ -603,7 +619,7 @@ class App:
     # --- сборки из файлов .build: сами появляются, сами обновляются
     def follow(self, first=False):
         """Проверить файлы сборок. True, если что-то поменялось."""
-        lvl = max(1, self.tr.c["lvl"]) if self.tr.c else 1; follow.take(); now = follow.files([*self.files, *self.found]); told = None
+        lvl = max(1, self.tr.c["lvl"]) if self.tr.c else 1; phase(lvl); follow.take(); now = follow.files([*self.files, *self.found]); told = None
         for p in [p for p in self.files if p not in now]: del self.files[p]; told = told or ""
         for p, m in now.items():
             old = self.files.get(p)
@@ -708,7 +724,7 @@ class App:
     # --- окно целиком
     def draw(self):
         global W; W = self.cfg["small" if self.cfg["compact"] else "width"]; self.clock, self.hits, self.y, self.box = None, [], 0, None
-        self.cv.delete("all")
+        self.cv.delete("all"); phase(self.tr.c["lvl"] if self.tr.c else 1)
         tr, c, small = self.tr, self.tr.c, self.cfg["compact"]
         self.acc = BUILDS[self.hero()]["color"] if self.hero() else GOLD
         self.header(tr, c)
@@ -938,14 +954,14 @@ class App:
     def starter(self):
         """Класс ещё не выбран: сразу предлагаем готовые сборки, нажатие выбирает и класс, и сборку."""
         def take(k):
-            cls = k.rstrip("2"); self.cfg.update(build=cls, alt=k[-1] == "2", sure=cls); self.save_cfg(); self.show("route" if not self.cfg["met"] and not self.tr.c else None)
+            cls = b_cls(k); self.cfg.update(build=cls, alt=num(k), sure=cls); self.save_cfg(); self.show("route" if not self.cfg["met"] and not self.tr.c else None)
         def body(x, w):
             y = self.y; self.text(x + w, y + 2, "по классу ›", self.acc, 12, anchor="ne"); self.zone(x + w - 80, y - 8, x + w + 12, y + 20, lambda: (setattr(self, "pick", True), self.draw()))
             self.y = self.text(x, y, "Выбери сборку", TXT, 15, True, w - 90)[2] + 1; l = suggest.start(self.way, self.cfg["novice"])
             self.y = self.text(x, self.y, "По одной на каждый класс. Сверху те, где гайд свежее и играть проще." if not self.way else f"Подходят: {len(l)}. Сверху те, где гайд свежее и играть проще.", DIM, 12, w=w)[2] + 4
             self.chips([(t, i == self.way, self.acc if i == self.way else DIM, lambda i=i: (setattr(self, "way", i), self.draw())) for i, (t, _) in enumerate(suggest.WAYS)], x - 4, w + 8, 26, 12); self.y += 6
             for k in l:
-                cls = k.rstrip("2"); y = self.y; self.text(x + w, y + 8, "›", DIM, 19, anchor="ne"); self.y = self.text(x + 14, y, plan(k)["name"], TXT, 13.5, True, w - 34)[2] - 1
+                cls = b_cls(k); y = self.y; self.text(x + w, y + 8, "›", DIM, 19, anchor="ne"); self.y = self.text(x + 14, y, plan(k)["name"], TXT, 13.5, True, w - 34)[2] - 1
                 self.y = self.text(x + 14, self.y, f"{cls} · {FEEL[k][:1].lower() + FEEL[k][1:]}", DIM, 12, w=w - 34)[2]; self.pic(x + 2, y + 3, "box", 4, self.y - y - 4, BUILDS[cls]["color"], 2)
                 self.zone(x - 6, y - 2, x + w + 6, self.y + 2, lambda k=k: take(k)); self.y += 6
             self.y -= 4
@@ -965,7 +981,7 @@ class App:
         return self.card(grid)
 
     def pickb(self, v, p=None):
-        """Выбрать сборку: v — False первая, True вторая, 3 из файла p. Пять секунд можно вернуть."""
+        """Выбрать сборку: v — номер сборки: False первая, True вторая, 4 и дальше остальные, 3 из файла p. Пять секунд можно вернуть."""
         c = self.tr.c; s = c if c and base(c["cls"]) else self.cfg; was, f = self.variant() or False, dict(self.cfg.get("file", {})); yes = True if c is s else self.hero(); sure = yes if self.picked() else False
         def put(v, f, q):
             self.cfg["file"] = f; s["alt"] = v; s["sure"] = q
@@ -981,9 +997,9 @@ class App:
             self.y = self.text(x, self.y, "Подсказки, древо, вещи и рынок меняются вместе со сборкой.", DIM, 12, w=w)[2]; self.zone(x + w - 100, y - 8, x + w + 12, y + 20, lambda: (setattr(self, "pick", True), self.draw()))
         self.card(top)
         mine = [p for p, f in self.files.items() if follow.who(f["raw"])[0] == cls]; hint = self.advice() or (None, "")
-        for v, p in [(False, None), (True, None)] + [(3, p) for p in mine]:
-            k = cls + {False: "", True: "2", 3: "3"}[v]; act = plan(key).get("path") if key[-1] == "3" else None; on = act == p if p else key == k
-            b = FILE[k] if p and FILE.get(k, {}).get("path") == p else (follow.make(self.files[p]["raw"]) or (0, ALT[cls]))[1] if p else plan(k); i = p or k; big = self.bopen == i
+        for v, p in [(num(k), None) for k in keys(cls)] + [(3, p) for p in mine]:
+            k = key_of(cls, v); act = plan(key).get("path") if key[-1] == "3" else None; on = act == p if p else key == k
+            b = FILE[k] if p and FILE.get(k, {}).get("path") == p else (follow.make(self.files[p]["raw"]) or (0, BUILDS[cls]))[1] if p else plan(k); i = p or k; big = self.bopen == i
             def one(x, w):
                 y = self.y
                 if on: self.text(x + w, y + 2, "играешь", OK, 12, True, anchor="ne")
@@ -1225,8 +1241,8 @@ class App:
     def find(self, key):
         def body(x, w):
             self.y = self.text(x, self.y, "Нажми здесь, потом Ctrl+V в поиске у торговца или в сундуке", DIM, 12, w=w)[2] + 5
-            for n, (t, q) in enumerate(OWN.get(follow.near(key), OWN[b_cls(key)]) + SEARCH):
-                y = self.y; self.text(x, y, t, self.acc if n < len(OWN.get(follow.near(key), OWN[b_cls(key)])) else TXT, 13, True); self.text(x + w, y + 1, "копировать", DIM, 11.5, anchor="ne")
+            for n, (t, q) in enumerate(extra.own(key) + SEARCH):
+                y = self.y; self.text(x, y, t, self.acc if n < len(extra.own(key)) else TXT, 13, True); self.text(x + w, y + 1, "копировать", DIM, 11.5, anchor="ne")
                 self.y = self.text(x, y + 18, q, DIM, 11.5, w=w)[2]; self.zone(x - 6, y - 2, x + w + 6, self.y + 2, lambda q=q, t=t: self.copy(q, f"Скопировано: {t}")); self.y += 7
             self.y -= 5
         self.card(body)

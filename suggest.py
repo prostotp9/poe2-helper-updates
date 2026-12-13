@@ -1,8 +1,8 @@
 """Какую сборку посоветовать. Судит только по тому, что знает точно: гайд, взятые узлы древа, записанное оружие. Выбирает игрок."""
 import gear
 import treeview as tv
-from build import BUILDS, FEEL, plan
-from market import OWN, bare
+from build import BUILDS, FEEL, KEYS, cls_of, keys, plan
+from market import bare, gun
 
 FAR = ("Издалека", "С расстояния", "Приспешники", "Джинны")
 
@@ -13,7 +13,7 @@ def holds(key, g, lvl):
     """Оружие в руках: True своё, False чужое, None не записано или всё равно."""
     w = g.get("Оружие")
     if not w or bare(key, lvl): return None
-    return w["cat"] in [n for n, *_ in (OWN.get(key) or OWN[key.rstrip("2")])[0]]
+    return w["cat"] in [n for n, *_ in gun(key)[0]]
 
 
 def rate(key, other, own, g, lvl, novice):
@@ -39,15 +39,15 @@ def rate(key, other, own, g, lvl, novice):
 
 def best(cls, took=None, g=None, lvl=1, novice=True):
     """(ключ сборки, почему)."""
-    own, g = nodes(took), g or {}; a, b = cls, cls + "2"; x, y = rate(a, b, own, g, lvl, novice), rate(b, a, own, g, lvl, novice)
-    k, why = (b, y[1]) if y[0] > x[0] else (a, x[1])
-    return k, ", ".join(why) or "обе хороши, эта стоит первой. Выбирай, чем приятнее играть"
+    own, g = nodes(took), g or {}; a, b = sorted(keys(cls), key=lambda k: -rate(k, k, own, g, lvl, novice)[0])[:2]      # при равных очках первая по списку
+    k, why = a, rate(a, b, own, g, lvl, novice)[1]
+    return k, ", ".join(why) or "она первая среди равных. Выбирай ту, которой приятнее играть"
 
 
 def other(key, took, g, lvl):
     """Играет не по той сборке: (другая сборка, почему) или None. Только когда разница большая."""
     if key[-1] == "3": return None
-    own = nodes(took); o = key[:-1] if key[-1] == "2" else key + "2"; a, z = fit(key, own), fit(o, own)
+    own = nodes(took); a = fit(key, own); o = max((k for k in keys(cls_of(key)) if k != key), key=lambda k: (fit(k, own) if len(own) >= 8 else 0, holds(k, g, lvl) or False)); z = fit(o, own)
     if len(own) >= 8 and z >= .6 and z - a >= .3: return o, f"из взятых узлов ей подходят {round(z * len(own))} из {len(own)}, а нынешней {round(a * len(own))}"
     if lvl >= 5 and holds(o, g, lvl) and holds(key, g, lvl) is False and (len(own) < 8 or z >= a): return o, f"у тебя {g['Оружие']['cat'].lower()}, это её оружие"
     return None
@@ -59,5 +59,5 @@ WAYS = (("Лучшие 10", None), ("Издалека", ("Издалека", "С
 
 def start(way=0, novice=True):
     """Ключи сборок для первого экрана. «Лучшие 10»: по одной на класс, сверху свежие гайды и те, где играть проще."""
-    both = lambda k: k[:-1] if k[-1] == "2" else k + "2"; score = lambda k: -rate(k, both(k), set(), {}, 1, novice)[0]; feel = WAYS[way][1]
-    return sorted([best(c, novice=novice)[0] for c in BUILDS] if not feel else [k for c in BUILDS for k in (c, c + "2") if FEEL[k].startswith(feel)], key=score)
+    score = lambda k: -rate(k, k, set(), {}, 1, novice)[0]; feel = WAYS[way][1]
+    return sorted([best(c, novice=novice)[0] for c in BUILDS] if not feel else [k for k in KEYS if FEEL[k].startswith(feel)], key=score)

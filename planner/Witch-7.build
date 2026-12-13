@@ -1,0 +1,708 @@
+{
+ "name": "Маг крови: Искра",
+ "author": "PoE2 Helper",
+ "ascendancy": "Witch2",
+ "passives": [
+  {
+   "id": "spells18",
+   "level_interval": [
+    2,
+    100
+   ]
+  },
+  {
+   "id": "spells15",
+   "level_interval": [
+    3,
+    100
+   ]
+  },
+  {
+   "id": "spell_criticals2__",
+   "level_interval": [
+    4,
+    100
+   ]
+  },
+  {
+   "id": "spell_criticals1",
+   "level_interval": [
+    5,
+    100
+   ]
+  },
+  {
+   "id": "witch_sorceress_notable1",
+   "level_interval": [
+    6,
+    100
+   ]
+  },
+  {
+   "id": "cast_speed10",
+   "level_interval": [
+    7,
+    100
+   ]
+  },
+  {
+   "id": "cast_speed36_",
+   "level_interval": [
+    8,
+    100
+   ]
+  },
+  {
+   "id": "spell_criticals10",
+   "level_interval": [
+    9,
+    100
+   ]
+  },
+  {
+   "id": "spell_criticals9",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "spell_criticals14",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "spell_criticals4",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "intelligence16",
+   "level_interval": [
+    11,
+    100
+   ]
+  },
+  {
+   "id": "spells1",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "spells3",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "spells12",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "spells33",
+   "level_interval": [
+    13,
+    100
+   ]
+  },
+  {
+   "id": "intelligence6",
+   "level_interval": [
+    14,
+    100
+   ]
+  },
+  {
+   "id": "attributes21",
+   "level_interval": [
+    15,
+    100
+   ]
+  },
+  {
+   "id": "attributes57",
+   "level_interval": [
+    16,
+    100
+   ]
+  },
+  {
+   "id": "intelligence46",
+   "level_interval": [
+    17,
+    100
+   ]
+  },
+  {
+   "id": "intelligence47",
+   "level_interval": [
+    18,
+    100
+   ]
+  },
+  {
+   "id": "attributes78",
+   "level_interval": [
+    19,
+    100
+   ]
+  },
+  {
+   "id": "orb1",
+   "level_interval": [
+    20,
+    100
+   ]
+  },
+  {
+   "id": "orb3",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "orb4",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "orb5",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "intelligence86",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "remnant6",
+   "level_interval": [
+    23,
+    100
+   ]
+  },
+  {
+   "id": "remnant7",
+   "level_interval": [
+    24,
+    100
+   ]
+  },
+  {
+   "id": "remnant9",
+   "level_interval": [
+    25,
+    100
+   ]
+  },
+  {
+   "id": "remnant10",
+   "level_interval": [
+    26,
+    100
+   ]
+  },
+  {
+   "id": "elemental60",
+   "level_interval": [
+    27,
+    100
+   ]
+  },
+  {
+   "id": "elemental57",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "elemental53",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "elemental21",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "spell_criticals13",
+   "level_interval": [
+    29,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "spell_criticals8",
+   "level_interval": [
+    30,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "spell_criticals11_",
+   "level_interval": [
+    31,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "elemental34",
+   "level_interval": [
+    31,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "elemental36",
+   "level_interval": [
+    31,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "elemental61_",
+   "level_interval": [
+    31,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "intelligence48",
+   "level_interval": [
+    32,
+    100
+   ]
+  },
+  {
+   "id": "attributes33",
+   "level_interval": [
+    33,
+    100
+   ]
+  },
+  {
+   "id": "intelligence49",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "life_costs4",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "life_costs7",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "life_costs10",
+   "level_interval": [
+    35,
+    100
+   ]
+  },
+  {
+   "id": "elemental12",
+   "level_interval": [
+    36,
+    100
+   ]
+  },
+  {
+   "id": "elemental11_",
+   "level_interval": [
+    37,
+    100
+   ]
+  },
+  {
+   "id": "elemental39",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "attributes14",
+   "level_interval": [
+    39,
+    100
+   ]
+  },
+  {
+   "id": "attributes13",
+   "level_interval": [
+    40,
+    100
+   ]
+  },
+  {
+   "id": "attributes83",
+   "level_interval": [
+    41,
+    100
+   ]
+  },
+  {
+   "id": "intelligence51",
+   "level_interval": [
+    42,
+    100
+   ]
+  },
+  {
+   "id": "passive_keystone_elemental_equilibrium",
+   "level_interval": [
+    43,
+    100
+   ]
+  },
+  {
+   "id": "intelligence84",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "mana_regeneration46",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "mana_regeneration45",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "mana_regeneration50_",
+   "level_interval": [
+    45,
+    100
+   ]
+  },
+  {
+   "id": "attributes53",
+   "level_interval": [
+    46,
+    100
+   ]
+  },
+  {
+   "id": "cast_speed11",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "cast_speed14",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "cast_speed16",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "cast_speed37",
+   "level_interval": [
+    48,
+    100
+   ]
+  },
+  {
+   "id": "infusion11",
+   "level_interval": [
+    49,
+    100
+   ]
+  },
+  {
+   "id": "infusion12",
+   "level_interval": [
+    50,
+    100
+   ]
+  },
+  {
+   "id": "infusion13",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "infusion4",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "lightning62",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "lightning63",
+   "level_interval": [
+    52,
+    100
+   ]
+  },
+  {
+   "id": "lightning69_",
+   "level_interval": [
+    53,
+    100
+   ]
+  },
+  {
+   "id": "elemental7",
+   "level_interval": [
+    54,
+    100
+   ]
+  },
+  {
+   "id": "elemental10",
+   "level_interval": [
+    55,
+    100
+   ]
+  },
+  {
+   "id": "elemental6",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "elemental33",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "energy_shield29",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "energy_shield39",
+   "level_interval": [
+    57,
+    100
+   ]
+  },
+  {
+   "id": "energy_shield12",
+   "level_interval": [
+    58,
+    100
+   ]
+  },
+  {
+   "id": "energy_shield7",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "energy_shield13",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "energy_shield34_",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "intelligence57",
+   "level_interval": [
+    60,
+    100
+   ]
+  },
+  {
+   "id": "intelligence56",
+   "level_interval": [
+    61,
+    100
+   ]
+  },
+  {
+   "id": "intelligence45",
+   "level_interval": [
+    62,
+    100
+   ]
+  },
+  {
+   "id": "intelligence58",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "lightning17",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "lightning19",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "lightning20__",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "lightning21",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "lightning22",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "lightning29",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "lightning_penetration12",
+   "level_interval": [
+    66,
+    100
+   ]
+  },
+  {
+   "id": "lightning_penetration15_",
+   "level_interval": [
+    67,
+    100
+   ]
+  },
+  {
+   "id": "lightning_penetration27",
+   "level_interval": [
+    68,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyWitch2Notable3",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyWitch2Small1",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyWitch2Notable2_",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyWitch2Small7",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyWitch2Notable7",
+   "level_interval": [
+    38,
+    100
+   ]
+  }
+ ],
+ "skills": [],
+ "inventory_slots": []
+}

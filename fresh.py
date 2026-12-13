@@ -103,8 +103,8 @@ def names(base, items, keep=None):
 
 def game_data(st):
     """Новое древо и имена камней. [строки для игрока]: что обновилось и какие сборки это задело."""
-    from build import ALT, BUILDS
-    out = []; plan = lambda k: ALT[k[:-1]] if k[-1] == "2" else BUILDS[k]
+    from build import KEYS, plan as plan_
+    out = []; plan = lambda k: plan_(k.rstrip("b"))
     v = get(REPOE + "version.txt")[0].decode("ascii", "replace").strip(); m = re.match(r"(\d+)\.(\d+)", v)
     if not m: raise ValueError("не разобрать версию игры")
     base, t1 = get(REPOE + "base_items.min.json", st["tag"].get("base")); items, t2 = get(RU, st["tag"].get("ru"))
@@ -113,7 +113,7 @@ def game_data(st):
         if len(new["gems"]) < .8 * len(old["gems"]): raise ValueError("список камней подозрительно короткий")
         if new != old:
             gone = set(old["gems"].values()) - set(new["gems"].values()); live.save("gems_ru.json", new); bad = []
-            for k in [c + s for c in BUILDS for s in ("", "2")]:
+            for k in KEYS:
                 q = sorted({x for s in plan(k)["stages"] for g, sup in s[2] for x in [g, *sup.split(", ")] if x in gone})
                 if q: bad.append(f"«{plan(k)['name']}»: {', '.join(q[:4])}")
             out.append("Названия камней обновлены." + (" Этих камней больше нет или их переименовали. " + "; ".join(bad) if bad else ""))

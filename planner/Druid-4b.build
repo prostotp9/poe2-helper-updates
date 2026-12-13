@@ -1,0 +1,863 @@
+{
+ "name": "Шаман: Растения, затем тотемы (после перехода)",
+ "author": "PoE2 Helper",
+ "ascendancy": "Druid2",
+ "passives": [
+  {
+   "id": "placeholder2",
+   "level_interval": [
+    2,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks5_",
+   "level_interval": [
+    3,
+    100
+   ]
+  },
+  {
+   "id": "melee2",
+   "level_interval": [
+    4,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks4",
+   "level_interval": [
+    5,
+    100
+   ]
+  },
+  {
+   "id": "templar_druid_notable1",
+   "level_interval": [
+    6,
+    100
+   ]
+  },
+  {
+   "id": "strength6",
+   "level_interval": [
+    7,
+    100
+   ]
+  },
+  {
+   "id": "strength12",
+   "level_interval": [
+    8,
+    100
+   ]
+  },
+  {
+   "id": "strength89",
+   "level_interval": [
+    9,
+    100
+   ]
+  },
+  {
+   "id": "attributes65",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "strength11",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "strength2",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "totems24",
+   "level_interval": [
+    11,
+    100
+   ]
+  },
+  {
+   "id": "totems23",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "totems27",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "totems5",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "totems2",
+   "level_interval": [
+    13,
+    100
+   ]
+  },
+  {
+   "id": "totems4_",
+   "level_interval": [
+    14,
+    100
+   ]
+  },
+  {
+   "id": "totems7",
+   "level_interval": [
+    15,
+    100
+   ]
+  },
+  {
+   "id": "strength45_",
+   "level_interval": [
+    16,
+    100
+   ]
+  },
+  {
+   "id": "life_regeneration23",
+   "level_interval": [
+    17,
+    100
+   ]
+  },
+  {
+   "id": "life_regeneration26",
+   "level_interval": [
+    18,
+    100
+   ]
+  },
+  {
+   "id": "life_regeneration31",
+   "level_interval": [
+    19,
+    100
+   ]
+  },
+  {
+   "id": "reduced_attack_cost4",
+   "level_interval": [
+    20,
+    100
+   ]
+  },
+  {
+   "id": "jewel_slot1994",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "life_costs1",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "life_costs2",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "life_costs3",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "strength54",
+   "level_interval": [
+    23,
+    100
+   ]
+  },
+  {
+   "id": "attributes50",
+   "level_interval": [
+    24,
+    100
+   ]
+  },
+  {
+   "id": "strength59_",
+   "level_interval": [
+    25,
+    100
+   ]
+  },
+  {
+   "id": "totems41",
+   "level_interval": [
+    26,
+    100
+   ]
+  },
+  {
+   "id": "totems42",
+   "level_interval": [
+    27,
+    100
+   ]
+  },
+  {
+   "id": "totems28",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "attributes16",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "attributes15",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "attributes84",
+   "level_interval": [
+    29,
+    100
+   ]
+  },
+  {
+   "id": "strength48",
+   "level_interval": [
+    30,
+    100
+   ]
+  },
+  {
+   "id": "strength47",
+   "level_interval": [
+    31,
+    100
+   ]
+  },
+  {
+   "id": "totems58",
+   "level_interval": [
+    32,
+    100
+   ]
+  },
+  {
+   "id": "totems60",
+   "level_interval": [
+    33,
+    100
+   ]
+  },
+  {
+   "id": "totems59",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "strength46",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "attributes4",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "intelligence8",
+   "level_interval": [
+    35,
+    100
+   ]
+  },
+  {
+   "id": "strength44",
+   "level_interval": [
+    36,
+    100
+   ]
+  },
+  {
+   "id": "intelligence74",
+   "level_interval": [
+    37,
+    100
+   ]
+  },
+  {
+   "id": "attributes49",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "attributes52",
+   "level_interval": [
+    39,
+    100
+   ]
+  },
+  {
+   "id": "intelligence75_",
+   "level_interval": [
+    40,
+    100
+   ]
+  },
+  {
+   "id": "physical53",
+   "level_interval": [
+    41,
+    100
+   ]
+  },
+  {
+   "id": "physical52",
+   "level_interval": [
+    42,
+    100
+   ]
+  },
+  {
+   "id": "physical51",
+   "level_interval": [
+    43,
+    100
+   ]
+  },
+  {
+   "id": "physical54",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "physical55_",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "jewel_slot2013",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "intelligence72",
+   "level_interval": [
+    45,
+    100
+   ]
+  },
+  {
+   "id": "attributes3",
+   "level_interval": [
+    46,
+    100
+   ]
+  },
+  {
+   "id": "intelligence71",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "passive_keystone_ancestral_bond",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "totems37",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "totems19",
+   "level_interval": [
+    48,
+    100
+   ]
+  },
+  {
+   "id": "totems21",
+   "level_interval": [
+    49,
+    100
+   ]
+  },
+  {
+   "id": "totems52_",
+   "level_interval": [
+    50,
+    100
+   ]
+  },
+  {
+   "id": "totems33_",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "attributes70",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "attributes5",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "strength64",
+   "level_interval": [
+    52,
+    100
+   ]
+  },
+  {
+   "id": "totems61",
+   "level_interval": [
+    53,
+    100
+   ]
+  },
+  {
+   "id": "totems56",
+   "level_interval": [
+    54,
+    100
+   ]
+  },
+  {
+   "id": "totems55",
+   "level_interval": [
+    55,
+    100
+   ]
+  },
+  {
+   "id": "totems63",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "totems57",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "jewel_slot1991",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "strength65_",
+   "level_interval": [
+    57,
+    100
+   ]
+  },
+  {
+   "id": "attributes71",
+   "level_interval": [
+    58,
+    100
+   ]
+  },
+  {
+   "id": "strength67",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "strength68",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "slow_attacks2_",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "slow_attacks3",
+   "level_interval": [
+    60,
+    100
+   ]
+  },
+  {
+   "id": "slow_attacks5",
+   "level_interval": [
+    61,
+    100
+   ]
+  },
+  {
+   "id": "slow_attacks10",
+   "level_interval": [
+    62,
+    100
+   ]
+  },
+  {
+   "id": "strength69",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "strength70",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "attributes6",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "strength71",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "totems43",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "totems45",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "totems34",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "totems44",
+   "level_interval": [
+    66,
+    100
+   ]
+  },
+  {
+   "id": "totems15",
+   "level_interval": [
+    67,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks8",
+   "level_interval": [
+    68,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks7",
+   "level_interval": [
+    69,
+    100
+   ]
+  },
+  {
+   "id": "totems8",
+   "level_interval": [
+    70,
+    100
+   ]
+  },
+  {
+   "id": "totems47_",
+   "level_interval": [
+    71,
+    100
+   ]
+  },
+  {
+   "id": "jewel_slot1992",
+   "level_interval": [
+    72,
+    100
+   ]
+  },
+  {
+   "id": "totems67",
+   "level_interval": [
+    73,
+    100
+   ]
+  },
+  {
+   "id": "totems66",
+   "level_interval": [
+    74,
+    100
+   ]
+  },
+  {
+   "id": "totems65",
+   "level_interval": [
+    75,
+    100
+   ]
+  },
+  {
+   "id": "attributes85",
+   "level_interval": [
+    76,
+    100
+   ]
+  },
+  {
+   "id": "attributes17_",
+   "level_interval": [
+    77,
+    100
+   ]
+  },
+  {
+   "id": "rage3",
+   "level_interval": [
+    78,
+    100
+   ]
+  },
+  {
+   "id": "rage2",
+   "level_interval": [
+    79,
+    100
+   ]
+  },
+  {
+   "id": "rage1",
+   "level_interval": [
+    80,
+    100
+   ]
+  },
+  {
+   "id": "rage6",
+   "level_interval": [
+    81,
+    100
+   ]
+  },
+  {
+   "id": "armour47",
+   "level_interval": [
+    82,
+    100
+   ]
+  },
+  {
+   "id": "armour46",
+   "level_interval": [
+    83,
+    100
+   ]
+  },
+  {
+   "id": "armour48",
+   "level_interval": [
+    84,
+    100
+   ]
+  },
+  {
+   "id": "armour49",
+   "level_interval": [
+    85,
+    100
+   ]
+  },
+  {
+   "id": "strength16",
+   "level_interval": [
+    86,
+    100
+   ]
+  },
+  {
+   "id": "strength17",
+   "level_interval": [
+    87,
+    100
+   ]
+  },
+  {
+   "id": "marauder_brute_notable1",
+   "level_interval": [
+    88,
+    100
+   ]
+  },
+  {
+   "id": "armour5",
+   "level_interval": [
+    89,
+    100
+   ]
+  },
+  {
+   "id": "armour35",
+   "level_interval": [
+    90,
+    100
+   ]
+  },
+  {
+   "id": "armour14",
+   "level_interval": [
+    91,
+    100
+   ]
+  },
+  {
+   "id": "marauder_brute_notable2",
+   "level_interval": [
+    92,
+    100
+   ]
+  },
+  {
+   "id": "maximum_resistances11",
+   "level_interval": [
+    93,
+    100
+   ]
+  },
+  {
+   "id": "maximum_resistances10",
+   "level_interval": [
+    94,
+    100
+   ]
+  },
+  {
+   "id": "maximum_resistances21",
+   "level_interval": [
+    95,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyDruid2Small7",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyDruid2Notable7",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyDruid2Small4_",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyDruid2Notable4",
+   "level_interval": [
+    38,
+    100
+   ]
+  }
+ ],
+ "skills": [],
+ "inventory_slots": []
+}

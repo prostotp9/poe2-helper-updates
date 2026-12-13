@@ -4,6 +4,7 @@ import live
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFont
 D = live.load("tree.json")
 NODES, EDGES, PLANS = D["nodes"], D["edges"], D["plans"]
+PHASES = {k[:-1]: (PLANS[k[:-1]], PLANS.pop(k)) for k in list(PLANS) if k[-1] == "b"}      # сборки, чьё древо на каком-то уровне меняется: до и после
 R = {"": 34, "a": 34, "j": 50, "n": 62, "k": 85, "s": 110}                 # радиусы узлов в единицах древа
 BACK, LINE, DOT, GOLD, TXT, GREEN = "#101216", "#262a33", "#363b47", "#eabf5a", "#eceef2", "#86cc8f"
 LINK = {}

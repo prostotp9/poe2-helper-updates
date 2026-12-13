@@ -4,7 +4,7 @@
 import json, os, re, shutil
 import live, paths
 import treeview as tv
-from build import ALT, ASC, BUILDS
+from build import ASC, BUILDS, keys, plan
 HERE = os.path.dirname(os.path.abspath(__file__))
 PLANNER = os.path.join(paths.GAME, "BuildPlanner")
 OURS = os.path.join(HERE, "planner")
@@ -40,7 +40,7 @@ def here(d):
     except OSError: return []
 
 
-OWN = {b["name"] for b in map(read, here(OURS)) if b}
+OWN = {b["name"] for b in map(read, here(OURS)) if b} | {"Амазонка: Кровоточащее копьё", "Мастер боевых искусств: Штормовая волна"}      # последние две были под 0.5, их файлы ещё лежат в планировщике игры
 
 
 def sync():
@@ -152,9 +152,9 @@ def make(b):
     cls, asc = who(b)
     if not cls: return None
     P, lost = order(b); st = stages(b); main = [g for s in st for g, _ in s[2]]; own = {q[0] for q in P}
-    def alike(k): p = {q[0] for q in tv.PLANS[k]}; return len(p & own) / (len(p | own) or 1) + sum(g in main for s in (ALT[cls] if k[-1] == "2" else BUILDS[cls])["stages"] for g, _ in s[2]) / 10
-    _near[cls + "3"] = near = max((cls, cls + "2"), key=alike)
-    look = ALT[cls] if near[-1] == "2" else BUILDS[cls]; gear = []
+    def alike(k): p = {q[0] for q in tv.PLANS[k]}; return len(p & own) / (len(p | own) or 1) + sum(g in main for s in plan(k)["stages"] for g, _ in s[2]) / 10
+    _near[cls + "3"] = near = max(keys(cls), key=alike)
+    look = plan(near); gear = []
     for q in b["inventory_slots"]:
         n = q.get("unique_name"); t = ", ".join(filter(None, (GEMS["uniques"].get(n, n) if isinstance(n, str) else "", text(q.get("additional_text")))))
         l = f"{PLACE.get(q.get('inventory_id'), 'Вещь')}: {t}"

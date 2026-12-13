@@ -1,0 +1,688 @@
+{
+ "name": "Ходящая среди духов: Звери-спутники (после перехода)",
+ "author": "PoE2 Helper",
+ "ascendancy": "Huntress2",
+ "passives": [
+  {
+   "id": "projectiles15",
+   "level_interval": [
+    2,
+    100
+   ]
+  },
+  {
+   "id": "dexterity17",
+   "level_interval": [
+    3,
+    100
+   ]
+  },
+  {
+   "id": "dexterity16",
+   "level_interval": [
+    4,
+    100
+   ]
+  },
+  {
+   "id": "dexterity15",
+   "level_interval": [
+    5,
+    100
+   ]
+  },
+  {
+   "id": "dexterity18",
+   "level_interval": [
+    6,
+    100
+   ]
+  },
+  {
+   "id": "dexterity19",
+   "level_interval": [
+    7,
+    100
+   ]
+  },
+  {
+   "id": "dexterity20",
+   "level_interval": [
+    8,
+    100
+   ]
+  },
+  {
+   "id": "attributes29",
+   "level_interval": [
+    9,
+    100
+   ]
+  },
+  {
+   "id": "dexterity34",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "attributes36",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "dexterity12_",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "dexterity54",
+   "level_interval": [
+    11,
+    100
+   ]
+  },
+  {
+   "id": "attack6",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "attack2",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "attack5",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "dexterity85_",
+   "level_interval": [
+    13,
+    100
+   ]
+  },
+  {
+   "id": "companions41",
+   "level_interval": [
+    14,
+    100
+   ]
+  },
+  {
+   "id": "companions65",
+   "level_interval": [
+    15,
+    100
+   ]
+  },
+  {
+   "id": "companions64",
+   "level_interval": [
+    16,
+    100
+   ]
+  },
+  {
+   "id": "companions51",
+   "level_interval": [
+    17,
+    100
+   ]
+  },
+  {
+   "id": "dexterity55",
+   "level_interval": [
+    18,
+    100
+   ]
+  },
+  {
+   "id": "dexterity52",
+   "level_interval": [
+    19,
+    100
+   ]
+  },
+  {
+   "id": "dexterity51",
+   "level_interval": [
+    20,
+    100
+   ]
+  },
+  {
+   "id": "attributes10",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "companions10",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "companions11",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "companions9",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "companions18",
+   "level_interval": [
+    23,
+    100
+   ]
+  },
+  {
+   "id": "companions2",
+   "level_interval": [
+    24,
+    100
+   ]
+  },
+  {
+   "id": "companions27",
+   "level_interval": [
+    25,
+    100
+   ]
+  },
+  {
+   "id": "companions25",
+   "level_interval": [
+    26,
+    100
+   ]
+  },
+  {
+   "id": "companions67",
+   "level_interval": [
+    27,
+    100
+   ]
+  },
+  {
+   "id": "companions63",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "companions62__",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "companions52",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "companions68",
+   "level_interval": [
+    29,
+    100
+   ]
+  },
+  {
+   "id": "companions6",
+   "level_interval": [
+    30,
+    100
+   ]
+  },
+  {
+   "id": "companions24",
+   "level_interval": [
+    31,
+    100
+   ]
+  },
+  {
+   "id": "companions3",
+   "level_interval": [
+    32,
+    100
+   ]
+  },
+  {
+   "id": "companions15",
+   "level_interval": [
+    33,
+    100
+   ]
+  },
+  {
+   "id": "companions1_",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "passive_keystone_two_companions",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "dexterity82_",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "dexterity81",
+   "level_interval": [
+    35,
+    100
+   ]
+  },
+  {
+   "id": "companions60",
+   "level_interval": [
+    36,
+    100
+   ]
+  },
+  {
+   "id": "companions61",
+   "level_interval": [
+    37,
+    100
+   ]
+  },
+  {
+   "id": "companions66",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "companions56",
+   "level_interval": [
+    39,
+    100
+   ]
+  },
+  {
+   "id": "companions55",
+   "level_interval": [
+    40,
+    100
+   ]
+  },
+  {
+   "id": "companions57__",
+   "level_interval": [
+    41,
+    100
+   ]
+  },
+  {
+   "id": "companions12",
+   "level_interval": [
+    42,
+    100
+   ]
+  },
+  {
+   "id": "companions5",
+   "level_interval": [
+    43,
+    100
+   ]
+  },
+  {
+   "id": "attributes9",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "dexterity80",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "attributes37",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "companions58",
+   "level_interval": [
+    45,
+    100
+   ]
+  },
+  {
+   "id": "companions69",
+   "level_interval": [
+    46,
+    100
+   ]
+  },
+  {
+   "id": "companions54",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "attributes20-",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "attributes19",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "dexterity64",
+   "level_interval": [
+    48,
+    100
+   ]
+  },
+  {
+   "id": "duelist_minions3_",
+   "level_interval": [
+    49,
+    100
+   ]
+  },
+  {
+   "id": "duelist_minions4",
+   "level_interval": [
+    50,
+    100
+   ]
+  },
+  {
+   "id": "duelist_minions5_",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "duelist_minions9",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "companions21",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "companions19_",
+   "level_interval": [
+    52,
+    100
+   ]
+  },
+  {
+   "id": "dexterity75",
+   "level_interval": [
+    53,
+    100
+   ]
+  },
+  {
+   "id": "dexterity76",
+   "level_interval": [
+    54,
+    100
+   ]
+  },
+  {
+   "id": "duelist_minions1",
+   "level_interval": [
+    55,
+    100
+   ]
+  },
+  {
+   "id": "duelist_minions8",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "duelist_minions11",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "companions33",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "companions4",
+   "level_interval": [
+    57,
+    100
+   ]
+  },
+  {
+   "id": "companions34",
+   "level_interval": [
+    58,
+    100
+   ]
+  },
+  {
+   "id": "passive_keystone_emergency_aid",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "deflect39",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "deflect38",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "deflect41",
+   "level_interval": [
+    60,
+    100
+   ]
+  },
+  {
+   "id": "deflect40",
+   "level_interval": [
+    61,
+    100
+   ]
+  },
+  {
+   "id": "deflect42",
+   "level_interval": [
+    62,
+    100
+   ]
+  },
+  {
+   "id": "dexterity50",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "evasion24_",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "evasion27",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "evasion22",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "evasion32",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "evasion16",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "evasion26",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "evasion33",
+   "level_interval": [
+    66,
+    100
+   ]
+  },
+  {
+   "id": "dexterity110",
+   "level_interval": [
+    67,
+    100
+   ]
+  },
+  {
+   "id": "dexterity102",
+   "level_interval": [
+    68,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress2Small3",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress2Notable3",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress2Small7",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress2Notable7",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress2Small4",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress2Notable4",
+   "level_interval": [
+    65,
+    100
+   ]
+  }
+ ],
+ "skills": [],
+ "inventory_slots": []
+}

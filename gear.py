@@ -3,7 +3,7 @@
 import json, os, re
 import treeview as tv
 from follow import near
-from market import OWN as SLOT_OF, bare, life, res, speed
+from market import BARE, ICE, bare, caster, gun, kind, life, res, speed
 BASES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gear_bases.json"), encoding="utf8"))
 LONG = sorted(BASES, key=len, reverse=True)
 ARMOUR = ("Шлем", "Нагрудник", "Перчатки", "Сапоги", "Амулет", "Пояс"); OFF = ("Щит", "Баклер", "Фокус", "Колчан")
@@ -160,8 +160,8 @@ def holes(g, cls, key, lvl, done=(), act=1):
 
 def wrong(key, g):
     """Оружие не для этой сборки: текст или None."""
-    w = g.get("Оружие"); own = [n for n, *_ in (SLOT_OF.get(near(key)) or SLOT_OF[key.rstrip("23")])[0] if n not in OFF and n != "Ловушка"]
-    if not w or not own or w["cat"] in own or key.startswith("Монах"): return None
+    w = g.get("Оружие"); own = [n for n, *_ in gun(key)[0] if n not in OFF and n != "Ловушка"]
+    if not w or not own or w["cat"] in own or near(key) in BARE or key == "Монах2": return None
     return f"Сборке нужно: {' или '.join(own).lower()}. У тебя {w['cat'].lower()}"
 
 
@@ -198,11 +198,11 @@ def detour(key, lvl, g, cls, done=(), act=1, got=None):
 
 
 def weights(key):
-    cast = key.rstrip("23") in ("Ведьма", "Чародейка"); arm = (SLOT_OF.get(near(key)) or SLOT_OF[key.rstrip("23")])[1]
+    cast = caster(key); arm = gun(key)[1]
     w = dict(life=1, fire=1, cold=1, light=1, chaos=1, speed=4, spirit=1, str=.3, dex=.3, int=.3, mana=.2, ar=.1, ev=.1, es=.2)
     if arm: w[arm] = {"es": 1, "ar": .3, "ev": .3}[arm]
-    if key in ("Ведьма2", "Чародейка2"): w.update(minion=30, lvl=5, spell=.2)
-    elif cast: w.update(lvl=25, spell=1, cast=2, cold_dmg=1 if key == "Чародейка" else 0)
+    if kind(key) == "m": w.update(minion=30, lvl=5, spell=.2)
+    elif cast: w.update(lvl=25, spell=1, cast=2, cold_dmg=1 if key in ICE else 0)
     else: w.update(dps=1.5, aspd=2)
     return w
 

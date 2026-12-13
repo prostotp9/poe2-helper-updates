@@ -1,4 +1,7 @@
 """Поиск у торговцев, напоминания по уровням и вкладка «Карты». Можно править руками."""
+from build import cls_of
+from follow import near
+from market import gun, kind
 # --- строки для поиска у торговца и в сундуке: не длиннее 50 знаков
 SEARCH = [("Сапоги со скоростью", '"повышение скорости передвижения"'), ("Любые сопротивления", '"ию (огню|холоду|молнии|хаосу)"'),
           ("Здоровье", '"максимуму здоровья"'), ("Броня: всё сразу", '"скорости передв|ию (огн|хол|мол)|муму здоров"')]
@@ -12,12 +15,18 @@ OWN = {"Воин": [PHYS, LEECH], "Охотница": [PHYS, RING], "Копей�
        "Наёмник": [PHYS, RING], "Дуэлянт": [PHYS, LEECH], "Монах": [PHYS, RING, LEECH], "Тень": [PHYS, LEECH], "Друид": [PHYS, LEECH],
        "Ведьма2": [MIN, ES], "Чародейка2": [MIN, ES], "Охотница2": [PHYS]}
 
+
+def own(key):
+    """Строки поиска под сборку."""
+    k = near(key); return OWN.get(k) or {"c": [CAST, ES], "m": [MIN, ES]}.get(kind(k)) or OWN[cls_of(k)]
+
 # --- напоминания: уровень -> текст
 FLASK = {10: "Большой", 16: "Вместительный", 23: "Огромный", 30: "Великий", 40: "Громадный", 50: "Возвышенный", 60: "Совершенный"}
 TIPS = {5: "Обереги доступны: ищи рубин, сапфир и топаз", 16: "Сапоги с 15% скорости уже можно надеть", 33: "Сапоги с 20% скорости уже можно надеть", 46: "Сапоги с 25% скорости уже можно надеть",
         22: "Пора на первое восхождение: Испытание Сехем", 38: "Пора на второе восхождение: Испытание Хаоса", 65: "Сапоги с 30% скорости уже можно надеть"}
-WEAPON = {"Воин": ["Two Hand Maces"], "Охотница": ["Bows"], "Копейщица": ["Spears"], "Ведьма": ["Wands"], "Чародейка": ["Staves"], "Наёмник": ["Crossbows"], "Дуэлянт": ["One Hand Swords"],
-          "Монах": ["Quarterstaves"], "Тень": ["Daggers"], "Друид": ["Talismans"], "Ведьма2": ["Sceptres"], "Чародейка2": ["Sceptres"], "Дуэлянт2": ["Two Hand Swords"], "Монах2": ["Spears"], "Тень2": ["Traps"]}
+BASE_OF = {"weapon.twomace": "Two Hand Maces", "weapon.onemace": "One Hand Maces", "weapon.bow": "Bows", "weapon.spear": "Spears", "weapon.wand": "Wands", "weapon.staff": "Staves", "weapon.crossbow": "Crossbows", "weapon.onesword": "One Hand Swords",
+           "weapon.twosword": "Two Hand Swords", "weapon.warstaff": "Quarterstaves", "weapon.dagger": "Daggers", "weapon.talisman": "Talismans", "weapon.sceptre": "Sceptres", "weapon.trap": "Traps"}
+def weapon(key): return [BASE_OF[gun(key)[0][0][1]]]
 
 # --- карты: (заголовок, [шаги])
 MAPS = [

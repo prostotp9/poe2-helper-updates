@@ -1,7 +1,7 @@
 """Живые подсказки: что делать прямо сейчас. Узнаёт о событиях только из лога."""
 import re
 from route import BONUS
-from extra import FLASK, TIPS, WEAPON
+from extra import FLASK, TIPS, weapon
 from follow import near
 from market import bare
 from tracker import ZONE, act_of
@@ -73,7 +73,7 @@ def todo(c, key, b, bases):
         for g, sup in gems: add(f"{key}:{l}:{g}", "Вставь камень: " + g, "Поддержки: " + sup if sup else "")
     for l, t in TIPS.items():
         if l <= lvl < l + 8: add(f"t:{l}", t)
-    for w in () if bare(key, lvl) else WEAPON.get(near(key), WEAPON[key.rstrip("23")]):
+    for w in () if bare(key, lvl) else weapon(key):
         n = max(((l, x) for x, l in bases[w].items() if l <= lvl), default=None)
         if n and n[0] > 1 and lvl - n[0] < 5: add("w:" + n[1], "Посмотри у торговца: " + n[1], b["gear"])
     l = max((l for l in FLASK if l <= lvl), default=0)

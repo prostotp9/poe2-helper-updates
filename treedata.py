@@ -17,10 +17,9 @@ def build(data, planner):
             if "root" not in (k, o) and o in N: A[k].add(o); A[o].add(k)
     plans, lost = {}, {}
     for cls, f in FILES.items():
-        for key, name in ((cls, f), (cls + "2", f + "-2")):
-            p = os.path.join(planner, name + ".build")
-            if not os.path.exists(p): continue
-            with open(p, encoding="utf8") as h: P = json.load(h)["passives"]
+        for name in sorted(q for q in os.listdir(planner) if re.fullmatch(f + r"(-\d+b?)?\.build", q)):           # «b» в конце: древо после перехода на другую игру
+            key = cls + name[len(f):-6].lstrip("-")
+            with open(os.path.join(planner, name), encoding="utf8") as h: P = json.load(h)["passives"]
             plans[key] = [[ID[q["id"]], q["level_interval"][0], q.get("weapon_set", 0)] for q in P if q["id"] in ID]
             if len(plans[key]) < len(P): lost[key] = [q["id"] for q in P if q["id"] not in ID]
     used = {q[0] for p in plans.values() for q in p}

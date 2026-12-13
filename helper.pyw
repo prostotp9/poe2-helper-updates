@@ -5,7 +5,7 @@ from route import ZONES, BONUS
 from PIL import Image, ImageDraw, ImageTk
 from build import BUILDS, ALT, FEEL, FILE, PART_TREE, TREE_SRC, base, plan
 from bosses import DMG, advice
-import coach, filters, follow, fresh, gear, market, novice, treeview as tv, why
+import coach, filters, follow, fresh, gear, market, novice, suggest, treeview as tv, why
 from extra import SEARCH, OWN, MAPS, TIERS
 from tracker import Tracker, Log, ZONE, ORDER, TEMP, act_of
 
@@ -95,7 +95,7 @@ class App:
         r.overrideredirect(True); r.attributes("-topmost", True); r.attributes("-alpha", self.cfg["alpha"])
         G = u32.GetSystemMetrics; x = max(G(76), min(self.cfg["x"], G(76) + G(78) - 100)); y = max(G(77), min(self.cfg["y"], G(77) + G(79) - 100))      # 76, 77: экран бывает и слева от главного
         r.geometry(f"+{x}+{y}")
-        global W; W = self.cfg["small" if self.cfg["compact"] else "width"]; self.game, self.seen, self.ini, self.lit = None, 0, (0, {}), None; self.h = 0; self.base = 1; self.k = self.cfg["zoom"]; self.pull = None; self.mset, self.mopen, self.fhelp, self.bopen = False, None, False, None; self.help, self.word, self.part = False, None, 0; self.view_h = self.head = self.foot = self.off = self.extra = 0; self.cut = (0, 0); self.undo, self.more, self.recent, self.full = None, False, {}, 0; self.imgs, self.hits, self.stage, self.bact, self.pick = {}, [], None, None, False; self.page, self.toast = None, None; self.look, self.cam, self.sel, self.box, self.tj = "near", None, None, None, None; self.side = None; self.taken = []; r.report_callback_exception = self.oops
+        global W; W = self.cfg["small" if self.cfg["compact"] else "width"]; self.game, self.seen, self.ini, self.lit = None, 0, (0, {}), None; self.h = 0; self.base = 1; self.k = self.cfg["zoom"]; self.pull = None; self.mset, self.mopen, self.fhelp, self.bopen = False, None, False, None; self.help, self.word, self.part = False, None, 0; self.view_h = self.head = self.foot = self.off = self.extra = 0; self.cut = (0, 0); self.undo, self.more, self.recent, self.full = None, False, {}, 0; self.imgs, self.hits, self.stage, self.bact, self.pick = {}, [], None, None, False; self.page, self.toast = None, None; self.look, self.cam, self.sel, self.box, self.tj = "near", None, None, None, None; self.side = None; self.taken = []; self.way = 0; r.report_callback_exception = self.oops
         try: self.files = json.load(open(os.path.join(os.path.dirname(CFG), "builds.json"), encoding="utf8"))
         except (OSError, ValueError): self.files = {}
         self.skip, self.found, self.flvl, self.fnext = {}, set(), None, 0; self.inbox, self.upt, self.busy, self.stale, self.mx, self.born = queue.Queue(), None, False, False, None, time.time()
@@ -430,14 +430,15 @@ class App:
             self.y = self.text(x, self.y, "Привет! Это твой помощник", TXT, 17, True, w)[2] + 2
             self.y = self.text(x, self.y, "Он подсказывает, куда идти, какие умения брать и что надеть. Он сам видит, где ты, и ничего не нажимает за тебя. Осталось четыре шага.", TXT, 13, w=w)[2]
         self.card(hi)
-        if not hero: return self.classes()
+        if not hero: return self.starter()
         def row(x, w, ok, n, t, d):
             y = self.y; self.pic(x, y + 4, "check" if ok else "ring", 14, 14, OK if ok else GOLD); self.y = self.text(x + 24, y, f"{n}. {t}", DIM if ok else TXT, 14, True, w - 24)[2]
             if d: self.y = self.text(x + 24, self.y, d, DIM, 12.5, w=w - 24)[2]
             self.y += 8
+        k, why_ = suggest.best(hero, novice=self.cfg["novice"]); tip = ("Выбрана тобой" if self.picked() else f"Советую её: {why_}" if k == self.key() else f"Советую «{plan(k)['name']}»: {why_}") + ". Нажми сюда, чтобы сравнить и выбрать"
         def body(x, w):
             y = self.y; row(x, w, True, 1, "Кем играешь: " + hero, "Нажми сюда, чтобы выбрать другой класс"); self.zone(x - 6, y - 4, x + w + 6, self.y - 4, lambda: (setattr(self, "pick", True), self.draw()))
-            y = self.y; row(x, w, True, 2, "Сборка: " + plan(self.key())["name"], "Нажми сюда, чтобы посмотреть все и выбрать другую"); self.zone(x - 6, y - 4, x + w + 6, self.y - 4, lambda: self.show("builds", None))
+            y = self.y; row(x, w, True, 2, "Сборка: " + plan(self.key())["name"], tip); self.zone(x - 6, y - 4, x + w + 6, self.y - 4, lambda: self.show("builds", None))
             full = self.option("fullscreen") == "true" and self.option("borderless_windowed_fullscreen") != "true"
             row(x, w, self.option("fullscreen") is not None and not full, 3, "Чтобы окно было видно в игре", "В игре: Настройки → Графика → Режим «Оконный без рамки»")
             row(x, w, "helper" in (self.option("item_filter") or "").lower(), 4, "Чтобы видеть нужную добычу", "В игре: Настройки → Игра → Фильтр предметов → Helper Auto")
@@ -507,10 +508,10 @@ class App:
     def choose(self, cls):
         c = self.tr.c
         if c and base(c["cls"]):
-            c.pop("build", None); c["alt"] = False
+            c.pop("build", None); c["alt"] = c["sure"] = False
             if cls != base(c["cls"]): c["build"] = cls
             self.save()
-        else: self.cfg.update(build=cls, alt=False); self.save_cfg()
+        else: self.cfg.update(build=cls, alt=False, sure=None); self.save_cfg()
         self.bopen = None; self.show("builds" if self.cfg["met"] or c else None)                   # класс известен, теперь сборка
 
     def key(self):
@@ -523,10 +524,41 @@ class App:
         c = self.tr.c; mine = self.cfg.get("alt") if self.hero() == self.cfg.get("build") else False
         return c.get("alt", mine) if c and base(c["cls"]) else self.cfg.get("alt")
 
+    # --- помощник сам советует сборку
+    def picked(self):
+        """Игрок уже сам выбрал сборку: для этого персонажа или до входа в игру."""
+        c, g, me = self.tr.c, self.cfg, self.hero(); early = bool(me) and me == g.get("build") and g.get("sure", me if g.get("alt") else None) == me
+        return c.get("sure", "alt" in c or early) if c and base(c["cls"]) else early
+
+    def advice(self):
+        """Совет: (сборка, почему, менять ли уже выбранную) или None."""
+        k, c = self.key(), self.tr.c or {}; me = self.hero()
+        if not me or k[-1] == "3": return None
+        T, g, lvl = self.took(), c.get("gear", {}), max(1, c.get("lvl") or 1)
+        if not self.picked(): return (*suggest.best(me, T, g, lvl, self.cfg["novice"]), False)
+        o = suggest.other(k, T, g, lvl); n = len(suggest.nodes(T)); was = c.get("stay")
+        return (*o, True) if o and not (was and was[0] == k and n < was[1] + 15) else None
+
+    def offer(self):
+        """Карточка с советом на главном экране."""
+        q = self.advice()
+        if not q: return
+        k, why_, swap = q; b, now = plan(k), self.key(); rest = k[:-1] if k[-1] == "2" else k + "2"
+        def keep():
+            c = self.tr.c; c["stay"] = [now, len(suggest.nodes(self.took()))]; self.save(); self.draw()
+        def body(x, w):
+            self.y = self.text(x, self.y, "Похоже, ты играешь другой сборкой" if swap else "Какой сборкой играть?", GOLD, 14, True, w)[2] + 2
+            self.y = self.text(x, self.y, ("Больше подходит: " if swap else "Советую: ") + b["name"], TXT, 14, True, w)[2]
+            self.y = self.text(x, self.y, FEEL[k], TXT, 12.5, w=w)[2]
+            self.y = self.text(x, self.y, "Почему: " + why_, DIM, 12.5, w=w)[2] + 1
+            if not swap: self.y = self.text(x, self.y, f"Другая: {plan(rest)['name']}. {FEEL[rest]}", DIM, 12.5, w=w)[2] + 1
+            self.y += 5; self.buttons(x, (("Переключить" if swap else "Играть этой", lambda: self.pickb(k[-1] == "2")), ("Оставить мою", keep) if swap else ("Сравнить", lambda: self.show("builds", None)))); self.y += 24
+        self.card(body)
+
     def alt(self, on):
         c = self.tr.c
-        if c and base(c["cls"]): c["alt"] = on; self.save()
-        else: self.cfg["alt"] = on; self.save_cfg()
+        if c and base(c["cls"]): c["alt"] = on; c["sure"] = True; self.save()
+        else: self.cfg.update(alt=on, sure=self.hero()); self.save_cfg()
         self.show()
 
     # --- обновления: качает отдельный поток, здесь только итоги
@@ -693,7 +725,7 @@ class App:
         if not small and not meet: self.about()
         if meet: self.classes() if self.pick else self.meet()
         elif tab in ("gems", "how", "builds", "tree", "gear", "market", "find"):
-            if self.pick or not self.hero(): self.classes()
+            if self.pick or not self.hero(): self.classes() if self.pick else self.starter()
             else: {"gems": self.build, "how": self.build, "builds": self.builds, "tree": self.tree, "gear": self.things, "find": self.find, "market": self.market}[tab](self.key())
         else: {"route": self.route, "bonus": self.bonuses, "maps": self.maps, "run": self.run, "words": self.words, "set": self.settings}[tab](c)
         nf, y = len(self.hits), self.y; self.cv.addtag_all("body")
@@ -817,7 +849,7 @@ class App:
                 self.y = self.text(x, self.y, "Жду игру" if self.log.path else "Лог игры пока не найден", TXT, 15, True)[2] + 2
                 self.y = self.text(x, self.y, "Маршрут включится сам, как только войдёшь персонажем." if self.log.path else "Он появится после первого запуска PoE 2.", DIM, 13, w=w)[2]
             self.card(wait)
-            if not self.hero() and not self.cfg["compact"]: self.classes()
+            if not self.hero() and not self.cfg["compact"]: self.classes() if self.pick else self.starter()
             return
         if not self.cfg["compact"] and self.hidden():
             def full(x, w):
@@ -864,6 +896,7 @@ class App:
             k, t = why.ready(c)
             def road(x, w): self.y = self.text(x, self.y, "Карты", TXT, 14, True)[2] + 2; self.y = self.text(x, self.y, t + "  ›", {"up": OK, "down": RED}.get(k, TXT), 12.5, w=w)[2]
             self.card(road, lambda: self.show("maps"))
+        if not self.view: self.offer()
         if not self.view: self.mine(c, z, (self.now() or ("", ""))[1] if z else "")
         if z and (self.view or len(z[4]) > 1): self.card(steps)
         if z: self.boss(z)
@@ -902,6 +935,22 @@ class App:
         return max(i for i, s in enumerate(plan(self.key())["stages"]) if s[0] <= lvl)
     def cur_stage(self): return self.my_stage() if self.stage is None else self.stage
 
+    def starter(self):
+        """Класс ещё не выбран: сразу предлагаем готовые сборки, нажатие выбирает и класс, и сборку."""
+        def take(k):
+            cls = k.rstrip("2"); self.cfg.update(build=cls, alt=k[-1] == "2", sure=cls); self.save_cfg(); self.show("route" if not self.cfg["met"] and not self.tr.c else None)
+        def body(x, w):
+            y = self.y; self.text(x + w, y + 2, "по классу ›", self.acc, 12, anchor="ne"); self.zone(x + w - 80, y - 8, x + w + 12, y + 20, lambda: (setattr(self, "pick", True), self.draw()))
+            self.y = self.text(x, y, "Выбери сборку", TXT, 15, True, w - 90)[2] + 1; l = suggest.start(self.way, self.cfg["novice"])
+            self.y = self.text(x, self.y, "По одной на каждый класс. Сверху те, где гайд свежее и играть проще." if not self.way else f"Подходят: {len(l)}. Сверху те, где гайд свежее и играть проще.", DIM, 12, w=w)[2] + 4
+            self.chips([(t, i == self.way, self.acc if i == self.way else DIM, lambda i=i: (setattr(self, "way", i), self.draw())) for i, (t, _) in enumerate(suggest.WAYS)], x - 4, w + 8, 26, 12); self.y += 6
+            for k in l:
+                cls = k.rstrip("2"); y = self.y; self.text(x + w, y + 8, "›", DIM, 19, anchor="ne"); self.y = self.text(x + 14, y, plan(k)["name"], TXT, 13.5, True, w - 34)[2] - 1
+                self.y = self.text(x + 14, self.y, f"{cls} · {FEEL[k][:1].lower() + FEEL[k][1:]}", DIM, 12, w=w - 34)[2]; self.pic(x + 2, y + 3, "box", 4, self.y - y - 4, BUILDS[cls]["color"], 2)
+                self.zone(x - 6, y - 2, x + w + 6, self.y + 2, lambda k=k: take(k)); self.y += 6
+            self.y -= 4
+        self.card(body)
+
     def classes(self):
         cls = self.hero()
         def grid(x, w):
@@ -917,10 +966,12 @@ class App:
 
     def pickb(self, v, p=None):
         """Выбрать сборку: v — False первая, True вторая, 3 из файла p. Пять секунд можно вернуть."""
-        c = self.tr.c; s = c if c and base(c["cls"]) else self.cfg; was, f = self.variant() or False, dict(self.cfg.get("file", {}))
-        def put(v, f): self.cfg["file"] = f; s["alt"] = v; self.flvl = None; self.follow(); self.save(); self.save_cfg()
-        def back(): put(was, f); self.untoast()
-        put(v, {**f, self.hero(): p} if p else f); self.say("Играем: " + plan(self.key())["name"], back)
+        c = self.tr.c; s = c if c and base(c["cls"]) else self.cfg; was, f = self.variant() or False, dict(self.cfg.get("file", {})); yes = True if c is s else self.hero(); sure = yes if self.picked() else False
+        def put(v, f, q):
+            self.cfg["file"] = f; s["alt"] = v; s["sure"] = q
+            self.flvl = None; self.follow(); self.save(); self.save_cfg()
+        def back(): put(was, f, sure); self.untoast()
+        put(v, {**f, self.hero(): p} if p else f, yes); self.say("Играем: " + plan(self.key())["name"], back)
 
     def builds(self, key):
         """Все сборки класса: сравнить и выбрать."""
@@ -929,16 +980,18 @@ class App:
             y = self.y; self.text(x + w, y + 2, "другой класс ›", self.acc, 12, anchor="ne"); self.y = self.text(x, y, f"Сборки: {cls}", TXT, 15, True, w - 100)[2]
             self.y = self.text(x, self.y, "Подсказки, древо, вещи и рынок меняются вместе со сборкой.", DIM, 12, w=w)[2]; self.zone(x + w - 100, y - 8, x + w + 12, y + 20, lambda: (setattr(self, "pick", True), self.draw()))
         self.card(top)
-        mine = [p for p, f in self.files.items() if follow.who(f["raw"])[0] == cls]
+        mine = [p for p, f in self.files.items() if follow.who(f["raw"])[0] == cls]; hint = self.advice() or (None, "")
         for v, p in [(False, None), (True, None)] + [(3, p) for p in mine]:
             k = cls + {False: "", True: "2", 3: "3"}[v]; act = plan(key).get("path") if key[-1] == "3" else None; on = act == p if p else key == k
             b = FILE[k] if p and FILE.get(k, {}).get("path") == p else (follow.make(self.files[p]["raw"]) or (0, ALT[cls]))[1] if p else plan(k); i = p or k; big = self.bopen == i
             def one(x, w):
                 y = self.y
                 if on: self.text(x + w, y + 2, "играешь", OK, 12, True, anchor="ne")
+                elif not p and k == hint[0]: self.text(x + w, y + 2, "советую", GOLD, 12, True, anchor="ne")
                 self.y = self.text(x, y, b["name"], self.acc if on else TXT, 15, True, w - 70)[2]
                 self.y = self.text(x, self.y, f"{b['asc']} · " + (f"из файла{', ' + b['author'] if b.get('author') else ''}" if p else "гайд под " + b["patch"]), DIM, 12, w=w)[2] + 3
                 if not p: self.y = self.text(x, self.y, FEEL[k], TXT, 13, w=w)[2] + 2
+                if not p and k == hint[0]: self.y = self.text(x, self.y, "Советую: " + hint[1], GOLD, 12.5, w=w)[2] + 2
                 main = [g for s in b["stages"] for g, _ in s[2]][:4]
                 if main: self.y = self.text(x, self.y, "Умения: " + ", ".join(main), DIM, 12.5, w=w)[2] + 2
                 if own and not on and (not p or p == FILE.get(k, {}).get("path")):                       # во что обойдётся смена
@@ -951,7 +1004,7 @@ class App:
                     nodes = TREE.get(k, {}).get("nodes", ()) if not p or b is FILE.get(k) else ()
                     if nodes: self.y = self.text(x, self.y + 5, "Главные пассивки: " + ", ".join(dict.fromkeys(q[2] for q in nodes[:6])), DIM, 12.5, w=w)[2]
                     if not p and k in PART_TREE: self.y = self.text(x, self.y + 3, PART_TREE[k], DIM, 12, w=w)[2]
-                self.y += 6; row = [] if on else [("Выбрать", lambda v=v, p=p: self.pickb(v, p))]
+                self.y += 6; row = [] if on and (p or self.picked()) else [("Играть этой" if on else "Выбрать", lambda v=v, p=p: self.pickb(v, p))]
                 row.append(("Свернуть" if big else "Подробнее", lambda i=None if big else i: (setattr(self, "bopen", i), self.draw())))
                 if b["src"]: row.append(("Гайд", lambda u=b["src"]: webbrowser.open(u)))
                 if not p and k in TREE_SRC: row.append(("Древо", lambda u=TREE_SRC[k]: webbrowser.open(u)))

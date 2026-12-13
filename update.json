@@ -1,8 +1,8 @@
 {
- "version": 202612131842,
- "note": "исправлены ошибки во вкладках, сборка теперь обновляется сама",
+ "version": 202612132225,
+ "note": "помощник сам советует сборку, на старте список из 10 сборок",
  "files": {
-  "helper.pyw": "2bf2bae5f1969a0d1f98439cc2346cb450dc941fc19e993a7575dc9762f5155d",
+  "helper.pyw": "d12d765a26d188e38cb6647566c1d014ba9e9f50da7f46506fc0bcd58941740f",
   "bosses.py": "c728aa807f82e85b988ac048cc78bdb6fb4dabe8e284e9c6277c194274857f65",
   "build.py": "eaae9f9a747dd1e7855c744f75a8b263581abba1e1a34fd08e81c7ba4c3e7ec7",
   "coach.py": "95d73ec76e9831c58197632be5c94c2216db1a8d2610c4a6a672823a3dd3aac0",
@@ -16,6 +16,7 @@
   "novice.py": "6f0d531ee1f208b57e797b3f31e7ec558cf4a88751373698d4c78384b4e1a1dd",
   "paths.py": "f03aa5d50c12b9d5a7c0bff7e5c99dad281e961b57b6ed3a42c59c29494f5e7f",
   "route.py": "88fc0a9a03f614379cab4c999c5802406b9765a30846afc07598e9dc0ac928be",
+  "suggest.py": "34ac691d6f9f972a9bf9583d0fde054cd61704c15cfbe9fcc69df27023ce5aa5",
   "tracker.py": "e61ce11acf338fee430ee32a053cb7b82cd535183059d676d89a9c4954143c61",
   "treedata.py": "28c639dddb95a2f55dc81ac4877f192ea20c9398acc3a8972a5ab538f9784d24",
   "treeview.py": "0545bd849bd2bd76af42b7410682fd57e1536963712fcbf564b9598dfd3c3fbc",

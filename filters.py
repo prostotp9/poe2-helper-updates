@@ -1,0 +1,66 @@
+"""Собирает фильтры под классы из NeverSink 1-REGULAR: сверху добавляется блок с оружием и бронёй класса.
+Сам NeverSink не меняется. После его обновления запусти ещё раз:  python -X utf8 filters.py
+"""
+import json, os, sys
+from paths import GAME
+SRC = "NeverSink 1-REGULAR.filter"
+BASES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bases.json"), encoding="utf8"))
+# класс: (имя файла, оружие, броня: A броня, E уклонение, S энергощит)
+CLS = {
+ "Воин": ("Warrior", ["Two Hand Maces", "One Hand Maces"], "A"), "Охотница": ("Ranger", ["Bows", "Quivers"], "E"),
+ "Копейщица": ("Huntress", ["Spears", "Bucklers"], "E"), "Ведьма": ("Witch", ["Wands", "Foci", "Sceptres"], "S"),
+ "Чародейка": ("Sorceress", ["Staves", "Wands", "Foci", "Sceptres"], "S"), "Наёмник": ("Mercenary", ["Crossbows"], "AE"),
+ "Дуэлянт": ("Duelist", ["One Hand Swords", "Two Hand Swords", "Daggers"], "AE"), "Монах": ("Monk", ["Quarterstaves", "Spears"], "ES"),
+ "Тень": ("Shadow", ["Daggers", "Traps"], "ES"), "Друид": ("Druid", ["Talismans", "Staves"], "AS")}
+PROP = {"A": "BaseArmour", "E": "BaseEvasion", "S": "BaseEnergyShield"}
+q = lambda l: " ".join(f'"{x}"' for x in l)
+
+
+def rgb(h): return " ".join(str(int(h[i:i + 2], 16)) for i in (1, 3, 5))
+
+
+def block(cls, color):
+    _, weapons, arm = CLS[cls]; c = rgb(color)
+    o = ["#" + "=" * 60, f"# PoE2 Helper: {CLS[cls][0]}. Campaign gear for this class, levels 1-64", "#" + "=" * 60, "",
+         "Show # helper rare weapon", "\tRarity Rare", f"\tClass == {q(weapons)}", "\tAreaLevel <= 64", "\tSetFontSize 45",
+         "\tSetTextColor 20 20 24 255", f"\tSetBackgroundColor {c} 255", "\tSetBorderColor 255 255 255 255", "\tPlayAlertSound 3 300", "\tPlayEffect Orange", "\tMinimapIcon 0 Orange Star", ""]
+    for w in weapons:                                   # свежая база своего оружия видна, пока не появилась следующая
+        lv = {}
+        for n, l in BASES[w].items(): lv.setdefault(l, []).append(n)
+        ks = sorted(lv)
+        for i, l in enumerate(ks):
+            if l > 62: continue
+            top = min(64, max(ks[i + 1] if i + 1 < len(ks) else 64, l + 4))
+            o += [f"Show # helper base {w} {l}", "\tRarity Normal Magic", f"\tClass == {q([w])}", f"\tBaseType == {q(lv[l])}", f"\tAreaLevel >= {max(1, l - 3)}", f"\tAreaLevel <= {top}",
+                  "\tSetFontSize 40", f"\tSetTextColor {c} 255", f"\tSetBorderColor {c} 255", "\tSetBackgroundColor 20 22 27 230", ""]
+    for a in arm:                                       # своя броня: цветная рамка, остальной вид от NeverSink
+        o += [f"Show # helper armour {a}", "\tRarity Magic Rare", '\tClass == "Body Armours" "Boots" "Gloves" "Helmets"', f"\t{PROP[a]} > 0", "\tAreaLevel <= 64", f"\tSetBorderColor {c} 255", "\tContinue", ""]
+    if "Talismans" not in weapons and cls in ("Копейщица", "Наёмник", "Монах"):   # любой талисман открывает Бросок
+        o += ["Show # helper first talisman", "\tRarity Normal Magic Rare", '\tClass == "Talismans"', "\tAreaLevel <= 12", "\tSetFontSize 40", "\tSetTextColor 177 204 102 255", "\tSetBorderColor 177 204 102 255", ""]
+    return "\n".join(o) + "\n"
+
+
+def make(out=None):
+    from build import BUILDS; out = out or GAME
+    s = open(os.path.join(GAME, SRC), encoding="utf8").read(); i = s.index("\nShow ") + 1; done = []
+    for cls in CLS:
+        f = f"Helper {CLS[cls][0]}.filter"; done.append(f)
+        with open(os.path.join(out, f), "w", encoding="utf8", newline="\n") as h: h.write(s[:i] + block(cls, BUILDS[cls]["color"]) + "\n" + s[i:])
+    return done
+
+
+AUTO = "Helper Auto.filter"
+
+
+def auto(cls, out=None):
+    """Один фильтр на всех: внутри всегда класс нынешнего персонажа. True, если файл поменялся."""
+    out = out or GAME
+    try:
+        s = open(os.path.join(out, f"Helper {CLS[cls][0]}.filter"), encoding="utf8").read(); p = os.path.join(out, AUTO)
+        if os.path.exists(p) and open(p, encoding="utf8").read() == s: return False
+        with open(p, "w", encoding="utf8", newline="\n") as h: h.write(s)
+        return True
+    except (OSError, KeyError): return False
+
+
+if __name__ == "__main__": print("\n".join(make(*sys.argv[1:2])))

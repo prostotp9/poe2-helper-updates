@@ -1,0 +1,688 @@
+{
+ "name": "Ученица Варашты: Джинны и приспешники",
+ "author": "maxroll.gg",
+ "ascendancy": "Sorceress3",
+ "passives": [
+  {
+   "id": "spells18",
+   "level_interval": [
+    2,
+    100
+   ]
+  },
+  {
+   "id": "intelligence11",
+   "level_interval": [
+    3,
+    100
+   ]
+  },
+  {
+   "id": "intelligence12",
+   "level_interval": [
+    4,
+    100
+   ]
+  },
+  {
+   "id": "intelligence13",
+   "level_interval": [
+    5,
+    100
+   ]
+  },
+  {
+   "id": "intelligence14",
+   "level_interval": [
+    6,
+    100
+   ]
+  },
+  {
+   "id": "intelligence15",
+   "level_interval": [
+    7,
+    100
+   ]
+  },
+  {
+   "id": "intelligence35_",
+   "level_interval": [
+    8,
+    100
+   ]
+  },
+  {
+   "id": "spells53",
+   "level_interval": [
+    9,
+    100
+   ]
+  },
+  {
+   "id": "spells55",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "spells59",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "spells57",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "intelligence83",
+   "level_interval": [
+    11,
+    100
+   ]
+  },
+  {
+   "id": "intelligence37",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "intelligence38",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "slowed_enemies6",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "slowed_enemies8",
+   "level_interval": [
+    13,
+    100
+   ]
+  },
+  {
+   "id": "slowed_enemies10",
+   "level_interval": [
+    14,
+    100
+   ]
+  },
+  {
+   "id": "intelligence2",
+   "level_interval": [
+    15,
+    100
+   ]
+  },
+  {
+   "id": "intelligence49",
+   "level_interval": [
+    16,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence41",
+   "level_interval": [
+    17,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence42",
+   "level_interval": [
+    18,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence44_",
+   "level_interval": [
+    19,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence50",
+   "level_interval": [
+    20,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence45",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence49",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence43",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "attributes33",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "intelligence48",
+   "level_interval": [
+    23,
+    100
+   ]
+  },
+  {
+   "id": "attributes78",
+   "level_interval": [
+    24,
+    100
+   ]
+  },
+  {
+   "id": "attributes62",
+   "level_interval": [
+    25,
+    100
+   ]
+  },
+  {
+   "id": "minion_reservation11",
+   "level_interval": [
+    26,
+    100
+   ]
+  },
+  {
+   "id": "minion_reservation12",
+   "level_interval": [
+    27,
+    100
+   ]
+  },
+  {
+   "id": "minion_reservation13_",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "minion_reservation15_",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "minion_reservation16",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence47_",
+   "level_interval": [
+    29,
+    100
+   ]
+  },
+  {
+   "id": "attributes14",
+   "level_interval": [
+    30,
+    100
+   ]
+  },
+  {
+   "id": "attributes13",
+   "level_interval": [
+    31,
+    100
+   ]
+  },
+  {
+   "id": "Puppetmaster1",
+   "level_interval": [
+    32,
+    100
+   ]
+  },
+  {
+   "id": "Puppetmaster2_",
+   "level_interval": [
+    33,
+    100
+   ]
+  },
+  {
+   "id": "Puppetmaster6",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "Puppetmaster4",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "Puppetmaster3",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "Puppetmaster5",
+   "level_interval": [
+    35,
+    100
+   ]
+  },
+  {
+   "id": "attributes83",
+   "level_interval": [
+    36,
+    100
+   ]
+  },
+  {
+   "id": "intelligence51",
+   "level_interval": [
+    37,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence7",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence9",
+   "level_interval": [
+    39,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence10_",
+   "level_interval": [
+    40,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence11",
+   "level_interval": [
+    41,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence12_",
+   "level_interval": [
+    42,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence14",
+   "level_interval": [
+    43,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence8",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence22",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence27_",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence28",
+   "level_interval": [
+    45,
+    100
+   ]
+  },
+  {
+   "id": "intelligence52",
+   "level_interval": [
+    46,
+    100
+   ]
+  },
+  {
+   "id": "intelligence53_",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "intelligence54",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "archon19",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "archon20_",
+   "level_interval": [
+    48,
+    100
+   ]
+  },
+  {
+   "id": "archon21",
+   "level_interval": [
+    49,
+    100
+   ]
+  },
+  {
+   "id": "archon22__",
+   "level_interval": [
+    50,
+    100
+   ]
+  },
+  {
+   "id": "archon23",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "intelligence45",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence35",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence34",
+   "level_interval": [
+    52,
+    100
+   ]
+  },
+  {
+   "id": "intelligence56",
+   "level_interval": [
+    53,
+    100
+   ]
+  },
+  {
+   "id": "intelligence57",
+   "level_interval": [
+    54,
+    100
+   ]
+  },
+  {
+   "id": "Puppetmaster11",
+   "level_interval": [
+    55,
+    100
+   ]
+  },
+  {
+   "id": "Puppetmaster10",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "Puppetmaster9",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "intelligence47",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "minion_reservation1",
+   "level_interval": [
+    57,
+    100
+   ]
+  },
+  {
+   "id": "minion_reservation5",
+   "level_interval": [
+    58,
+    100
+   ]
+  },
+  {
+   "id": "minion_reservation4",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "minion_reservation14",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence30_",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence33_",
+   "level_interval": [
+    60,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence18",
+   "level_interval": [
+    61,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence17",
+   "level_interval": [
+    62,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence39",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence6",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence5",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence3",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence40",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "Puppetmaster7__",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence19",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "energy_shield9",
+   "level_interval": [
+    66,
+    100
+   ]
+  },
+  {
+   "id": "energy_shield22",
+   "level_interval": [
+    67,
+    100
+   ]
+  },
+  {
+   "id": "energy_shield36",
+   "level_interval": [
+    68,
+    100
+   ]
+  },
+  {
+   "id": "AscendancySorceress3Notable8",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancySorceress3Notable13",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancySorceress3Notable9",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancySorceress3Notable16",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancySorceress3Small1",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancySorceress3Notable2",
+   "level_interval": [
+    65,
+    100
+   ]
+  }
+ ],
+ "skills": [],
+ "inventory_slots": []
+}

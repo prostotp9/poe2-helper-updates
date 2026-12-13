@@ -1,0 +1,599 @@
+{
+ "name": "Мастер боевых искусств: Смерч, затем Штормовая волна",
+ "author": "maxroll.gg",
+ "ascendancy": "Monk1",
+ "passives": [
+  {
+   "id": "attack_speed25",
+   "level_interval": [
+    2,
+    100
+   ]
+  },
+  {
+   "id": "attack_speed27",
+   "level_interval": [
+    3,
+    100
+   ]
+  },
+  {
+   "id": "attack_damage1",
+   "level_interval": [
+    4,
+    100
+   ]
+  },
+  {
+   "id": "attack_damage3",
+   "level_interval": [
+    5,
+    100
+   ]
+  },
+  {
+   "id": "shadow_monk_notable1",
+   "level_interval": [
+    6,
+    100
+   ]
+  },
+  {
+   "id": "attack_speed46",
+   "level_interval": [
+    7,
+    100
+   ]
+  },
+  {
+   "id": "attack_speed37",
+   "level_interval": [
+    8,
+    100
+   ]
+  },
+  {
+   "id": "attack_speed47",
+   "level_interval": [
+    9,
+    100
+   ]
+  },
+  {
+   "id": "intelligence10",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "dexterity6",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "attack41__",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "attack42",
+   "level_interval": [
+    11,
+    100
+   ]
+  },
+  {
+   "id": "attack43",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "attack45",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "dexterity5",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "cold29",
+   "level_interval": [
+    13,
+    100
+   ]
+  },
+  {
+   "id": "cold39__",
+   "level_interval": [
+    14,
+    100
+   ]
+  },
+  {
+   "id": "lightning43",
+   "level_interval": [
+    15,
+    100
+   ]
+  },
+  {
+   "id": "lightning41",
+   "level_interval": [
+    16,
+    100
+   ]
+  },
+  {
+   "id": "dexterity10",
+   "level_interval": [
+    17,
+    100
+   ]
+  },
+  {
+   "id": "dexterity11",
+   "level_interval": [
+    18,
+    100
+   ]
+  },
+  {
+   "id": "dexterity39",
+   "level_interval": [
+    19,
+    100
+   ]
+  },
+  {
+   "id": "attack_speed57",
+   "level_interval": [
+    20,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "attack_speed58",
+   "level_interval": [
+    21,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "attack_speed60_",
+   "level_interval": [
+    21,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "dexterity40",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "elemental27",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "elemental26",
+   "level_interval": [
+    23,
+    100
+   ]
+  },
+  {
+   "id": "elemental16",
+   "level_interval": [
+    24,
+    100
+   ]
+  },
+  {
+   "id": "elemental32",
+   "level_interval": [
+    25,
+    100
+   ]
+  },
+  {
+   "id": "elemental18",
+   "level_interval": [
+    26,
+    100
+   ]
+  },
+  {
+   "id": "elemental25",
+   "level_interval": [
+    27,
+    100
+   ]
+  },
+  {
+   "id": "elemental28",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "dexterity38",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "dexterity34",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "attributes28",
+   "level_interval": [
+    29,
+    100
+   ]
+  },
+  {
+   "id": "intelligence7",
+   "level_interval": [
+    30,
+    100
+   ]
+  },
+  {
+   "id": "attack22",
+   "level_interval": [
+    31,
+    100
+   ]
+  },
+  {
+   "id": "attack_speed5",
+   "level_interval": [
+    32,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "attack_speed30",
+   "level_interval": [
+    33,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "attack13_",
+   "level_interval": [
+    33,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "attack14",
+   "level_interval": [
+    33,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "attack16",
+   "level_interval": [
+    33,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "attack24",
+   "level_interval": [
+    33,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "attack27",
+   "level_interval": [
+    33,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "attack25",
+   "level_interval": [
+    34,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "attack51",
+   "level_interval": [
+    34,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "attack48",
+   "level_interval": [
+    34,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "attack46",
+   "level_interval": [
+    35,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "attributes36",
+   "level_interval": [
+    36,
+    100
+   ]
+  },
+  {
+   "id": "dexterity12_",
+   "level_interval": [
+    37,
+    100
+   ]
+  },
+  {
+   "id": "dexterity54",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "dexterity55",
+   "level_interval": [
+    39,
+    100
+   ]
+  },
+  {
+   "id": "dexterity82_",
+   "level_interval": [
+    40,
+    100
+   ]
+  },
+  {
+   "id": "dexterity81",
+   "level_interval": [
+    41,
+    100
+   ]
+  },
+  {
+   "id": "spear3",
+   "level_interval": [
+    42,
+    100
+   ]
+  },
+  {
+   "id": "spear5",
+   "level_interval": [
+    43,
+    100
+   ]
+  },
+  {
+   "id": "spear12",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "spear9",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "spear11",
+   "level_interval": [
+    44,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "spear7",
+   "level_interval": [
+    45,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "spear18",
+   "level_interval": [
+    46,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "movement_speed5",
+   "level_interval": [
+    47,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "movement_speed4",
+   "level_interval": [
+    47,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "movement_speed9",
+   "level_interval": [
+    47,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "attack6",
+   "level_interval": [
+    47,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "attack3",
+   "level_interval": [
+    47,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "attack5",
+   "level_interval": [
+    47,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "jewel_slot1963",
+   "level_interval": [
+    48,
+    100
+   ]
+  },
+  {
+   "id": "attributes41",
+   "level_interval": [
+    48,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "dexterity44",
+   "level_interval": [
+    48,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "dexterity43",
+   "level_interval": [
+    48,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "projectiles13",
+   "level_interval": [
+    48,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "projectiles11",
+   "level_interval": [
+    48,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "projectiles9_",
+   "level_interval": [
+    48,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "ranged30_",
+   "level_interval": [
+    48,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "AscendancyMonk1Small8",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyMonk1Notable6",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyMonk1Small3",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyMonk1Notable8",
+   "level_interval": [
+    38,
+    100
+   ]
+  }
+ ],
+ "skills": [],
+ "inventory_slots": []
+}

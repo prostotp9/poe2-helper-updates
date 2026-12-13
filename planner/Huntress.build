@@ -1,0 +1,632 @@
+{
+ "name": "Амазонка: Копьё молнии",
+ "author": "maxroll.gg",
+ "ascendancy": "Huntress1",
+ "passives": [
+  {
+   "id": "projectiles15",
+   "level_interval": [
+    2,
+    100
+   ]
+  },
+  {
+   "id": "projectiles22",
+   "level_interval": [
+    3,
+    100
+   ]
+  },
+  {
+   "id": "projectiles8",
+   "level_interval": [
+    4,
+    100
+   ]
+  },
+  {
+   "id": "projectiles14",
+   "level_interval": [
+    5,
+    100
+   ]
+  },
+  {
+   "id": "ranger_huntress_notable2",
+   "level_interval": [
+    6,
+    100
+   ]
+  },
+  {
+   "id": "projectiles16",
+   "level_interval": [
+    7,
+    100
+   ]
+  },
+  {
+   "id": "projectiles23",
+   "level_interval": [
+    8,
+    100
+   ]
+  },
+  {
+   "id": "projectiles17",
+   "level_interval": [
+    9,
+    100
+   ]
+  },
+  {
+   "id": "ranged6",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "dexterity19",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "dexterity20",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "attributes29",
+   "level_interval": [
+    11,
+    100
+   ]
+  },
+  {
+   "id": "attack35",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "attack36",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "elemental54",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "elemental55",
+   "level_interval": [
+    13,
+    100
+   ]
+  },
+  {
+   "id": "elemental56",
+   "level_interval": [
+    14,
+    100
+   ]
+  },
+  {
+   "id": "dexterity34",
+   "level_interval": [
+    15,
+    100
+   ]
+  },
+  {
+   "id": "evasion17_",
+   "level_interval": [
+    16,
+    100
+   ]
+  },
+  {
+   "id": "evasion31",
+   "level_interval": [
+    17,
+    100
+   ]
+  },
+  {
+   "id": "attributes36",
+   "level_interval": [
+    18,
+    100
+   ]
+  },
+  {
+   "id": "dexterity12_",
+   "level_interval": [
+    19,
+    100
+   ]
+  },
+  {
+   "id": "elemental_attacks6",
+   "level_interval": [
+    20,
+    100
+   ]
+  },
+  {
+   "id": "elemental_attacks8",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "dexterity54",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "attack6",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "attack2",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "attack5",
+   "level_interval": [
+    23,
+    100
+   ]
+  },
+  {
+   "id": "dexterity55",
+   "level_interval": [
+    24,
+    100
+   ]
+  },
+  {
+   "id": "dexterity82_",
+   "level_interval": [
+    25,
+    100
+   ]
+  },
+  {
+   "id": "movement_speed5",
+   "level_interval": [
+    26,
+    100
+   ]
+  },
+  {
+   "id": "movement_speed4",
+   "level_interval": [
+    27,
+    100
+   ]
+  },
+  {
+   "id": "movement_speed9",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "dexterity81",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "spear3",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "spear5",
+   "level_interval": [
+    29,
+    100
+   ]
+  },
+  {
+   "id": "spear12",
+   "level_interval": [
+    30,
+    100
+   ]
+  },
+  {
+   "id": "spear9",
+   "level_interval": [
+    31,
+    100
+   ]
+  },
+  {
+   "id": "spear11",
+   "level_interval": [
+    32,
+    100
+   ]
+  },
+  {
+   "id": "spear6",
+   "level_interval": [
+    33,
+    100
+   ]
+  },
+  {
+   "id": "spear13",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "spear7",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "spear18",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "attributes9",
+   "level_interval": [
+    35,
+    100
+   ]
+  },
+  {
+   "id": "dexterity80",
+   "level_interval": [
+    36,
+    100
+   ]
+  },
+  {
+   "id": "azmerianimals10",
+   "level_interval": [
+    37,
+    100
+   ]
+  },
+  {
+   "id": "azmerianimals11",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "azmerianimals7",
+   "level_interval": [
+    39,
+    100
+   ]
+  },
+  {
+   "id": "azmerianimals12",
+   "level_interval": [
+    40,
+    100
+   ]
+  },
+  {
+   "id": "jewel_slot1970",
+   "level_interval": [
+    41,
+    100
+   ]
+  },
+  {
+   "id": "attributes37",
+   "level_interval": [
+    42,
+    100
+   ]
+  },
+  {
+   "id": "attributes20-",
+   "level_interval": [
+    43,
+    100
+   ]
+  },
+  {
+   "id": "one_handed3",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "one_handed8",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "one_handed6",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "one_handed9",
+   "level_interval": [
+    45,
+    100
+   ]
+  },
+  {
+   "id": "one_handed7",
+   "level_interval": [
+    46,
+    100
+   ]
+  },
+  {
+   "id": "one_handed10",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "elemental_attacks3",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "elemental_attacks4",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "elemental_attacks10",
+   "level_interval": [
+    48,
+    100
+   ]
+  },
+  {
+   "id": "elemental_attacks5",
+   "level_interval": [
+    49,
+    100
+   ]
+  },
+  {
+   "id": "elemental_attacks7",
+   "level_interval": [
+    50,
+    100
+   ]
+  },
+  {
+   "id": "elemental_attacks11",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "lightning27",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "lightning35",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "lightning26_",
+   "level_interval": [
+    52,
+    100
+   ]
+  },
+  {
+   "id": "lightning25",
+   "level_interval": [
+    53,
+    100
+   ]
+  },
+  {
+   "id": "lightning_penetration14",
+   "level_interval": [
+    54,
+    100
+   ]
+  },
+  {
+   "id": "lightning_penetration16",
+   "level_interval": [
+    55,
+    100
+   ]
+  },
+  {
+   "id": "lightning_penetration28",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "lightning24",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "attributes8_",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "boss_slaying2_",
+   "level_interval": [
+    57,
+    100
+   ]
+  },
+  {
+   "id": "boss_slaying7",
+   "level_interval": [
+    58,
+    100
+   ]
+  },
+  {
+   "id": "boss_slaying4",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "boss_slaying10",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "shock3",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "shock4",
+   "level_interval": [
+    60,
+    100
+   ]
+  },
+  {
+   "id": "shock15",
+   "level_interval": [
+    61,
+    100
+   ]
+  },
+  {
+   "id": "shock6",
+   "level_interval": [
+    62,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress1Small3",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress1Notable3",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress1Small4_",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress1Notable4",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress1Small1",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress1Notable1",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress1Small2",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress1Notable2",
+   "level_interval": [
+    65,
+    100
+   ]
+  }
+ ],
+ "skills": [],
+ "inventory_slots": []
+}

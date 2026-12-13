@@ -1,0 +1,1005 @@
+{
+ "name": "Амазонка: Кровоточащее копьё",
+ "author": "maxroll.gg",
+ "ascendancy": "Huntress1",
+ "passives": [
+  {
+   "id": "projectiles15",
+   "level_interval": [
+    2,
+    100
+   ]
+  },
+  {
+   "id": "projectiles22",
+   "level_interval": [
+    3,
+    100
+   ]
+  },
+  {
+   "id": "attack_speed3",
+   "level_interval": [
+    4,
+    100
+   ]
+  },
+  {
+   "id": "attack_speed7",
+   "level_interval": [
+    5,
+    100
+   ]
+  },
+  {
+   "id": "ranger_huntress_notable2",
+   "level_interval": [
+    6,
+    100
+   ]
+  },
+  {
+   "id": "exploiting_elemental_ailments8",
+   "level_interval": [
+    7,
+    100
+   ]
+  },
+  {
+   "id": "exploiting_elemental_ailments10",
+   "level_interval": [
+    8,
+    100
+   ]
+  },
+  {
+   "id": "exploiting_elemental_ailments9_",
+   "level_interval": [
+    9,
+    100
+   ]
+  },
+  {
+   "id": "dexterity19",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "dexterity20",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "attributes29",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "dexterity34",
+   "level_interval": [
+    11,
+    100
+   ]
+  },
+  {
+   "id": "attributes36",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "dexterity12_",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "dexterity54",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "attack6",
+   "level_interval": [
+    13,
+    100
+   ]
+  },
+  {
+   "id": "attack2",
+   "level_interval": [
+    14,
+    100
+   ]
+  },
+  {
+   "id": "attack5",
+   "level_interval": [
+    15,
+    100
+   ]
+  },
+  {
+   "id": "dexterity55",
+   "level_interval": [
+    16,
+    100
+   ]
+  },
+  {
+   "id": "dexterity82_",
+   "level_interval": [
+    17,
+    100
+   ]
+  },
+  {
+   "id": "movement_speed5",
+   "level_interval": [
+    18,
+    100
+   ]
+  },
+  {
+   "id": "movement_speed4",
+   "level_interval": [
+    19,
+    100
+   ]
+  },
+  {
+   "id": "movement_speed9",
+   "level_interval": [
+    20,
+    100
+   ]
+  },
+  {
+   "id": "dexterity81",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "attributes9",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "dexterity80",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "attributes37",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "attributes20-",
+   "level_interval": [
+    23,
+    100
+   ]
+  },
+  {
+   "id": "attributes19",
+   "level_interval": [
+    24,
+    100
+   ]
+  },
+  {
+   "id": "dexterity64",
+   "level_interval": [
+    25,
+    100
+   ]
+  },
+  {
+   "id": "bleed9",
+   "level_interval": [
+    26,
+    100
+   ]
+  },
+  {
+   "id": "bleed2",
+   "level_interval": [
+    27,
+    100
+   ]
+  },
+  {
+   "id": "bleed3",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "bleed7",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "bleed12",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "accuracy31",
+   "level_interval": [
+    29,
+    100
+   ]
+  },
+  {
+   "id": "accuracy21",
+   "level_interval": [
+    30,
+    100
+   ]
+  },
+  {
+   "id": "accuracy22",
+   "level_interval": [
+    31,
+    100
+   ]
+  },
+  {
+   "id": "accuracy20",
+   "level_interval": [
+    32,
+    100
+   ]
+  },
+  {
+   "id": "dexterity52",
+   "level_interval": [
+    33,
+    100
+   ]
+  },
+  {
+   "id": "hazards10",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "hazards8",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "hazards12",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "hazards3",
+   "level_interval": [
+    35,
+    100
+   ]
+  },
+  {
+   "id": "evasion17_",
+   "level_interval": [
+    36,
+    100
+   ]
+  },
+  {
+   "id": "evasion31",
+   "level_interval": [
+    37,
+    100
+   ]
+  },
+  {
+   "id": "dexterity51",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "attributes10",
+   "level_interval": [
+    39,
+    100
+   ]
+  },
+  {
+   "id": "dexterity50",
+   "level_interval": [
+    40,
+    100
+   ]
+  },
+  {
+   "id": "evasion24_",
+   "level_interval": [
+    41,
+    100
+   ]
+  },
+  {
+   "id": "evasion27",
+   "level_interval": [
+    42,
+    100
+   ]
+  },
+  {
+   "id": "evasion22",
+   "level_interval": [
+    43,
+    100
+   ]
+  },
+  {
+   "id": "evasion32",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "evasion16",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "dexterity110",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "dexterity102",
+   "level_interval": [
+    45,
+    100
+   ]
+  },
+  {
+   "id": "evasion26",
+   "level_interval": [
+    46,
+    100
+   ]
+  },
+  {
+   "id": "evasion33",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "deflect36",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "deflect37",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "deflect42",
+   "level_interval": [
+    48,
+    100
+   ]
+  },
+  {
+   "id": "deflect40",
+   "level_interval": [
+    49,
+    100
+   ]
+  },
+  {
+   "id": "deflect41",
+   "level_interval": [
+    50,
+    100
+   ]
+  },
+  {
+   "id": "azmerianimals38",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "dexterity104_",
+   "level_interval": [
+    51,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "blind2",
+   "level_interval": [
+    51,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "blind9",
+   "level_interval": [
+    52,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "dexterity108",
+   "level_interval": [
+    53,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "marks28",
+   "level_interval": [
+    54,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "marks27",
+   "level_interval": [
+    55,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "marks29",
+   "level_interval": [
+    56,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "marks32",
+   "level_interval": [
+    56,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "marks30",
+   "level_interval": [
+    56,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "one_handed3",
+   "level_interval": [
+    56,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "one_handed13",
+   "level_interval": [
+    56,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "one_handed11",
+   "level_interval": [
+    56,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "one_handed10",
+   "level_interval": [
+    56,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "bleed40",
+   "level_interval": [
+    56,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "bleed45",
+   "level_interval": [
+    56,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "bleed44",
+   "level_interval": [
+    56,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "bleed33",
+   "level_interval": [
+    56,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "bleed43",
+   "level_interval": [
+    56,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "bleed31",
+   "level_interval": [
+    57,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "marks16",
+   "level_interval": [
+    57,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "marks5_",
+   "level_interval": [
+    58,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "marks15",
+   "level_interval": [
+    59,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "marks12",
+   "level_interval": [
+    59,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "marks13",
+   "level_interval": [
+    59,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "marks17",
+   "level_interval": [
+    60,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "marks9",
+   "level_interval": [
+    61,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "azmerianimals19",
+   "level_interval": [
+    62,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "azmerianimals22",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "azmerianimals23",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "azmerianimals24_",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "spear3",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "spear5",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "spear12",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "spear9",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "spear11",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "spear7",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "spear18",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "spear6",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "spear13",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "spear1",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "spear2",
+   "level_interval": [
+    64,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "spear4",
+   "level_interval": [
+    64,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "marks14",
+   "level_interval": [
+    64,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "marks8",
+   "level_interval": [
+    64,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "dexterity75",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "ailments15",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "ailments14",
+   "level_interval": [
+    66,
+    100
+   ]
+  },
+  {
+   "id": "ailments16",
+   "level_interval": [
+    67,
+    100
+   ]
+  },
+  {
+   "id": "ailments17",
+   "level_interval": [
+    68,
+    100
+   ]
+  },
+  {
+   "id": "heralds12_",
+   "level_interval": [
+    69,
+    100
+   ]
+  },
+  {
+   "id": "heralds10",
+   "level_interval": [
+    70,
+    100
+   ]
+  },
+  {
+   "id": "heralds20",
+   "level_interval": [
+    71,
+    100
+   ]
+  },
+  {
+   "id": "azmerianimals8",
+   "level_interval": [
+    72,
+    100
+   ]
+  },
+  {
+   "id": "azmerianimals9",
+   "level_interval": [
+    73,
+    100
+   ]
+  },
+  {
+   "id": "azmerianimals7",
+   "level_interval": [
+    74,
+    100
+   ]
+  },
+  {
+   "id": "azmerianimals12",
+   "level_interval": [
+    75,
+    100
+   ]
+  },
+  {
+   "id": "attributes43",
+   "level_interval": [
+    76,
+    100
+   ]
+  },
+  {
+   "id": "ailments23",
+   "level_interval": [
+    77,
+    100
+   ]
+  },
+  {
+   "id": "ailments35",
+   "level_interval": [
+    78,
+    100
+   ]
+  },
+  {
+   "id": "ailments36",
+   "level_interval": [
+    79,
+    100
+   ]
+  },
+  {
+   "id": "ailments39_",
+   "level_interval": [
+    80,
+    100
+   ]
+  },
+  {
+   "id": "evasion8",
+   "level_interval": [
+    81,
+    100
+   ]
+  },
+  {
+   "id": "evasion10",
+   "level_interval": [
+    82,
+    100
+   ]
+  },
+  {
+   "id": "evasion7_",
+   "level_interval": [
+    83,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress1Small3",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress1Notable3",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress1Small1",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress1Notable1",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress1Small2",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress1Notable2",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress1Small4_",
+   "level_interval": [
+    75,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress1Notable4",
+   "level_interval": [
+    75,
+    100
+   ]
+  }
+ ],
+ "skills": [],
+ "inventory_slots": []
+}

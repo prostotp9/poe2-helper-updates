@@ -1,0 +1,1058 @@
+{
+ "name": "Убийца: Кинжалы из засады",
+ "author": "maxroll.gg",
+ "ascendancy": "Shadow1",
+ "passives": [
+  {
+   "id": "attack_speed25",
+   "level_interval": [
+    2,
+    100
+   ]
+  },
+  {
+   "id": "attack_speed27",
+   "level_interval": [
+    3,
+    100
+   ]
+  },
+  {
+   "id": "attack_damage1",
+   "level_interval": [
+    4,
+    100
+   ]
+  },
+  {
+   "id": "attack_damage3",
+   "level_interval": [
+    5,
+    100
+   ]
+  },
+  {
+   "id": "shadow_monk_notable1",
+   "level_interval": [
+    6,
+    100
+   ]
+  },
+  {
+   "id": "lightning42",
+   "level_interval": [
+    7,
+    100
+   ]
+  },
+  {
+   "id": "lightning41",
+   "level_interval": [
+    8,
+    100
+   ]
+  },
+  {
+   "id": "lightning43",
+   "level_interval": [
+    9,
+    100
+   ]
+  },
+  {
+   "id": "intelligence10",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "dexterity6",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "dexterity5",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "energy_shield_recovery5",
+   "level_interval": [
+    11,
+    100
+   ]
+  },
+  {
+   "id": "energy_shield_recovery12",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "cold29",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "cold39__",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "life_on_kill1",
+   "level_interval": [
+    13,
+    100
+   ]
+  },
+  {
+   "id": "life_on_kill14",
+   "level_interval": [
+    14,
+    100
+   ]
+  },
+  {
+   "id": "dexterity10",
+   "level_interval": [
+    15,
+    100
+   ]
+  },
+  {
+   "id": "mana_leech10",
+   "level_interval": [
+    16,
+    100
+   ]
+  },
+  {
+   "id": "mana_leech18",
+   "level_interval": [
+    17,
+    100
+   ]
+  },
+  {
+   "id": "attack41__",
+   "level_interval": [
+    18,
+    100
+   ]
+  },
+  {
+   "id": "attack42",
+   "level_interval": [
+    19,
+    100
+   ]
+  },
+  {
+   "id": "attack43",
+   "level_interval": [
+    20,
+    100
+   ]
+  },
+  {
+   "id": "attack45",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "shadow_stealth7",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "shadow_stealth9",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "shadow_stealth1",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "attack_speed47",
+   "level_interval": [
+    23,
+    100
+   ]
+  },
+  {
+   "id": "attack_speed37",
+   "level_interval": [
+    24,
+    100
+   ]
+  },
+  {
+   "id": "attributes28",
+   "level_interval": [
+    25,
+    100
+   ]
+  },
+  {
+   "id": "intelligence7",
+   "level_interval": [
+    26,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks44",
+   "level_interval": [
+    27,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks47",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks48",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks58",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "attack22",
+   "level_interval": [
+    29,
+    100
+   ]
+  },
+  {
+   "id": "attack24",
+   "level_interval": [
+    30,
+    100
+   ]
+  },
+  {
+   "id": "attack27",
+   "level_interval": [
+    31,
+    100
+   ]
+  },
+  {
+   "id": "attack_speed5",
+   "level_interval": [
+    32,
+    100
+   ]
+  },
+  {
+   "id": "attack_speed30",
+   "level_interval": [
+    33,
+    100
+   ]
+  },
+  {
+   "id": "attributes41",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "intelligence25",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "dexterity9",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "shadow_stealth24",
+   "level_interval": [
+    35,
+    100
+   ]
+  },
+  {
+   "id": "shadow_stealth10",
+   "level_interval": [
+    36,
+    100
+   ]
+  },
+  {
+   "id": "shadow_stealth23_",
+   "level_interval": [
+    37,
+    100
+   ]
+  },
+  {
+   "id": "shadow_stealth6",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "dexterity7",
+   "level_interval": [
+    39,
+    100
+   ]
+  },
+  {
+   "id": "shadow_stealth21",
+   "level_interval": [
+    40,
+    100
+   ]
+  },
+  {
+   "id": "shadow_stealth19",
+   "level_interval": [
+    41,
+    100
+   ]
+  },
+  {
+   "id": "shadow_stealth11",
+   "level_interval": [
+    42,
+    100
+   ]
+  },
+  {
+   "id": "shadow_stealth4",
+   "level_interval": [
+    43,
+    100
+   ]
+  },
+  {
+   "id": "dexterity44",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "dexterity43",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "attributes75",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "shadow_impale18",
+   "level_interval": [
+    45,
+    100
+   ]
+  },
+  {
+   "id": "shadow_impale24",
+   "level_interval": [
+    46,
+    100
+   ]
+  },
+  {
+   "id": "shadow_stealth20",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "shadow_stealth5",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "mana_regeneration12",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "mana_regeneration10",
+   "level_interval": [
+    48,
+    100
+   ]
+  },
+  {
+   "id": "mana_regeneration17",
+   "level_interval": [
+    49,
+    100
+   ]
+  },
+  {
+   "id": "jewel_slot2003",
+   "level_interval": [
+    50,
+    100
+   ]
+  },
+  {
+   "id": "intelligence67",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "attributes12",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "shadow_impale11",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "shadow_impale14",
+   "level_interval": [
+    52,
+    100
+   ]
+  },
+  {
+   "id": "shadow_impale20",
+   "level_interval": [
+    53,
+    100
+   ]
+  },
+  {
+   "id": "shadow_impale21",
+   "level_interval": [
+    54,
+    100
+   ]
+  },
+  {
+   "id": "shadow_impale22",
+   "level_interval": [
+    55,
+    100
+   ]
+  },
+  {
+   "id": "shadow_impale5__",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "shadow_impale16",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "shadow_impale17_",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "shadow_impale2",
+   "level_interval": [
+    57,
+    100
+   ]
+  },
+  {
+   "id": "trap3_",
+   "level_interval": [
+    58,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "trap5",
+   "level_interval": [
+    59,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "trap6",
+   "level_interval": [
+    59,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "trap17",
+   "level_interval": [
+    59,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "trap9",
+   "level_interval": [
+    60,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "trap12",
+   "level_interval": [
+    61,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "trap13",
+   "level_interval": [
+    62,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "trap2",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "trap1",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "trap18",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "shadow_traps11_",
+   "level_interval": [
+    64,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "shadow_traps7",
+   "level_interval": [
+    64,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "shadow_traps10",
+   "level_interval": [
+    64,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "shadow_traps5",
+   "level_interval": [
+    65,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "shadow_traps13",
+   "level_interval": [
+    66,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "shadow_traps6_",
+   "level_interval": [
+    67,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "shadow_traps9",
+   "level_interval": [
+    68,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "shadow_traps1",
+   "level_interval": [
+    69,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "attributes35",
+   "level_interval": [
+    70,
+    100
+   ]
+  },
+  {
+   "id": "attributes22_",
+   "level_interval": [
+    71,
+    100
+   ]
+  },
+  {
+   "id": "dexterity41",
+   "level_interval": [
+    72,
+    100
+   ]
+  },
+  {
+   "id": "attributes26",
+   "level_interval": [
+    73,
+    100
+   ]
+  },
+  {
+   "id": "blind1",
+   "level_interval": [
+    74,
+    100
+   ]
+  },
+  {
+   "id": "blind2",
+   "level_interval": [
+    75,
+    100
+   ]
+  },
+  {
+   "id": "blind9",
+   "level_interval": [
+    76,
+    100
+   ]
+  },
+  {
+   "id": "shadow_stealth30",
+   "level_interval": [
+    77,
+    100
+   ]
+  },
+  {
+   "id": "shadow_stealth31",
+   "level_interval": [
+    78,
+    100
+   ]
+  },
+  {
+   "id": "shadow_stealth25",
+   "level_interval": [
+    79,
+    100
+   ]
+  },
+  {
+   "id": "enemies_on_full_life4",
+   "level_interval": [
+    79,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "enemies_on_full_life7",
+   "level_interval": [
+    79,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "enemies_on_full_life9",
+   "level_interval": [
+    79,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "lightning47",
+   "level_interval": [
+    80,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "lightning49",
+   "level_interval": [
+    81,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "lightning_penetration29",
+   "level_interval": [
+    82,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "attack18",
+   "level_interval": [
+    82,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "mana_leech2",
+   "level_interval": [
+    82,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "accuracy30",
+   "level_interval": [
+    82,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "attack8",
+   "level_interval": [
+    82,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "mana_leech19",
+   "level_interval": [
+    82,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "dexterity46",
+   "level_interval": [
+    82,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "dagger4",
+   "level_interval": [
+    82,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "dagger7",
+   "level_interval": [
+    82,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "dagger6",
+   "level_interval": [
+    82,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "dagger5",
+   "level_interval": [
+    82,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "dagger13",
+   "level_interval": [
+    82,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "intelligence66",
+   "level_interval": [
+    82,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "criticals10",
+   "level_interval": [
+    82,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "criticals45",
+   "level_interval": [
+    82,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "criticals29",
+   "level_interval": [
+    82,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "shadow_stealth15",
+   "level_interval": [
+    82,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "shadow_stealth16",
+   "level_interval": [
+    82,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "shadow_stealth2",
+   "level_interval": [
+    82,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "shadow_stealth14",
+   "level_interval": [
+    83,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "shadow_stealth13",
+   "level_interval": [
+    84,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "shadow_stealth3",
+   "level_interval": [
+    85,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "shadow_impale7",
+   "level_interval": [
+    86,
+    100
+   ]
+  },
+  {
+   "id": "shadow_impale9",
+   "level_interval": [
+    87,
+    100
+   ]
+  },
+  {
+   "id": "shadow_impale1",
+   "level_interval": [
+    88,
+    100
+   ]
+  },
+  {
+   "id": "shadow_impale8",
+   "level_interval": [
+    88,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "area_attacks51",
+   "level_interval": [
+    88,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "area_attacks52",
+   "level_interval": [
+    88,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "AscendancyShadow1Small8",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyShadow1Notable7",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyShadow1Small1",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyShadow1Notable1",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyShadow1Small9",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyShadow1Notable8",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyShadow1Small6_",
+   "level_interval": [
+    75,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyShadow1Notable5",
+   "level_interval": [
+    75,
+    100
+   ]
+  }
+ ],
+ "skills": [],
+ "inventory_slots": []
+}

@@ -1,0 +1,646 @@
+{
+ "name": "Оракул: Оборотень и лунный лёд",
+ "author": "maxroll.gg",
+ "ascendancy": "Druid1",
+ "passives": [
+  {
+   "id": "placeholder2",
+   "level_interval": [
+    2,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks5_",
+   "level_interval": [
+    3,
+    100
+   ]
+  },
+  {
+   "id": "melee2",
+   "level_interval": [
+    4,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks4",
+   "level_interval": [
+    5,
+    100
+   ]
+  },
+  {
+   "id": "templar_druid_notable1",
+   "level_interval": [
+    6,
+    100
+   ]
+  },
+  {
+   "id": "area_of_effect1",
+   "level_interval": [
+    7,
+    100
+   ]
+  },
+  {
+   "id": "area_of_effect23",
+   "level_interval": [
+    8,
+    100
+   ]
+  },
+  {
+   "id": "auras1",
+   "level_interval": [
+    9,
+    100
+   ]
+  },
+  {
+   "id": "auras18",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "life_regeneration11",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "criticals36",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "criticals25_",
+   "level_interval": [
+    11,
+    100
+   ]
+  },
+  {
+   "id": "criticals2_",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "strength8",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "intelligence34",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "melee5",
+   "level_interval": [
+    13,
+    100
+   ]
+  },
+  {
+   "id": "melee6",
+   "level_interval": [
+    14,
+    100
+   ]
+  },
+  {
+   "id": "melee34",
+   "level_interval": [
+    15,
+    100
+   ]
+  },
+  {
+   "id": "melee7",
+   "level_interval": [
+    16,
+    100
+   ]
+  },
+  {
+   "id": "melee32",
+   "level_interval": [
+    17,
+    100
+   ]
+  },
+  {
+   "id": "attributes31",
+   "level_interval": [
+    18,
+    100
+   ]
+  },
+  {
+   "id": "strength13",
+   "level_interval": [
+    19,
+    100
+   ]
+  },
+  {
+   "id": "shapeshifting17",
+   "level_interval": [
+    20,
+    100
+   ]
+  },
+  {
+   "id": "shapeshifting4",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "shapeshifting14",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "shapeshifting18",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "oracle_rage1",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "oracle_rage2",
+   "level_interval": [
+    23,
+    100
+   ]
+  },
+  {
+   "id": "oracle_rage3",
+   "level_interval": [
+    24,
+    100
+   ]
+  },
+  {
+   "id": "oracle_damage_and_minions3",
+   "level_interval": [
+    25,
+    100
+   ]
+  },
+  {
+   "id": "oracle_damage_and_minions2",
+   "level_interval": [
+    26,
+    100
+   ]
+  },
+  {
+   "id": "oracle_damage_and_minions1",
+   "level_interval": [
+    27,
+    100
+   ]
+  },
+  {
+   "id": "oracle_damage_and_minions4",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "attributes49",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "attributes54_",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "strength51",
+   "level_interval": [
+    29,
+    100
+   ]
+  },
+  {
+   "id": "attributes80",
+   "level_interval": [
+    30,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence58",
+   "level_interval": [
+    31,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence57",
+   "level_interval": [
+    32,
+    100
+   ]
+  },
+  {
+   "id": "minion_offence59",
+   "level_interval": [
+    33,
+    100
+   ]
+  },
+  {
+   "id": "attributes55",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "strength53",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "oracle_movement_cooldown1",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "oracle_movement_cooldown2",
+   "level_interval": [
+    35,
+    100
+   ]
+  },
+  {
+   "id": "oracle_movement_cooldown3_",
+   "level_interval": [
+    36,
+    100
+   ]
+  },
+  {
+   "id": "oracle_movement_cooldown4",
+   "level_interval": [
+    37,
+    100
+   ]
+  },
+  {
+   "id": "oracle_movement_cooldown5_",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "strength54",
+   "level_interval": [
+    39,
+    100
+   ]
+  },
+  {
+   "id": "rage22",
+   "level_interval": [
+    40,
+    100
+   ]
+  },
+  {
+   "id": "rage23",
+   "level_interval": [
+    41,
+    100
+   ]
+  },
+  {
+   "id": "rage29",
+   "level_interval": [
+    42,
+    100
+   ]
+  },
+  {
+   "id": "rage25",
+   "level_interval": [
+    43,
+    100
+   ]
+  },
+  {
+   "id": "attributes16",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "attributes15",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "attributes84",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "attributes70",
+   "level_interval": [
+    45,
+    100
+   ]
+  },
+  {
+   "id": "attributes5",
+   "level_interval": [
+    46,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks34",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks33",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks35",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks36",
+   "level_interval": [
+    48,
+    100
+   ]
+  },
+  {
+   "id": "maximum_resistances2",
+   "level_interval": [
+    49,
+    100
+   ]
+  },
+  {
+   "id": "maximum_resistances3_",
+   "level_interval": [
+    50,
+    100
+   ]
+  },
+  {
+   "id": "maximum_resistances21",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "armour1",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "armour3",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "armour4_",
+   "level_interval": [
+    52,
+    100
+   ]
+  },
+  {
+   "id": "armour31",
+   "level_interval": [
+    53,
+    100
+   ]
+  },
+  {
+   "id": "intelligence74",
+   "level_interval": [
+    54,
+    100
+   ]
+  },
+  {
+   "id": "strength44",
+   "level_interval": [
+    55,
+    100
+   ]
+  },
+  {
+   "id": "intelligence8",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "bear1",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "bear5",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "bear10_",
+   "level_interval": [
+    57,
+    100
+   ]
+  },
+  {
+   "id": "bear7",
+   "level_interval": [
+    58,
+    100
+   ]
+  },
+  {
+   "id": "bear6",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "bear8",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "bear4",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "bear11",
+   "level_interval": [
+    60,
+    100
+   ]
+  },
+  {
+   "id": "strength45_",
+   "level_interval": [
+    61,
+    100
+   ]
+  },
+  {
+   "id": "strength2",
+   "level_interval": [
+    62,
+    100
+   ]
+  },
+  {
+   "id": "criticals68",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "criticals71",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "criticals72",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "criticals74",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyDruid1Small1",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyDruid1Notable2",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyDruid1Small7",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyDruid1Notable7",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyDruid1Small8",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyDruid1Notable8",
+   "level_interval": [
+    65,
+    100
+   ]
+  }
+ ],
+ "skills": [],
+ "inventory_slots": []
+}

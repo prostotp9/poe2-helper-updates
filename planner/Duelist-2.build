@@ -1,0 +1,688 @@
+{
+ "name": "Рыцарь: Вихрь с двуручным мечом",
+ "author": "PoE2 Helper",
+ "ascendancy": "Duelist2",
+ "passives": [
+  {
+   "id": "projectiles18",
+   "level_interval": [
+    2,
+    100
+   ]
+  },
+  {
+   "id": "dexterity26",
+   "level_interval": [
+    3,
+    100
+   ]
+  },
+  {
+   "id": "dexterity27",
+   "level_interval": [
+    4,
+    100
+   ]
+  },
+  {
+   "id": "dexterity28",
+   "level_interval": [
+    5,
+    100
+   ]
+  },
+  {
+   "id": "dexterity29",
+   "level_interval": [
+    6,
+    100
+   ]
+  },
+  {
+   "id": "dexterity30_",
+   "level_interval": [
+    7,
+    100
+   ]
+  },
+  {
+   "id": "strength37",
+   "level_interval": [
+    8,
+    100
+   ]
+  },
+  {
+   "id": "attributes30_",
+   "level_interval": [
+    9,
+    100
+   ]
+  },
+  {
+   "id": "dexterity13",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "attributes42",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "strength82",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "dexterity79",
+   "level_interval": [
+    11,
+    100
+   ]
+  },
+  {
+   "id": "strength81",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "strength83",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "attributes7",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "sword1",
+   "level_interval": [
+    13,
+    100
+   ]
+  },
+  {
+   "id": "sword2",
+   "level_interval": [
+    14,
+    100
+   ]
+  },
+  {
+   "id": "sword3",
+   "level_interval": [
+    15,
+    100
+   ]
+  },
+  {
+   "id": "sword4",
+   "level_interval": [
+    16,
+    100
+   ]
+  },
+  {
+   "id": "sword6",
+   "level_interval": [
+    17,
+    100
+   ]
+  },
+  {
+   "id": "strength84",
+   "level_interval": [
+    18,
+    100
+   ]
+  },
+  {
+   "id": "strength85",
+   "level_interval": [
+    19,
+    100
+   ]
+  },
+  {
+   "id": "attributes85",
+   "level_interval": [
+    20,
+    100
+   ]
+  },
+  {
+   "id": "strength71",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "boosted_skills4",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "boosted_skills5",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "boosted_skills6__",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "boosted_skills2",
+   "level_interval": [
+    23,
+    100
+   ]
+  },
+  {
+   "id": "boosted_skills14",
+   "level_interval": [
+    24,
+    100
+   ]
+  },
+  {
+   "id": "boosted_skills15",
+   "level_interval": [
+    25,
+    100
+   ]
+  },
+  {
+   "id": "boosted_skills3",
+   "level_interval": [
+    26,
+    100
+   ]
+  },
+  {
+   "id": "duelist_mercenary_notable2",
+   "level_interval": [
+    27,
+    100
+   ]
+  },
+  {
+   "id": "strength36",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "two_handed7",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "two_handed5_",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "two_handed6",
+   "level_interval": [
+    29,
+    100
+   ]
+  },
+  {
+   "id": "two_handed20",
+   "level_interval": [
+    30,
+    100
+   ]
+  },
+  {
+   "id": "two_handed17",
+   "level_interval": [
+    31,
+    100
+   ]
+  },
+  {
+   "id": "two_handed18",
+   "level_interval": [
+    32,
+    100
+   ]
+  },
+  {
+   "id": "two_handed14",
+   "level_interval": [
+    33,
+    100
+   ]
+  },
+  {
+   "id": "strength35",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "strength32",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "strength31",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "strength86",
+   "level_interval": [
+    35,
+    100
+   ]
+  },
+  {
+   "id": "strength27",
+   "level_interval": [
+    36,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks22",
+   "level_interval": [
+    37,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks28",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "attributes64",
+   "level_interval": [
+    39,
+    100
+   ]
+  },
+  {
+   "id": "strength40_",
+   "level_interval": [
+    40,
+    100
+   ]
+  },
+  {
+   "id": "enemies_on_low_life1",
+   "level_interval": [
+    41,
+    100
+   ]
+  },
+  {
+   "id": "enemies_on_low_life2",
+   "level_interval": [
+    42,
+    100
+   ]
+  },
+  {
+   "id": "enemies_on_low_life11",
+   "level_interval": [
+    43,
+    100
+   ]
+  },
+  {
+   "id": "duelist108",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "duelist107",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "duelist41",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "duelist98",
+   "level_interval": [
+    45,
+    100
+   ]
+  },
+  {
+   "id": "duelist39",
+   "level_interval": [
+    46,
+    100
+   ]
+  },
+  {
+   "id": "two_handed15",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "sword7_",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "sword8",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "sword11_",
+   "level_interval": [
+    48,
+    100
+   ]
+  },
+  {
+   "id": "sword14",
+   "level_interval": [
+    49,
+    100
+   ]
+  },
+  {
+   "id": "sword13",
+   "level_interval": [
+    50,
+    100
+   ]
+  },
+  {
+   "id": "sword18",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks15",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks10",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks16_",
+   "level_interval": [
+    52,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks31",
+   "level_interval": [
+    53,
+    100
+   ]
+  },
+  {
+   "id": "attributes17_",
+   "level_interval": [
+    54,
+    100
+   ]
+  },
+  {
+   "id": "rage3",
+   "level_interval": [
+    55,
+    100
+   ]
+  },
+  {
+   "id": "rage2",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "rage1",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "rage6",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "strength50",
+   "level_interval": [
+    57,
+    100
+   ]
+  },
+  {
+   "id": "life_flasks22",
+   "level_interval": [
+    58,
+    100
+   ]
+  },
+  {
+   "id": "life_flasks20",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "life_flasks21",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "life_flasks32",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "strength79",
+   "level_interval": [
+    60,
+    100
+   ]
+  },
+  {
+   "id": "strength76",
+   "level_interval": [
+    61,
+    100
+   ]
+  },
+  {
+   "id": "attributes44",
+   "level_interval": [
+    62,
+    100
+   ]
+  },
+  {
+   "id": "warcries2",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "warcries4",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "warcries14_",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "attributes6",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "armour47",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "armour46",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "armour48",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "armour49",
+   "level_interval": [
+    66,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyDuelist2Small3",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyDuelist2Notable1",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyDuelist2Small6",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyDuelist2Notable6",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyDuelist2Small7_",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyDuelist2Notable7",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyDuelist2Small8",
+   "level_interval": [
+    75,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyDuelist2Notable8",
+   "level_interval": [
+    75,
+    100
+   ]
+  }
+ ],
+ "skills": [],
+ "inventory_slots": []
+}

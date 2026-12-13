@@ -1,0 +1,667 @@
+{
+ "name": "Лазутчик: Ловушки и детонация",
+ "author": "metaroad.gg",
+ "ascendancy": "Shadow2",
+ "passives": [
+  {
+   "id": "evasion_and_energy_shield1",
+   "level_interval": [
+    2,
+    100
+   ]
+  },
+  {
+   "id": "evasion_and_energy_shield3",
+   "level_interval": [
+    3,
+    100
+   ]
+  },
+  {
+   "id": "evasion_and_energy_shield2",
+   "level_interval": [
+    4,
+    100
+   ]
+  },
+  {
+   "id": "evasion_and_energy_shield4",
+   "level_interval": [
+    5,
+    100
+   ]
+  },
+  {
+   "id": "shadow_monk_notable2",
+   "level_interval": [
+    6,
+    100
+   ]
+  },
+  {
+   "id": "cold28",
+   "level_interval": [
+    7,
+    100
+   ]
+  },
+  {
+   "id": "cold39__",
+   "level_interval": [
+    8,
+    100
+   ]
+  },
+  {
+   "id": "cold29",
+   "level_interval": [
+    9,
+    100
+   ]
+  },
+  {
+   "id": "dexterity5",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "dexterity6",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "intelligence10",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "intelligence77",
+   "level_interval": [
+    11,
+    100
+   ]
+  },
+  {
+   "id": "intelligence78",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "chill_and_freeze1",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "chill_and_freeze9_",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "chill_and_freeze3",
+   "level_interval": [
+    13,
+    100
+   ]
+  },
+  {
+   "id": "chill_and_freeze8",
+   "level_interval": [
+    14,
+    100
+   ]
+  },
+  {
+   "id": "attributes28",
+   "level_interval": [
+    15,
+    100
+   ]
+  },
+  {
+   "id": "intelligence7",
+   "level_interval": [
+    16,
+    100
+   ]
+  },
+  {
+   "id": "attributes41",
+   "level_interval": [
+    17,
+    100
+   ]
+  },
+  {
+   "id": "dexterity44",
+   "level_interval": [
+    18,
+    100
+   ]
+  },
+  {
+   "id": "shadow_traps11_",
+   "level_interval": [
+    19,
+    100
+   ]
+  },
+  {
+   "id": "shadow_traps7",
+   "level_interval": [
+    20,
+    100
+   ]
+  },
+  {
+   "id": "shadow_traps10",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "shadow_traps5",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "shadow_traps13",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "shadow_traps6_",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "shadow_traps9",
+   "level_interval": [
+    23,
+    100
+   ]
+  },
+  {
+   "id": "shadow_traps1",
+   "level_interval": [
+    24,
+    100
+   ]
+  },
+  {
+   "id": "intelligence25",
+   "level_interval": [
+    25,
+    100
+   ]
+  },
+  {
+   "id": "dexterity9",
+   "level_interval": [
+    26,
+    100
+   ]
+  },
+  {
+   "id": "dexterity7",
+   "level_interval": [
+    27,
+    100
+   ]
+  },
+  {
+   "id": "intelligence67",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "trap3_",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "trap5",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "trap6",
+   "level_interval": [
+    29,
+    100
+   ]
+  },
+  {
+   "id": "trap17",
+   "level_interval": [
+    30,
+    100
+   ]
+  },
+  {
+   "id": "trap9",
+   "level_interval": [
+    31,
+    100
+   ]
+  },
+  {
+   "id": "trap12",
+   "level_interval": [
+    32,
+    100
+   ]
+  },
+  {
+   "id": "trap13",
+   "level_interval": [
+    33,
+    100
+   ]
+  },
+  {
+   "id": "dexterity43",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "attributes75",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "attributes35",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "attributes22_",
+   "level_interval": [
+    35,
+    100
+   ]
+  },
+  {
+   "id": "dexterity41",
+   "level_interval": [
+    36,
+    100
+   ]
+  },
+  {
+   "id": "dexterity59",
+   "level_interval": [
+    37,
+    100
+   ]
+  },
+  {
+   "id": "cold42_",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "cold41",
+   "level_interval": [
+    39,
+    100
+   ]
+  },
+  {
+   "id": "cold43",
+   "level_interval": [
+    40,
+    100
+   ]
+  },
+  {
+   "id": "attributes26",
+   "level_interval": [
+    41,
+    100
+   ]
+  },
+  {
+   "id": "attributes27",
+   "level_interval": [
+    42,
+    100
+   ]
+  },
+  {
+   "id": "attributes34",
+   "level_interval": [
+    43,
+    100
+   ]
+  },
+  {
+   "id": "dexterity50",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "attributes10",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "cold44",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "cold45",
+   "level_interval": [
+    45,
+    100
+   ]
+  },
+  {
+   "id": "cold48",
+   "level_interval": [
+    46,
+    100
+   ]
+  },
+  {
+   "id": "attack18",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "attack8",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "mana_leech19",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "attributes12",
+   "level_interval": [
+    48,
+    100
+   ]
+  },
+  {
+   "id": "shadow_impale11",
+   "level_interval": [
+    49,
+    100
+   ]
+  },
+  {
+   "id": "shadow_impale14",
+   "level_interval": [
+    50,
+    100
+   ]
+  },
+  {
+   "id": "shadow_impale16",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "shadow_impale17_",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "shadow_impale2",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "dexterity46",
+   "level_interval": [
+    52,
+    100
+   ]
+  },
+  {
+   "id": "dexterity58",
+   "level_interval": [
+    53,
+    100
+   ]
+  },
+  {
+   "id": "dexterity51",
+   "level_interval": [
+    54,
+    100
+   ]
+  },
+  {
+   "id": "dexterity4_",
+   "level_interval": [
+    55,
+    100
+   ]
+  },
+  {
+   "id": "intelligence79",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "intelligence9",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "dexterity3",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "dexterity48",
+   "level_interval": [
+    57,
+    100
+   ]
+  },
+  {
+   "id": "intelligence68",
+   "level_interval": [
+    58,
+    100
+   ]
+  },
+  {
+   "id": "dexterity42",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "dexterity47",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "intelligence66",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "dexterity40",
+   "level_interval": [
+    60,
+    100
+   ]
+  },
+  {
+   "id": "attributes11",
+   "level_interval": [
+    61,
+    100
+   ]
+  },
+  {
+   "id": "dexterity39",
+   "level_interval": [
+    62,
+    100
+   ]
+  },
+  {
+   "id": "dexterity11",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "dexterity38",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "dexterity8",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "dexterity87",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "dexterity14",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "dexterity15",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "dexterity18",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyShadow2Small5_",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyShadow2Notable6",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyShadow2Small2",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyShadow2Notable2",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyShadow2Small1",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyShadow2Notable1_",
+   "level_interval": [
+    65,
+    100
+   ]
+  }
+ ],
+ "skills": [],
+ "inventory_slots": []
+}

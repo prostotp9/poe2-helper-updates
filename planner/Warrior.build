@@ -1,0 +1,742 @@
+{
+ "name": "Титан: Дробление костей",
+ "author": "maxroll.gg",
+ "ascendancy": "Warrior1",
+ "passives": [
+  {
+   "id": "melee17",
+   "level_interval": [
+    2,
+    100
+   ]
+  },
+  {
+   "id": "melee18",
+   "level_interval": [
+    3,
+    100
+   ]
+  },
+  {
+   "id": "melee25",
+   "level_interval": [
+    4,
+    100
+   ]
+  },
+  {
+   "id": "melee44",
+   "level_interval": [
+    5,
+    100
+   ]
+  },
+  {
+   "id": "melee46",
+   "level_interval": [
+    6,
+    100
+   ]
+  },
+  {
+   "id": "marauder_brute_notable1",
+   "level_interval": [
+    7,
+    100
+   ]
+  },
+  {
+   "id": "armour5",
+   "level_interval": [
+    8,
+    100
+   ]
+  },
+  {
+   "id": "armour35",
+   "level_interval": [
+    9,
+    100
+   ]
+  },
+  {
+   "id": "melee54",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "melee55",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "melee56",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "melee19",
+   "level_interval": [
+    11,
+    100
+   ]
+  },
+  {
+   "id": "strength19",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "strength58",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "attack_speed53",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "attack_speed54",
+   "level_interval": [
+    13,
+    100
+   ]
+  },
+  {
+   "id": "attack_speed55",
+   "level_interval": [
+    14,
+    100
+   ]
+  },
+  {
+   "id": "strength21",
+   "level_interval": [
+    15,
+    100
+   ]
+  },
+  {
+   "id": "two_handed1",
+   "level_interval": [
+    16,
+    100
+   ]
+  },
+  {
+   "id": "two_handed2",
+   "level_interval": [
+    17,
+    100
+   ]
+  },
+  {
+   "id": "two_handed3",
+   "level_interval": [
+    18,
+    100
+   ]
+  },
+  {
+   "id": "two_handed4",
+   "level_interval": [
+    19,
+    100
+   ]
+  },
+  {
+   "id": "two_handed8",
+   "level_interval": [
+    20,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks25_",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks32",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "armour14",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "marauder_brute_notable2",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "strength15",
+   "level_interval": [
+    23,
+    100
+   ]
+  },
+  {
+   "id": "attributes32",
+   "level_interval": [
+    24,
+    100
+   ]
+  },
+  {
+   "id": "warcries19_",
+   "level_interval": [
+    25,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "warcries20",
+   "level_interval": [
+    26,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "warcries21",
+   "level_interval": [
+    27,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "attributes48",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "strength68",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "strength67",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "warcries9",
+   "level_interval": [
+    29,
+    100
+   ]
+  },
+  {
+   "id": "warcries7_",
+   "level_interval": [
+    30,
+    100
+   ]
+  },
+  {
+   "id": "warcries8",
+   "level_interval": [
+    31,
+    100
+   ]
+  },
+  {
+   "id": "warcries12",
+   "level_interval": [
+    32,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "attributes58",
+   "level_interval": [
+    33,
+    100
+   ]
+  },
+  {
+   "id": "strength73",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "attributes82",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "duration_spells7",
+   "level_interval": [
+    34,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "duration_spells8",
+   "level_interval": [
+    34,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "duration_spells9",
+   "level_interval": [
+    34,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "duration_spells11",
+   "level_interval": [
+    34,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "warcries52",
+   "level_interval": [
+    34,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "warcries30",
+   "level_interval": [
+    35,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "warcries53",
+   "level_interval": [
+    36,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "slow_attacks2_",
+   "level_interval": [
+    36,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "slow_attacks3",
+   "level_interval": [
+    36,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "slow_attacks5",
+   "level_interval": [
+    36,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "slow_attacks10",
+   "level_interval": [
+    37,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "attributes71",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "strength65_",
+   "level_interval": [
+    39,
+    100
+   ]
+  },
+  {
+   "id": "strength64",
+   "level_interval": [
+    40,
+    100
+   ]
+  },
+  {
+   "id": "warcries38",
+   "level_interval": [
+    40,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "warcries36",
+   "level_interval": [
+    41,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "warcries39",
+   "level_interval": [
+    42,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "armour18",
+   "level_interval": [
+    43,
+    100
+   ]
+  },
+  {
+   "id": "armour10",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "armour11",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "armour12",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "armour21_",
+   "level_interval": [
+    45,
+    100
+   ]
+  },
+  {
+   "id": "armour22",
+   "level_interval": [
+    46,
+    100
+   ]
+  },
+  {
+   "id": "armour32",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "mace13",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "mace12",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "mace15",
+   "level_interval": [
+    48,
+    100
+   ]
+  },
+  {
+   "id": "mace11",
+   "level_interval": [
+    49,
+    100
+   ]
+  },
+  {
+   "id": "jewel_slot1956",
+   "level_interval": [
+    50,
+    100
+   ]
+  },
+  {
+   "id": "mace8",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "mace6_",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "attributes5",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks34",
+   "level_interval": [
+    51,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "area_attacks33",
+   "level_interval": [
+    51,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "area_attacks35",
+   "level_interval": [
+    52,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "area_attacks36",
+   "level_interval": [
+    53,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "armour23",
+   "level_interval": [
+    54,
+    100
+   ]
+  },
+  {
+   "id": "armour27",
+   "level_interval": [
+    55,
+    100
+   ]
+  },
+  {
+   "id": "armour34",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "fissure8",
+   "level_interval": [
+    56,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "fissure11",
+   "level_interval": [
+    56,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "fissure14",
+   "level_interval": [
+    57,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "fissure15",
+   "level_interval": [
+    58,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "fissure16",
+   "level_interval": [
+    59,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "fissure12",
+   "level_interval": [
+    59,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "fissure13",
+   "level_interval": [
+    59,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "fissure17_",
+   "level_interval": [
+    60,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "warcries10",
+   "level_interval": [
+    60,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "warcries25",
+   "level_interval": [
+    60,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "warcries11",
+   "level_interval": [
+    60,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "AscendancyWarrior1Small8",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyWarrior1Notable8",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyWarrior1Small5",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyWarrior1Notable6",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyWarrior1Small6",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyWarrior1Notable5",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyWarrior1Small1",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyWarrior1Notable1",
+   "level_interval": [
+    65,
+    100
+   ]
+  }
+ ],
+ "skills": [],
+ "inventory_slots": []
+}

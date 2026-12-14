@@ -1,0 +1,674 @@
+{
+ "name": "Мастер боевых искусств: Вихревой налёт",
+ "author": "PoE2 Helper",
+ "ascendancy": "Monk1",
+ "passives": [
+  {
+   "id": "attack_speed25",
+   "level_interval": [
+    2,
+    100
+   ]
+  },
+  {
+   "id": "attack_speed27",
+   "level_interval": [
+    3,
+    100
+   ]
+  },
+  {
+   "id": "attack_damage1",
+   "level_interval": [
+    4,
+    100
+   ]
+  },
+  {
+   "id": "attack_damage3",
+   "level_interval": [
+    5,
+    100
+   ]
+  },
+  {
+   "id": "shadow_monk_notable1",
+   "level_interval": [
+    6,
+    100
+   ]
+  },
+  {
+   "id": "attack_speed46",
+   "level_interval": [
+    7,
+    100
+   ]
+  },
+  {
+   "id": "attack_speed37",
+   "level_interval": [
+    8,
+    100
+   ]
+  },
+  {
+   "id": "attack_speed47",
+   "level_interval": [
+    9,
+    100
+   ]
+  },
+  {
+   "id": "intelligence10",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "dexterity6",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "attack41__",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "attack42",
+   "level_interval": [
+    11,
+    100
+   ]
+  },
+  {
+   "id": "attack43",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "attack45",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "attributes28",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "intelligence7",
+   "level_interval": [
+    13,
+    100
+   ]
+  },
+  {
+   "id": "attack22",
+   "level_interval": [
+    14,
+    100
+   ]
+  },
+  {
+   "id": "attack24",
+   "level_interval": [
+    15,
+    100
+   ]
+  },
+  {
+   "id": "attack27",
+   "level_interval": [
+    16,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks44",
+   "level_interval": [
+    17,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks47",
+   "level_interval": [
+    18,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks48",
+   "level_interval": [
+    19,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks58",
+   "level_interval": [
+    20,
+    100
+   ]
+  },
+  {
+   "id": "attributes41",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "dexterity44",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "dexterity43",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "intelligence25",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "dexterity9",
+   "level_interval": [
+    23,
+    100
+   ]
+  },
+  {
+   "id": "dexterity7",
+   "level_interval": [
+    24,
+    100
+   ]
+  },
+  {
+   "id": "dexterity46",
+   "level_interval": [
+    25,
+    100
+   ]
+  },
+  {
+   "id": "evasion_and_energy_shield26",
+   "level_interval": [
+    26,
+    100
+   ]
+  },
+  {
+   "id": "evasion_and_energy_shield35_",
+   "level_interval": [
+    27,
+    100
+   ]
+  },
+  {
+   "id": "evasion_and_energy_shield27",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "shadow_monk_notable2",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "passive_keystone_hollow_palm_technique",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "dexterity47",
+   "level_interval": [
+    29,
+    100
+   ]
+  },
+  {
+   "id": "attributes11",
+   "level_interval": [
+    30,
+    100
+   ]
+  },
+  {
+   "id": "dexterity48",
+   "level_interval": [
+    31,
+    100
+   ]
+  },
+  {
+   "id": "intelligence67",
+   "level_interval": [
+    32,
+    100
+   ]
+  },
+  {
+   "id": "evasion_and_energy_shield33",
+   "level_interval": [
+    33,
+    100
+   ]
+  },
+  {
+   "id": "evasion_and_energy_shield32",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "evasion_and_energy_shield31",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "attributes34",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "attributes75",
+   "level_interval": [
+    35,
+    100
+   ]
+  },
+  {
+   "id": "physical5",
+   "level_interval": [
+    36,
+    100
+   ]
+  },
+  {
+   "id": "physical1",
+   "level_interval": [
+    37,
+    100
+   ]
+  },
+  {
+   "id": "physical2",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "physical32__",
+   "level_interval": [
+    39,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks45__",
+   "level_interval": [
+    40,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks46",
+   "level_interval": [
+    41,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks49",
+   "level_interval": [
+    42,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks59",
+   "level_interval": [
+    43,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks53",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks54",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "area_attacks56",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "daze_13",
+   "level_interval": [
+    45,
+    100
+   ]
+  },
+  {
+   "id": "daze_14",
+   "level_interval": [
+    46,
+    100
+   ]
+  },
+  {
+   "id": "daze_18",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "daze_12",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "daze_17",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "unarmed1",
+   "level_interval": [
+    48,
+    100
+   ]
+  },
+  {
+   "id": "unarmed3",
+   "level_interval": [
+    49,
+    100
+   ]
+  },
+  {
+   "id": "unarmed4_",
+   "level_interval": [
+    50,
+    100
+   ]
+  },
+  {
+   "id": "unarmed5",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "physical30",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "evasion_and_energy_shield30",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "evasion_and_energy_shield34",
+   "level_interval": [
+    52,
+    100
+   ]
+  },
+  {
+   "id": "evasion_and_energy_shield28",
+   "level_interval": [
+    53,
+    100
+   ]
+  },
+  {
+   "id": "attributes27",
+   "level_interval": [
+    54,
+    100
+   ]
+  },
+  {
+   "id": "attributes26",
+   "level_interval": [
+    55,
+    100
+   ]
+  },
+  {
+   "id": "physical47",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "physical43",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "physical49",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "physical40",
+   "level_interval": [
+    57,
+    100
+   ]
+  },
+  {
+   "id": "daze_3",
+   "level_interval": [
+    58,
+    100
+   ]
+  },
+  {
+   "id": "daze_7",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "daze_19",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "daze_4",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "daze_2",
+   "level_interval": [
+    60,
+    100
+   ]
+  },
+  {
+   "id": "attack18",
+   "level_interval": [
+    61,
+    100
+   ]
+  },
+  {
+   "id": "mana_leech2",
+   "level_interval": [
+    62,
+    100
+   ]
+  },
+  {
+   "id": "accuracy30",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "jewel_slot2002_",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "mana_regeneration12",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "mana_regeneration10",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "mana_regeneration17",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "jewel_slot2003",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyMonk1Small3",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyMonk1Notable8",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyMonk1Small4",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyMonk1Notable3",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyMonk1Small5",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyMonk1Notable4",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyMonk1Small7",
+   "level_interval": [
+    75,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyMonk1Notable5",
+   "level_interval": [
+    75,
+    100
+   ]
+  }
+ ],
+ "skills": [],
+ "inventory_slots": []
+}

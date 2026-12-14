@@ -134,6 +134,7 @@ def game_data(st):
 
 
 # --- сам помощник
+WEAK = "новая версия здесь не запускается, осталась прежняя"
 def git(*a, t=60):
     env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"}
     r = subprocess.run(["git", "-C", HERE, *a], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=t, env=env, **QUIET)
@@ -152,16 +153,21 @@ def healthy(d=None):
     except (OSError, SyntaxError, ValueError, subprocess.SubprocessError): return False
 
 
-def pull(st):
-    """Забрать новую версию с GitHub. Свои правки, свои коммиты и чужие ветки не трогаем. Строка или None."""
-    if not os.path.isdir(os.path.join(HERE, ".git")): return web(st)
+def pull(st, hand=False):
+    """Забрать новую версию с GitHub. Свои правки, свои коммиты и чужие ветки не трогаем. Строка или None.
+    hand: нажали «Обновить». Тогда причина, по которой новая версия не встала, это ошибка, а не молчание."""
+    if not os.path.isdir(os.path.join(HERE, ".git")): return web(st, hand)
     if not shutil.which("git"): return None
     if git("rev-parse", "--abbrev-ref", "HEAD") != "main": return None
     git("fetch", "-q", "origin", "main"); ahead, behind = map(int, git("rev-list", "--left-right", "--count", "HEAD...FETCH_HEAD").split()); to = git("rev-parse", "FETCH_HEAD")
-    if not behind or ahead or st.get("bad") == to or git("status", "--porcelain", "--untracked-files=no"): return None
+    if not behind or st.get("bad") == to and not hand: return None
+    if ahead or git("status", "--porcelain", "--untracked-files=no"):
+        if hand: raise OSError("в папке есть свои правки")
+        return None
     was = git("rev-parse", "HEAD"); what = git("log", "--format=%s", "-3", "HEAD..FETCH_HEAD").splitlines(); git("merge", "--ff-only", "-q", "FETCH_HEAD")
     if not healthy():
         git("reset", "--keep", was); st["bad"] = to
+        if hand: raise OSError(WEAK)
         return None
     forget(st); return "Помощник обновился: " + "; ".join(what)
 
@@ -199,12 +205,12 @@ def mine():
     except (ValueError, KeyError, TypeError): return None
 
 
-def web(st):
+def web(st, hand=False):
     """Обновить готовую сборку. Новая версия собирается и проверяется в стороне, прежняя лежит в data/update/old. Строка или None."""
     me = mine()
     if not me: return None
     raw = get(HOME + LIST)[0]; d = listing(raw); v = d["version"]
-    if v <= me["version"] or st.get("bad") == v: return None
+    if v <= me["version"] or st.get("bad") == v and not hand: return None
     up = os.path.join(HERE, "data", "update"); new, old = os.path.join(up, "new"), os.path.join(up, "old")
     for q in (new, old): shutil.rmtree(q, ignore_errors=True)
     todo = []
@@ -216,7 +222,9 @@ def web(st):
         with open(p, "wb") as f: f.write(b)
     with open(os.path.join(new, LIST), "wb") as f: f.write(raw)
     if not healthy(new):
-        st["bad"] = v; shutil.rmtree(new, ignore_errors=True); return None
+        st["bad"] = v; shutil.rmtree(new, ignore_errors=True)
+        if hand: raise OSError(WEAK)
+        return None
     gone = [n for n in me["files"] if n not in d["files"]]; done = []
     try:
         for n in [*todo, *gone, LIST]:                                          # опись последней: оборвётся посередине — в следующий раз докачает
@@ -234,7 +242,7 @@ def web(st):
     forget(st); return "Помощник обновился: " + re.sub(r"\s+", " ", str(d.get("note") or f"версия {v}"))[:200].rstrip(".")
 
 
-def check(say, net=True):
+def check(say, net=True, hand=False):
     """Всё по очереди. say(вид, текст): filter, data, app, error. Одна неудача не мешает остальным."""
     st = State(); err = []
     def step(name, f):
@@ -244,7 +252,7 @@ def check(say, net=True):
     if step("сборка фильтров", lambda: rebuild(st)) or v: say("filter", (f"Фильтр NeverSink обновлён до {v}, фильтры классов пересобраны" if v else "Фильтры классов пересобраны под новый NeverSink") + ". Чтобы игра их увидела, нажми обновление рядом с фильтром в её настройках")
     if net:
         for t in step("данные игры", lambda: game_data(st)) or (): say("data", t)
-        t = step("помощник", lambda: pull(st))
+        t = step("помощник", lambda: pull(st, hand))
         if t: say("app", t)
         st["time"] = time.time()
     st["err"] = err; st.save(); say("done", ""); return err

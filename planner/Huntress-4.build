@@ -1,0 +1,310 @@
+{
+ "name": "Ходящая среди духов: Лук, затем звери",
+ "author": "PoE2 Helper",
+ "ascendancy": "Huntress2",
+ "passives": [
+  {
+   "id": "projectiles15",
+   "level_interval": [
+    2,
+    100
+   ]
+  },
+  {
+   "id": "projectiles22",
+   "level_interval": [
+    3,
+    100
+   ]
+  },
+  {
+   "id": "projectiles8",
+   "level_interval": [
+    4,
+    100
+   ]
+  },
+  {
+   "id": "projectiles14",
+   "level_interval": [
+    5,
+    100
+   ]
+  },
+  {
+   "id": "ranger_huntress_notable2",
+   "level_interval": [
+    6,
+    100
+   ]
+  },
+  {
+   "id": "projectiles16",
+   "level_interval": [
+    7,
+    100
+   ]
+  },
+  {
+   "id": "projectiles23",
+   "level_interval": [
+    8,
+    100
+   ]
+  },
+  {
+   "id": "projectiles17",
+   "level_interval": [
+    9,
+    100
+   ]
+  },
+  {
+   "id": "ranged6",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "dexterity19",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "dexterity20",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "attributes29",
+   "level_interval": [
+    11,
+    100
+   ]
+  },
+  {
+   "id": "attack35",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "attack36",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "elemental54",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "elemental55",
+   "level_interval": [
+    13,
+    100
+   ]
+  },
+  {
+   "id": "elemental56",
+   "level_interval": [
+    14,
+    100
+   ]
+  },
+  {
+   "id": "dexterity34",
+   "level_interval": [
+    15,
+    100
+   ]
+  },
+  {
+   "id": "attributes36",
+   "level_interval": [
+    16,
+    100
+   ]
+  },
+  {
+   "id": "dexterity12_",
+   "level_interval": [
+    17,
+    100
+   ]
+  },
+  {
+   "id": "elemental_attacks6",
+   "level_interval": [
+    18,
+    100
+   ]
+  },
+  {
+   "id": "elemental_attacks8",
+   "level_interval": [
+    19,
+    100
+   ]
+  },
+  {
+   "id": "dexterity54",
+   "level_interval": [
+    20,
+    100
+   ]
+  },
+  {
+   "id": "attack6",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "attack2",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "attack5",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "dexterity55",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "dexterity52",
+   "level_interval": [
+    23,
+    100
+   ]
+  },
+  {
+   "id": "dexterity51",
+   "level_interval": [
+    24,
+    100
+   ]
+  },
+  {
+   "id": "heralds12_",
+   "level_interval": [
+    25,
+    100
+   ]
+  },
+  {
+   "id": "heralds10",
+   "level_interval": [
+    26,
+    100
+   ]
+  },
+  {
+   "id": "heralds16_",
+   "level_interval": [
+    27,
+    100
+   ]
+  },
+  {
+   "id": "attributes10",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "companions10",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "companions11",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "companions9",
+   "level_interval": [
+    29,
+    100
+   ]
+  },
+  {
+   "id": "companions18",
+   "level_interval": [
+    30,
+    100
+   ]
+  },
+  {
+   "id": "companions2",
+   "level_interval": [
+    31,
+    100
+   ]
+  },
+  {
+   "id": "companions27",
+   "level_interval": [
+    32,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress2Small3",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress2Notable3",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress2Small7",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyHuntress2Notable7",
+   "level_interval": [
+    38,
+    100
+   ]
+  }
+ ],
+ "skills": [],
+ "inventory_slots": []
+}

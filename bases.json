@@ -342,5 +342,19 @@
 "Dueling Wand": 61,
 "Twisted Wand": 65,
 "Runic Fork": 65
+},
+"Tower Shields": {
+"Splintered Tower Shield": 1,
+"Painted Tower Shield": 6,
+"Braced Tower Shield": 12,
+"Barricade Tower Shield": 16,
+"Effigial Tower Shield": 21,
+"Rampart Tower Shield": 28,
+"Heraldric Tower Shield": 33,
+"Stone Tower Shield": 36,
+"Crucible Tower Shield": 45,
+"Phalanx Tower Shield": 54,
+"Defiant Tower Shield": 58,
+"Blacksteel Tower Shield": 61
 }
 }

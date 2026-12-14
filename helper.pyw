@@ -1,5 +1,5 @@
 """Помощник по кампании PoE 2: окно поверх игры. Читает только лог, в игру ничего не шлёт."""
-import ctypes, glob, json, os, queue, subprocess, sys, threading, time, tkinter as tk, traceback, webbrowser
+import re, ctypes, glob, json, os, queue, subprocess, sys, threading, time, tkinter as tk, traceback, webbrowser
 from ctypes import wintypes
 from route import ZONES, BONUS
 from PIL import Image, ImageDraw, ImageTk
@@ -105,7 +105,7 @@ class App:
         global W; W = self.cfg["small" if self.cfg["compact"] else "width"]; self.game, self.seen, self.ini, self.lit = None, 0, (0, {}), None; self.h = 0; self.base = 1; self.k = self.cfg["zoom"]; self.pull = None; self.mset, self.mopen, self.fhelp, self.bopen = False, None, False, None; self.help, self.word, self.part = False, None, 0; self.view_h = self.head = self.foot = self.off = self.extra = 0; self.cut = (0, 0); self.undo, self.more, self.recent, self.full = None, False, {}, 0; self.imgs, self.hits, self.stage, self.bact, self.pick = {}, [], None, None, False; self.page, self.toast = None, None; self.look, self.cam, self.sel, self.box, self.tj = "near", None, None, None, None; self.side = None; self.taken = []; self.way = 0; r.report_callback_exception = self.oops
         try: self.files = json.load(open(os.path.join(os.path.dirname(CFG), "builds.json"), encoding="utf8"))
         except (OSError, ValueError): self.files = {}
-        self.skip, self.found, self.flvl, self.fnext = {}, set(), None, 0; self.inbox, self.upt, self.busy, self.stale, self.mx, self.born = queue.Queue(), None, False, False, None, time.time()
+        self.skip, self.found, self.flvl, self.fnext = {}, set(), None, 0; self.inbox, self.upt, self.busy, self.stale, self.mx, self.born = queue.Queue(), None, False, False, None, time.time(); self.hand, self.ran, self.told = False, False, None      # нажали «Обновить»; чем это кончилось: (текст, цвет)
         self.item, self.rec, self.seq = None, None, u32.GetClipboardSequenceNumber()      # что скопировано до запуска, не трогаем
         self.cv = tk.Canvas(r, bg=BG, highlightthickness=0, width=self.px(W), height=10); self.cv.pack()
         self.cv.bind("<Button-1>", self.down); self.cv.bind("<B1-Motion>", self.move); self.cv.bind("<ButtonRelease-1>", self.up)
@@ -584,15 +584,28 @@ class App:
         hit = False
         while not self.inbox.empty():
             k, t = self.inbox.get(); hit = True
-            if k == "done": self.busy = False; self.lit = None
+            if k == "done": self.busy = False; self.lit = None; self.hand and (self.result() if self.ran else self.check())      # нажали во время обычной проверки: повторить по-настоящему
             else: self.stale = self.stale or k in ("data", "app"); self.cfg["news"] = [q for q in self.cfg["news"] if q != t][-4:] + [t]; self.save_cfg()
-        if self.stale and not self.busy and not live and not self.game and now - self.born > 5 and self.mx: self.stale = False; self.r.after(50, self.restart)      # после этого круга, чтобы не рисовать в закрытом окне
+        if self.stale and not self.busy and (self.hand or not live) and not self.game and now - self.born > 5 and self.mx: self.stale = False; self.r.after(50, self.restart)      # после этого круга, чтобы не рисовать в закрытом окне
         return hit
 
+    def update(self):
+        """Кнопка «Обновить»: проверить сейчас и сразу включить новое, даже если автообновление выключено."""
+        self.hand, self.told = True, None
+        if not self.busy: self.check()
+        self.draw()
+
+    def result(self):
+        """Чем кончилось нажатие «Обновить». Если новое скачалось, hand остаётся: помощник сейчас откроется заново."""
+        err = next((q.split(": ", 1)[-1] for q in fresh.State().get("err") or () if q.startswith("помощник:")), None)
+        if self.stale: self.told = ("Новое скачано. Включится, когда закроешь игру." if self.game else "Новое скачано, открываюсь заново…", OK); return
+        self.hand = False
+        self.told = (f"Не вышло: {err}." if err and re.search("[а-яё]", err) and not re.search(r"urlopen|\[", err) else "Не вышло: нет связи с сайтом обновлений. Проверь интернет и нажми ещё раз.", GOLD) if err else ("У тебя последняя версия.", OK)
+
     def check(self):
-        self.busy = True; self.upt = time.time() + 6 * 3600; net = self.cfg["fresh"]
+        self.busy = True; self.upt = time.time() + 6 * 3600; hand = self.ran = self.hand; net = self.cfg["fresh"] or hand
         def work():
-            try: fresh.check(lambda k, t: self.inbox.put((k, t)), net)
+            try: fresh.check(lambda k, t: self.inbox.put((k, t)), net, hand)
             except Exception: self.inbox.put(("done", ""))                       # обновление не должно ронять окно
         threading.Thread(target=work, daemon=True).start()
 
@@ -810,6 +823,20 @@ class App:
 
     # --- настройки
     def settings(self, c):
+        def upd(x, w):
+            v = str((fresh.mine() or {}).get("version", "")); y = self.y
+            if len(v) == 12: self.text(x + w, y + 2, f"версия от {v[6:8]}.{v[4:6]}", DIM, 12, anchor="ne")
+            self.y = self.text(x, y, "Обновления", TXT, 14, True)[2] + 6; wait = self.busy and self.hand
+            i, r, _ = self.text(x + 16, self.y + 6, "Проверяю…" if wait else "Обновить", DIM if wait else BG, 13, True); self.cv.tag_lower(self.pic(x, self.y, "box", r - x + 16, 30, CHIP if wait else self.acc, 8), i)
+            if not wait: self.zone(x, self.y, r + 16, self.y + 30, self.update)
+            self.y += 38
+            if self.told: self.y = self.text(x, self.y, self.told[0], self.told[1], 12.5, w=w)[2] + 4
+            on = self.cfg["fresh"]; self.mark(x, "check" if on else "ring", self.acc if on else DIM, "Обновлять без спроса: фильтр NeverSink, древо и камни после патча" + (", новую версию помощника" if fresh.own_copy() else ""), TXT, 13, False, w, lambda: (self.cfg.update(fresh=not on), self.save_cfg(), self.draw())); self.y += 4
+            st = fresh.State(); t = [f"Проверено {time.strftime('%d.%m в %H:%M', time.localtime(st['time']))}" if st.get("time") else "Ещё не проверялось", f"фильтр {fresh.version(os.path.join(filters.GAME, filters.SRC)) or 'не найден'}"] + ([f"данные игры {st['game']}"] if st.get("game") else [])
+            self.y = self.text(x, self.y, " · ".join(t), DIM, 12, w=w)[2]
+            err = [q.split(":")[0] for q in st.get("err") or () if not (self.told and q.startswith("помощник:"))]
+            if err: self.y = self.text(x, self.y + 1, "Не вышло: " + ", ".join(err) + ". Попробую ещё раз через несколько часов.", GOLD, 12, w=w)[2]
+        self.card(upd)
         def who(x, w):
             self.y = self.text(x, self.y, "Персонаж", TXT, 14, True)[2] + 4; cur = self.tr.s["current"]
             for n, q in self.tr.s["chars"].items():
@@ -827,14 +854,6 @@ class App:
                 self.mark(x, "check" if on else "ring", self.acc if on else DIM, t, TXT, 13, False, w, f); self.y += 6
             self.y -= 4
         self.card(win)
-        def upd(x, w):
-            y = self.y; self.text(x + w, y + 2, "проверяю…" if self.busy else "проверить", DIM if self.busy else self.acc, 12, anchor="ne"); self.y = self.text(x, y, "Обновления", TXT, 14, True)[2] + 4
-            if not self.busy: self.zone(x + w - 80, y - 8, x + w + 12, y + 20, lambda: (self.check(), self.draw()))
-            on = self.cfg["fresh"]; self.mark(x, "check" if on else "ring", self.acc if on else DIM, "Скачивать обновления: фильтр NeverSink, древо и камни после патча" + (", новую версию помощника" if fresh.own_copy() else ""), TXT, 13, False, w, lambda: (self.cfg.update(fresh=not on), self.save_cfg(), self.draw())); self.y += 4
-            st = fresh.State(); t = [f"Проверено {time.strftime('%d.%m в %H:%M', time.localtime(st['time']))}" if st.get("time") else "Ещё не проверялось", f"фильтр {fresh.version(os.path.join(filters.GAME, filters.SRC)) or 'не найден'}"] + ([f"данные игры {st['game']}"] if st.get("game") else [])
-            self.y = self.text(x, self.y, " · ".join(t), DIM, 12, w=w)[2]
-            if st.get("err"): self.y = self.text(x, self.y + 1, "Не вышло: " + ", ".join(q.split(":")[0] for q in st["err"]) + ". Попробую ещё раз через несколько часов.", GOLD, 12, w=w)[2]
-        self.card(upd)
         def steam(x, w):
             self.y = self.text(x, self.y, "Запуск вместе с игрой", TXT, 14, True)[2] + 2
             self.y = self.text(x, self.y, "Скопируй строку и вставь в Steam: Path of Exile 2 → Свойства → Общие → Параметры запуска. Помощник будет сам открываться и закрываться с игрой.", DIM, 12, w=w)[2] + 6

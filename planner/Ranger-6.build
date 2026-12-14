@@ -1,0 +1,681 @@
+{
+ "name": "Следопыт: Ядовитое облако",
+ "author": "PoE2 Helper",
+ "ascendancy": "Ranger3",
+ "passives": [
+  {
+   "id": "projectiles15",
+   "level_interval": [
+    2,
+    100
+   ]
+  },
+  {
+   "id": "projectiles22",
+   "level_interval": [
+    3,
+    100
+   ]
+  },
+  {
+   "id": "projectiles8",
+   "level_interval": [
+    4,
+    100
+   ]
+  },
+  {
+   "id": "projectiles14",
+   "level_interval": [
+    5,
+    100
+   ]
+  },
+  {
+   "id": "ranger_huntress_notable2",
+   "level_interval": [
+    6,
+    100
+   ]
+  },
+  {
+   "id": "exploiting_elemental_ailments8",
+   "level_interval": [
+    7,
+    100
+   ]
+  },
+  {
+   "id": "exploiting_elemental_ailments10",
+   "level_interval": [
+    8,
+    100
+   ]
+  },
+  {
+   "id": "projectiles16",
+   "level_interval": [
+    9,
+    100
+   ]
+  },
+  {
+   "id": "projectiles23",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "projectiles17",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "ranged6",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "dexterity19",
+   "level_interval": [
+    11,
+    100
+   ]
+  },
+  {
+   "id": "dexterity20",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "attributes29",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "attack35",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "attack36",
+   "level_interval": [
+    13,
+    100
+   ]
+  },
+  {
+   "id": "dexterity34",
+   "level_interval": [
+    14,
+    100
+   ]
+  },
+  {
+   "id": "dexterity36",
+   "level_interval": [
+    15,
+    100
+   ]
+  },
+  {
+   "id": "dexterity38",
+   "level_interval": [
+    16,
+    100
+   ]
+  },
+  {
+   "id": "dexterity39",
+   "level_interval": [
+    17,
+    100
+   ]
+  },
+  {
+   "id": "dexterity11",
+   "level_interval": [
+    18,
+    100
+   ]
+  },
+  {
+   "id": "attack13_",
+   "level_interval": [
+    19,
+    100
+   ]
+  },
+  {
+   "id": "attack14",
+   "level_interval": [
+    20,
+    100
+   ]
+  },
+  {
+   "id": "attack16",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "physical27_",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "physical38",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "poison3",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "poison19",
+   "level_interval": [
+    23,
+    100
+   ]
+  },
+  {
+   "id": "poison37",
+   "level_interval": [
+    24,
+    100
+   ]
+  },
+  {
+   "id": "poison30",
+   "level_interval": [
+    25,
+    100
+   ]
+  },
+  {
+   "id": "poison28",
+   "level_interval": [
+    26,
+    100
+   ]
+  },
+  {
+   "id": "poison17",
+   "level_interval": [
+    27,
+    100
+   ]
+  },
+  {
+   "id": "poison13",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "poison14",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "poison18",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "dexterity40",
+   "level_interval": [
+    29,
+    100
+   ]
+  },
+  {
+   "id": "dexterity42",
+   "level_interval": [
+    30,
+    100
+   ]
+  },
+  {
+   "id": "poison33",
+   "level_interval": [
+    31,
+    100
+   ]
+  },
+  {
+   "id": "poison31",
+   "level_interval": [
+    32,
+    100
+   ]
+  },
+  {
+   "id": "poison29",
+   "level_interval": [
+    33,
+    100
+   ]
+  },
+  {
+   "id": "dexterity41",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "attributes26",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "physical47",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "physical46",
+   "level_interval": [
+    35,
+    100
+   ]
+  },
+  {
+   "id": "physical49",
+   "level_interval": [
+    36,
+    100
+   ]
+  },
+  {
+   "id": "physical40",
+   "level_interval": [
+    37,
+    100
+   ]
+  },
+  {
+   "id": "attributes27",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "daze_3",
+   "level_interval": [
+    39,
+    100
+   ]
+  },
+  {
+   "id": "daze_4",
+   "level_interval": [
+    40,
+    100
+   ]
+  },
+  {
+   "id": "daze_2",
+   "level_interval": [
+    41,
+    100
+   ]
+  },
+  {
+   "id": "daze_7",
+   "level_interval": [
+    42,
+    100
+   ]
+  },
+  {
+   "id": "daze_19",
+   "level_interval": [
+    43,
+    100
+   ]
+  },
+  {
+   "id": "attack18",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "attack8",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "mana_leech6",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "melee31",
+   "level_interval": [
+    45,
+    100
+   ]
+  },
+  {
+   "id": "evasion17_",
+   "level_interval": [
+    46,
+    100
+   ]
+  },
+  {
+   "id": "evasion31",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "dexterity10",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "dexterity5",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "dexterity6",
+   "level_interval": [
+    48,
+    100
+   ]
+  },
+  {
+   "id": "intelligence10",
+   "level_interval": [
+    49,
+    100
+   ]
+  },
+  {
+   "id": "criticals43_",
+   "level_interval": [
+    50,
+    100
+   ]
+  },
+  {
+   "id": "criticals41",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "criticals38_",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "criticals12",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "criticals3",
+   "level_interval": [
+    52,
+    100
+   ]
+  },
+  {
+   "id": "attributes28",
+   "level_interval": [
+    53,
+    100
+   ]
+  },
+  {
+   "id": "intelligence7",
+   "level_interval": [
+    54,
+    100
+   ]
+  },
+  {
+   "id": "attack22",
+   "level_interval": [
+    55,
+    100
+   ]
+  },
+  {
+   "id": "attack24",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "attack27",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "attributes34",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "dexterity48",
+   "level_interval": [
+    57,
+    100
+   ]
+  },
+  {
+   "id": "poison7",
+   "level_interval": [
+    58,
+    100
+   ]
+  },
+  {
+   "id": "poison2",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "poison4",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "poison9",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "poison8",
+   "level_interval": [
+    60,
+    100
+   ]
+  },
+  {
+   "id": "poison38",
+   "level_interval": [
+    61,
+    100
+   ]
+  },
+  {
+   "id": "poison6",
+   "level_interval": [
+    62,
+    100
+   ]
+  },
+  {
+   "id": "poison11",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "poison16",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "dexterity50",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "evasion24_",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "evasion21",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "evasion28",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "evasion33",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyRanger3Small1",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyRanger3Notable4",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyRanger3Small8",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyRanger3Notable8_Choice_",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyRanger3Small4",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyRanger3Notable2",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyRanger3Small3",
+   "level_interval": [
+    75,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyRanger3Notable1_",
+   "level_interval": [
+    75,
+    100
+   ]
+  }
+ ],
+ "skills": [],
+ "inventory_slots": []
+}

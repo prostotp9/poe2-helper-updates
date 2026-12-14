@@ -1,0 +1,834 @@
+{
+ "name": "Инферналист: Форма демона",
+ "author": "PoE2 Helper",
+ "ascendancy": "Witch1",
+ "passives": [
+  {
+   "id": "spells18",
+   "level_interval": [
+    2,
+    100
+   ]
+  },
+  {
+   "id": "spells15",
+   "level_interval": [
+    3,
+    100
+   ]
+  },
+  {
+   "id": "spell_criticals2__",
+   "level_interval": [
+    4,
+    100
+   ]
+  },
+  {
+   "id": "spell_criticals1",
+   "level_interval": [
+    5,
+    100
+   ]
+  },
+  {
+   "id": "witch_sorceress_notable1",
+   "level_interval": [
+    6,
+    100
+   ]
+  },
+  {
+   "id": "elemental14",
+   "level_interval": [
+    7,
+    100
+   ]
+  },
+  {
+   "id": "lightning6",
+   "level_interval": [
+    8,
+    100
+   ]
+  },
+  {
+   "id": "lightning34",
+   "level_interval": [
+    9,
+    100
+   ]
+  },
+  {
+   "id": "sorcerer_start3",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "elemental15",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "intelligence15",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "intelligence16",
+   "level_interval": [
+    11,
+    100
+   ]
+  },
+  {
+   "id": "spells1",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "spells3",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "spells12",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "spells33",
+   "level_interval": [
+    13,
+    100
+   ]
+  },
+  {
+   "id": "intelligence6",
+   "level_interval": [
+    14,
+    100
+   ]
+  },
+  {
+   "id": "attributes21",
+   "level_interval": [
+    15,
+    100
+   ]
+  },
+  {
+   "id": "attributes57",
+   "level_interval": [
+    16,
+    100
+   ]
+  },
+  {
+   "id": "intelligence46",
+   "level_interval": [
+    17,
+    100
+   ]
+  },
+  {
+   "id": "intelligence47",
+   "level_interval": [
+    18,
+    100
+   ]
+  },
+  {
+   "id": "passive_keystone_fire_spells_to_chaos",
+   "level_interval": [
+    19,
+    100
+   ]
+  },
+  {
+   "id": "cast_speed10",
+   "level_interval": [
+    20,
+    100
+   ]
+  },
+  {
+   "id": "cast_speed36_",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "intelligence13",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "intelligence26",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "attributes2",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "chaos13",
+   "level_interval": [
+    23,
+    100
+   ]
+  },
+  {
+   "id": "chaos14",
+   "level_interval": [
+    24,
+    100
+   ]
+  },
+  {
+   "id": "chaos15",
+   "level_interval": [
+    25,
+    100
+   ]
+  },
+  {
+   "id": "chaos17",
+   "level_interval": [
+    26,
+    100
+   ]
+  },
+  {
+   "id": "chaos34__",
+   "level_interval": [
+    27,
+    100
+   ]
+  },
+  {
+   "id": "intelligence86",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "intelligence84",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "intelligence85",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "intelligence57",
+   "level_interval": [
+    29,
+    100
+   ]
+  },
+  {
+   "id": "intelligence56",
+   "level_interval": [
+    30,
+    100
+   ]
+  },
+  {
+   "id": "intelligence45",
+   "level_interval": [
+    31,
+    100
+   ]
+  },
+  {
+   "id": "intelligence58",
+   "level_interval": [
+    32,
+    100
+   ]
+  },
+  {
+   "id": "intelligence59",
+   "level_interval": [
+    33,
+    100
+   ]
+  },
+  {
+   "id": "intelligence102",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "energy_shield46_",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "energy_shield33_",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "intelligence60",
+   "level_interval": [
+    35,
+    100
+   ]
+  },
+  {
+   "id": "attributes1",
+   "level_interval": [
+    36,
+    100
+   ]
+  },
+  {
+   "id": "attributes86",
+   "level_interval": [
+    37,
+    100
+   ]
+  },
+  {
+   "id": "intelligence69",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "intelligence68",
+   "level_interval": [
+    39,
+    100
+   ]
+  },
+  {
+   "id": "chaos19",
+   "level_interval": [
+    40,
+    100
+   ]
+  },
+  {
+   "id": "chaos25",
+   "level_interval": [
+    41,
+    100
+   ]
+  },
+  {
+   "id": "chaos26",
+   "level_interval": [
+    42,
+    100
+   ]
+  },
+  {
+   "id": "chaos27",
+   "level_interval": [
+    43,
+    100
+   ]
+  },
+  {
+   "id": "chaos30",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "chaos29",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "chaos22",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "chaos38",
+   "level_interval": [
+    45,
+    100
+   ]
+  },
+  {
+   "id": "decay7",
+   "level_interval": [
+    46,
+    100
+   ]
+  },
+  {
+   "id": "decay8_",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "passive_keystone_whispers_of_doom",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "chaos1",
+   "level_interval": [
+    47,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "chaos2",
+   "level_interval": [
+    48,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "chaos12",
+   "level_interval": [
+    49,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "chaos37",
+   "level_interval": [
+    50,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "chaos3",
+   "level_interval": [
+    51,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "chaos16",
+   "level_interval": [
+    51,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "chaos18_",
+   "level_interval": [
+    51,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "chaos36",
+   "level_interval": [
+    52,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "chaos7",
+   "level_interval": [
+    53,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "chaos9",
+   "level_interval": [
+    54,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "chaos10",
+   "level_interval": [
+    55,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "chaos11",
+   "level_interval": [
+    56,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "chaos31",
+   "level_interval": [
+    56,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "attributes78",
+   "level_interval": [
+    56,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "decay11",
+   "level_interval": [
+    57,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "decay10_",
+   "level_interval": [
+    58,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "decay12",
+   "level_interval": [
+    59,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "decay9_",
+   "level_interval": [
+    59,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "decay4",
+   "level_interval": [
+    59,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "decay3_",
+   "level_interval": [
+    60,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "decay6",
+   "level_interval": [
+    61,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "decay1",
+   "level_interval": [
+    62,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "decay5",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "decay2_",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "intelligence79",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "curses8",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "curses9",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "curses7",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "curses6",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "intelligence43",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "intelligence44",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "curses19",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "curses20",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "curses21",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "curses10",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "curses15",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "curses16",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "curses17",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "curses18",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "curses13",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "curses12",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "curses11",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "curses14",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "duration12",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "duration10",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "duration6",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "area_spells8_",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "area_spells9",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "AscendancyWitch1Small5",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyWitch1Notable5",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyWitch1Small4",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyWitch1Notable4",
+   "level_interval": [
+    38,
+    100
+   ]
+  }
+ ],
+ "skills": [],
+ "inventory_slots": []
+}

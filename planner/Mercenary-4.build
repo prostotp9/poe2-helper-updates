@@ -1,0 +1,604 @@
+{
+ "name": "Тактик: Лёд, затем молнии",
+ "author": "PoE2 Helper",
+ "ascendancy": "Mercenary1",
+ "passives": [
+  {
+   "id": "projectiles18",
+   "level_interval": [
+    2,
+    100
+   ]
+  },
+  {
+   "id": "projectiles19",
+   "level_interval": [
+    3,
+    100
+   ]
+  },
+  {
+   "id": "projectiles20",
+   "level_interval": [
+    4,
+    100
+   ]
+  },
+  {
+   "id": "projectiles21_",
+   "level_interval": [
+    5,
+    100
+   ]
+  },
+  {
+   "id": "duelist_mercenary_notable2",
+   "level_interval": [
+    6,
+    100
+   ]
+  },
+  {
+   "id": "projectiles7",
+   "level_interval": [
+    7,
+    100
+   ]
+  },
+  {
+   "id": "projectiles6__",
+   "level_interval": [
+    8,
+    100
+   ]
+  },
+  {
+   "id": "projectiles28_",
+   "level_interval": [
+    9,
+    100
+   ]
+  },
+  {
+   "id": "projectiles4__",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "dexterity30_",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "strength37",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "strength36",
+   "level_interval": [
+    11,
+    100
+   ]
+  },
+  {
+   "id": "two_handed7",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "two_handed5_",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "two_handed6",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "two_handed20",
+   "level_interval": [
+    13,
+    100
+   ]
+  },
+  {
+   "id": "two_handed17",
+   "level_interval": [
+    14,
+    100
+   ]
+  },
+  {
+   "id": "two_handed18",
+   "level_interval": [
+    15,
+    100
+   ]
+  },
+  {
+   "id": "two_handed14",
+   "level_interval": [
+    16,
+    100
+   ]
+  },
+  {
+   "id": "crossbow27",
+   "level_interval": [
+    17,
+    100
+   ]
+  },
+  {
+   "id": "crossbow29",
+   "level_interval": [
+    18,
+    100
+   ]
+  },
+  {
+   "id": "attributes30_",
+   "level_interval": [
+    19,
+    100
+   ]
+  },
+  {
+   "id": "dexterity13",
+   "level_interval": [
+    20,
+    100
+   ]
+  },
+  {
+   "id": "movement_speed8_",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "movement_speed11",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "movement_speed6",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "attributes42",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "strength82",
+   "level_interval": [
+    23,
+    100
+   ]
+  },
+  {
+   "id": "dexterity79",
+   "level_interval": [
+    24,
+    100
+   ]
+  },
+  {
+   "id": "strength81",
+   "level_interval": [
+    25,
+    100
+   ]
+  },
+  {
+   "id": "dexterity77",
+   "level_interval": [
+    26,
+    100
+   ]
+  },
+  {
+   "id": "crossbow1",
+   "level_interval": [
+    27,
+    100
+   ]
+  },
+  {
+   "id": "crossbow2",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "crossbow3",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "crossbow14",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "crossbow15_",
+   "level_interval": [
+    29,
+    100
+   ]
+  },
+  {
+   "id": "crossbow16",
+   "level_interval": [
+    30,
+    100
+   ]
+  },
+  {
+   "id": "crossbow18",
+   "level_interval": [
+    31,
+    100
+   ]
+  },
+  {
+   "id": "attributes107",
+   "level_interval": [
+    32,
+    100
+   ]
+  },
+  {
+   "id": "attributes103",
+   "level_interval": [
+    33,
+    100
+   ]
+  },
+  {
+   "id": "attributes101",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "attributes100_",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "jewel_slot1975",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "crossbow23",
+   "level_interval": [
+    35,
+    100
+   ]
+  },
+  {
+   "id": "crossbow26",
+   "level_interval": [
+    36,
+    100
+   ]
+  },
+  {
+   "id": "attributes8_",
+   "level_interval": [
+    37,
+    100
+   ]
+  },
+  {
+   "id": "boss_slaying2_",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "boss_slaying7",
+   "level_interval": [
+    39,
+    100
+   ]
+  },
+  {
+   "id": "boss_slaying4",
+   "level_interval": [
+    40,
+    100
+   ]
+  },
+  {
+   "id": "boss_slaying10",
+   "level_interval": [
+    41,
+    100
+   ]
+  },
+  {
+   "id": "dexterity76",
+   "level_interval": [
+    42,
+    100
+   ]
+  },
+  {
+   "id": "dexterity75",
+   "level_interval": [
+    43,
+    100
+   ]
+  },
+  {
+   "id": "attributes37",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "attributes20-",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "elemental_attacks3",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "elemental_attacks2",
+   "level_interval": [
+    45,
+    100
+   ]
+  },
+  {
+   "id": "elemental_attacks9",
+   "level_interval": [
+    46,
+    100
+   ]
+  },
+  {
+   "id": "elemental_attacks4",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "elemental_attacks10",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "attributes19",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "slow_mitigation9",
+   "level_interval": [
+    48,
+    100
+   ]
+  },
+  {
+   "id": "slow_mitigation12",
+   "level_interval": [
+    49,
+    100
+   ]
+  },
+  {
+   "id": "slow_mitigation13",
+   "level_interval": [
+    50,
+    100
+   ]
+  },
+  {
+   "id": "slow_mitigation16",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "slow_mitigation10_",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "slow_mitigation11",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "slow_mitigation15",
+   "level_interval": [
+    52,
+    100
+   ]
+  },
+  {
+   "id": "cooldowns18",
+   "level_interval": [
+    53,
+    100
+   ]
+  },
+  {
+   "id": "cooldowns19",
+   "level_interval": [
+    54,
+    100
+   ]
+  },
+  {
+   "id": "cooldowns13",
+   "level_interval": [
+    55,
+    100
+   ]
+  },
+  {
+   "id": "dexterity64",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "strength87",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "pin5",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "pin6",
+   "level_interval": [
+    57,
+    100
+   ]
+  },
+  {
+   "id": "pin9",
+   "level_interval": [
+    58,
+    100
+   ]
+  },
+  {
+   "id": "pin3",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "pin11",
+   "level_interval": [
+    59,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyMercenary1Small1",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyMercenary1Notable1",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyMercenary1Small5_",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyMercenary1Notable4_",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyMercenary1Small4",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyMercenary1Notable5",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyMercenary1Small7_",
+   "level_interval": [
+    75,
+    100
+   ]
+  },
+  {
+   "id": "AscendancyMercenary1Notable6",
+   "level_interval": [
+    75,
+    100
+   ]
+  }
+ ],
+ "skills": [],
+ "inventory_slots": []
+}

@@ -9,6 +9,11 @@ def kind(n):
     return "s" if "classStartIndex" in n or n.get("isAscendancyStart") else "k" if n.get("isKeystone") else "n" if n.get("isNotable") else "j" if n.get("isJewelSocket") else "a" if n.get("isGenericAttribute") else ""
 
 
+# Узлы, которые русская игра пока показывает служебной строкой
+RAW = {"Shadow1Notable6": "First Blood", "Shadow1Notable4": "Marked for Death", "Shadow1Notable3": "Lethal Venom"}
+title = lambda n: next((v for q, v in RAW.items() if "DNT" in n["name"] and q in n["name"]), clean(n["name"]))
+
+
 def build(data, planner):
     """(древо, {сборка: [номера узлов, которых в древе больше нет]})"""
     N, G = data["nodes"], data["groups"]; ID = {n["id"]: k for k, n in N.items() if n.get("id")}; A = collections.defaultdict(set)
@@ -24,7 +29,7 @@ def build(data, planner):
             if len(plans[key]) < len(P): lost[key] = [q["id"] for q in P if q["id"] not in ID]
     used = {q[0] for p in plans.values() for q in p}
     keep = {k for k, n in N.items() if k != "root" and (k in used or (n.get("name") and not n.get("isMastery") and not n.get("isBlighted") and not n.get("unlockConstraint") and not n.get("ascendancyName", "").startswith(("Templar", "Marauder")) and (A[k] or "classStartIndex" in n)))}
-    nodes = {k: [round(N[k]["x"]), round(N[k]["y"]), kind(N[k]), clean(N[k]["name"]), "; ".join(map(clean, N[k]["stats"])), N[k].get("ascendancyName", "")] for k in sorted(keep, key=int)}; edges = []
+    nodes = {k: [round(N[k]["x"]), round(N[k]["y"]), kind(N[k]), title(N[k]), "; ".join(map(clean, N[k]["stats"])), N[k].get("ascendancyName", "")] for k in sorted(keep, key=int)}; edges = []
     for a in sorted(keep, key=int):
         for b in sorted(A[a], key=int):
             if int(a) >= int(b) or b not in keep or N[a].get("ascendancyName") != N[b].get("ascendancyName"): continue

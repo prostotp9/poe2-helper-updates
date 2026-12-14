@@ -1,0 +1,867 @@
+{
+ "name": "Ткач бурь: Янтарный шквал",
+ "author": "PoE2 Helper",
+ "ascendancy": "Sorceress1",
+ "passives": [
+  {
+   "id": "spells18",
+   "level_interval": [
+    2,
+    100
+   ]
+  },
+  {
+   "id": "spells15",
+   "level_interval": [
+    3,
+    100
+   ]
+  },
+  {
+   "id": "spell_criticals2__",
+   "level_interval": [
+    4,
+    100
+   ]
+  },
+  {
+   "id": "spell_criticals1",
+   "level_interval": [
+    5,
+    100
+   ]
+  },
+  {
+   "id": "witch_sorceress_notable1",
+   "level_interval": [
+    6,
+    100
+   ]
+  },
+  {
+   "id": "cast_speed10",
+   "level_interval": [
+    7,
+    100
+   ]
+  },
+  {
+   "id": "cast_speed36_",
+   "level_interval": [
+    8,
+    100
+   ]
+  },
+  {
+   "id": "mana_regeneration14",
+   "level_interval": [
+    9,
+    100
+   ]
+  },
+  {
+   "id": "mana_regeneration22_",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "elemental14",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "cold2",
+   "level_interval": [
+    10,
+    100
+   ]
+  },
+  {
+   "id": "cold34",
+   "level_interval": [
+    11,
+    100
+   ]
+  },
+  {
+   "id": "sorcerer_start2",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "elemental15",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "intelligence15",
+   "level_interval": [
+    12,
+    100
+   ]
+  },
+  {
+   "id": "intelligence16",
+   "level_interval": [
+    13,
+    100
+   ]
+  },
+  {
+   "id": "intelligence6",
+   "level_interval": [
+    14,
+    100
+   ]
+  },
+  {
+   "id": "attributes21",
+   "level_interval": [
+    15,
+    100
+   ]
+  },
+  {
+   "id": "attributes57",
+   "level_interval": [
+    16,
+    100
+   ]
+  },
+  {
+   "id": "intelligence46",
+   "level_interval": [
+    17,
+    100
+   ]
+  },
+  {
+   "id": "intelligence47",
+   "level_interval": [
+    18,
+    100
+   ]
+  },
+  {
+   "id": "attributes78",
+   "level_interval": [
+    19,
+    100
+   ]
+  },
+  {
+   "id": "intelligence48",
+   "level_interval": [
+    20,
+    100
+   ]
+  },
+  {
+   "id": "attributes33",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "intelligence49",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "life_costs4",
+   "level_interval": [
+    21,
+    100
+   ]
+  },
+  {
+   "id": "life_costs7",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "life_costs10",
+   "level_interval": [
+    23,
+    100
+   ]
+  },
+  {
+   "id": "elemental12",
+   "level_interval": [
+    24,
+    100
+   ]
+  },
+  {
+   "id": "elemental11_",
+   "level_interval": [
+    25,
+    100
+   ]
+  },
+  {
+   "id": "elemental39",
+   "level_interval": [
+    26,
+    100
+   ]
+  },
+  {
+   "id": "elemental7",
+   "level_interval": [
+    27,
+    100
+   ]
+  },
+  {
+   "id": "elemental10",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "elemental6",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "elemental33",
+   "level_interval": [
+    28,
+    100
+   ]
+  },
+  {
+   "id": "orb1",
+   "level_interval": [
+    29,
+    100
+   ]
+  },
+  {
+   "id": "orb3",
+   "level_interval": [
+    30,
+    100
+   ]
+  },
+  {
+   "id": "orb4",
+   "level_interval": [
+    31,
+    100
+   ]
+  },
+  {
+   "id": "orb5",
+   "level_interval": [
+    32,
+    100
+   ]
+  },
+  {
+   "id": "elemental53",
+   "level_interval": [
+    33,
+    100
+   ]
+  },
+  {
+   "id": "elemental21",
+   "level_interval": [
+    34,
+    100
+   ]
+  },
+  {
+   "id": "elemental13",
+   "level_interval": [
+    34,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "elemental37_",
+   "level_interval": [
+    34,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "infusion11",
+   "level_interval": [
+    35,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "infusion12",
+   "level_interval": [
+    36,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "infusion13",
+   "level_interval": [
+    37,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "infusion4",
+   "level_interval": [
+    38,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "spells1",
+   "level_interval": [
+    39,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "spells3",
+   "level_interval": [
+    40,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "spells12",
+   "level_interval": [
+    41,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "spells33",
+   "level_interval": [
+    42,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "intelligence2",
+   "level_interval": [
+    42,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "intelligence38",
+   "level_interval": [
+    42,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "slowed_enemies6",
+   "level_interval": [
+    42,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "intelligence86",
+   "level_interval": [
+    43,
+    100
+   ]
+  },
+  {
+   "id": "area_spells8_",
+   "level_interval": [
+    43,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "elemental60",
+   "level_interval": [
+    43,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "area_spells9",
+   "level_interval": [
+    43,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "area_spells11",
+   "level_interval": [
+    43,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "elemental58_",
+   "level_interval": [
+    43,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "elemental59",
+   "level_interval": [
+    43,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "elemental61_",
+   "level_interval": [
+    43,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "area_spells24",
+   "level_interval": [
+    44,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "elemental35",
+   "level_interval": [
+    44,
+    100
+   ]
+  },
+  {
+   "id": "elemental36",
+   "level_interval": [
+    44,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "elemental51",
+   "level_interval": [
+    44,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "elemental40",
+   "level_interval": [
+    44,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "cast_speed15_",
+   "level_interval": [
+    45,
+    100
+   ]
+  },
+  {
+   "id": "witch_sorceress_notable2",
+   "level_interval": [
+    46,
+    100
+   ]
+  },
+  {
+   "id": "energy_shield10_",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "energy_shield37",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "intelligence84",
+   "level_interval": [
+    47,
+    100
+   ]
+  },
+  {
+   "id": "intelligence85",
+   "level_interval": [
+    48,
+    100
+   ]
+  },
+  {
+   "id": "intelligence79",
+   "level_interval": [
+    49,
+    100
+   ]
+  },
+  {
+   "id": "attributes69",
+   "level_interval": [
+    50,
+    100
+   ]
+  },
+  {
+   "id": "spells27",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "spells28",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "spells29_",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
+   "id": "intelligence43",
+   "level_interval": [
+    52,
+    100
+   ]
+  },
+  {
+   "id": "intelligence71",
+   "level_interval": [
+    53,
+    100
+   ]
+  },
+  {
+   "id": "intelligence41__",
+   "level_interval": [
+    54,
+    100
+   ]
+  },
+  {
+   "id": "attributes83",
+   "level_interval": [
+    55,
+    100
+   ]
+  },
+  {
+   "id": "intelligence51",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "passive_keystone_elemental_equilibrium",
+   "level_interval": [
+    56,
+    100
+   ]
+  },
+  {
+   "id": "lightning28",
+   "level_interval": [
+    56,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "lightning44",
+   "level_interval": [
+    57,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "elemental4",
+   "level_interval": [
+    58,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "lightning48",
+   "level_interval": [
+    59,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "lightning45",
+   "level_interval": [
+    59,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "elemental1",
+   "level_interval": [
+    59,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "elemental2",
+   "level_interval": [
+    60,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "chaos1",
+   "level_interval": [
+    60,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "chaos2",
+   "level_interval": [
+    60,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "chaos12",
+   "level_interval": [
+    60,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "slowed_enemies8",
+   "level_interval": [
+    60,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "slowed_enemies10",
+   "level_interval": [
+    60,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "chaos37",
+   "level_interval": [
+    60,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "elemental22",
+   "level_interval": [
+    61,
+    100
+   ]
+  },
+  {
+   "id": "elemental41_",
+   "level_interval": [
+    62,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "fire34",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "elemental46",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "cold37",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "lightning40",
+   "level_interval": [
+    64,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "intelligence44",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "curses19",
+   "level_interval": [
+    64,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "curses20",
+   "level_interval": [
+    64,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "curses21",
+   "level_interval": [
+    64,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "curses10",
+   "level_interval": [
+    64,
+    100
+   ],
+   "weapon_set": 2
+  },
+  {
+   "id": "AscendancySorceress1Small1",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancySorceress1Notable1",
+   "level_interval": [
+    22,
+    100
+   ]
+  },
+  {
+   "id": "AscendancySorceress1Small9",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancySorceress1Notable9",
+   "level_interval": [
+    38,
+    100
+   ]
+  },
+  {
+   "id": "AscendancySorceress1Small5",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancySorceress1Notable5",
+   "level_interval": [
+    65,
+    100
+   ]
+  },
+  {
+   "id": "AscendancySorceress1Small6",
+   "level_interval": [
+    75,
+    100
+   ]
+  },
+  {
+   "id": "AscendancySorceress1Notable6",
+   "level_interval": [
+    75,
+    100
+   ]
+  }
+ ],
+ "skills": [],
+ "inventory_slots": []
+}

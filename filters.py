@@ -7,10 +7,10 @@ SRC = "NeverSink 1-REGULAR.filter"
 BASES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bases.json"), encoding="utf8"))
 # класс: (имя файла, оружие, броня: A броня, E уклонение, S энергощит)
 CLS = {
- "Воин": ("Warrior", ["Two Hand Maces", "One Hand Maces"], "A"), "Охотница": ("Ranger", ["Bows", "Quivers"], "E"),
- "Копейщица": ("Huntress", ["Spears", "Bucklers", "Crossbows", "Sceptres"], "E"), "Ведьма": ("Witch", ["Wands", "Foci", "Sceptres", "Staves"], "S"),
- "Чародейка": ("Sorceress", ["Staves", "Wands", "Foci", "Sceptres"], "S"), "Наёмник": ("Mercenary", ["Crossbows"], "AE"),
- "Дуэлянт": ("Duelist", ["One Hand Swords", "Two Hand Swords", "Daggers"], "AE"), "Монах": ("Monk", ["Quarterstaves", "Spears"], "ES"),
+ "Воин": ("Warrior", ["Two Hand Maces", "One Hand Maces", "Tower Shields"], "A"), "Охотница": ("Ranger", ["Bows", "Quivers", "Daggers"], "E"),
+ "Копейщица": ("Huntress", ["Spears", "Bucklers", "Crossbows", "Sceptres", "Bows", "Quivers"], "E"), "Ведьма": ("Witch", ["Wands", "Foci", "Sceptres", "Staves"], "S"),
+ "Чародейка": ("Sorceress", ["Staves", "Wands", "Foci", "Sceptres"], "S"), "Наёмник": ("Mercenary", ["Crossbows", "Staves"], "AES"),
+ "Дуэлянт": ("Duelist", ["One Hand Swords", "Two Hand Swords", "Daggers"], "AE"), "Монах": ("Monk", ["Quarterstaves", "Spears", "Daggers", "Traps"], "ES"),
  "Тень": ("Shadow", ["Daggers", "Traps", "Staves"], "ES"), "Друид": ("Druid", ["Talismans", "Staves", "One Hand Maces", "Sceptres"], "AS")}
 PROP = {"A": "BaseArmour", "E": "BaseEvasion", "S": "BaseEnergyShield"}
 q = lambda l: " ".join(f'"{x}"' for x in l)

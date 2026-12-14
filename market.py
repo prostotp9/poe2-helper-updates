@@ -34,7 +34,7 @@ OWN = {
 BARE = {k: q[1] for k, p in tv.PLANS.items() for q in p if tv.NODES[q[0]][3] == "Техника пустой длани" and k in OWN and OWN[k][0][0][0] == "Боевой посох"}      # с какого уровня сборка бьёт голыми руками
 
 
-ICE = ("Чародейка", "Ведьма5", "Тень5")                       # чары холода
+ICE = ("Чародейка", "Чародейка6", "Чародейка7", "Ведьма5", "Тень5")                       # чары холода
 def gun(key): return OWN.get(near(key)) or OWN[cls_of(key)]
 def kind(key): return gun(key)[0][0][2]                      # вид оружия: по нему видно, чары это, приспешники или удары
 def caster(key): return kind(key) in "cm"

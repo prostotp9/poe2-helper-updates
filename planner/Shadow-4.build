@@ -473,184 +473,212 @@
    ]
   },
   {
-   "id": "dexterity47",
+   "id": "shadow_traps22__",
    "level_interval": [
     53,
     100
    ]
   },
   {
-   "id": "evasion_and_energy_shield33",
+   "id": "shadow_traps21",
    "level_interval": [
     54,
     100
    ]
   },
   {
-   "id": "evasion_and_energy_shield32",
+   "id": "shadow_traps20",
    "level_interval": [
     55,
     100
    ]
   },
   {
-   "id": "evasion_and_energy_shield31",
+   "id": "shadow_traps3",
    "level_interval": [
     56,
     100
    ]
   },
   {
-   "id": "evasion_and_energy_shield29_",
+   "id": "dexterity47",
    "level_interval": [
     56,
     100
    ]
   },
   {
-   "id": "evasion_and_energy_shield34",
+   "id": "evasion_and_energy_shield33",
    "level_interval": [
     56,
     100
    ]
   },
   {
-   "id": "evasion_and_energy_shield28",
+   "id": "evasion_and_energy_shield32",
    "level_interval": [
     57,
     100
    ]
   },
   {
-   "id": "attributes11",
+   "id": "evasion_and_energy_shield31",
    "level_interval": [
     58,
     100
    ]
   },
   {
-   "id": "dexterity48",
+   "id": "evasion_and_energy_shield29_",
    "level_interval": [
     59,
     100
    ]
   },
   {
-   "id": "attributes34",
+   "id": "evasion_and_energy_shield34",
    "level_interval": [
     59,
     100
    ]
   },
   {
-   "id": "dexterity50",
+   "id": "evasion_and_energy_shield28",
    "level_interval": [
     59,
     100
    ]
   },
   {
-   "id": "evasion24_",
+   "id": "attributes11",
    "level_interval": [
     60,
     100
    ]
   },
   {
-   "id": "evasion27",
+   "id": "dexterity48",
    "level_interval": [
     61,
     100
    ]
   },
   {
-   "id": "evasion22",
+   "id": "attributes34",
    "level_interval": [
     62,
     100
    ]
   },
   {
-   "id": "evasion32",
+   "id": "dexterity50",
    "level_interval": [
     63,
+    100
+   ]
+  },
+  {
+   "id": "evasion24_",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "evasion27",
+   "level_interval": [
+    63,
+    100
+   ]
+  },
+  {
+   "id": "evasion22",
+   "level_interval": [
+    64,
+    100
+   ]
+  },
+  {
+   "id": "evasion32",
+   "level_interval": [
+    64,
     100
    ]
   },
   {
    "id": "evasion16",
    "level_interval": [
-    63,
+    64,
     100
    ]
   },
   {
    "id": "evasion26",
    "level_interval": [
-    63,
+    65,
     100
    ]
   },
   {
    "id": "evasion33",
    "level_interval": [
-    64,
+    66,
     100
    ]
   },
   {
    "id": "dexterity110",
    "level_interval": [
-    64,
+    67,
     100
    ]
   },
   {
    "id": "dexterity102",
    "level_interval": [
-    64,
+    68,
     100
    ]
   },
   {
    "id": "dexterity104_",
    "level_interval": [
-    65,
+    69,
     100
    ]
   },
   {
    "id": "blind2",
    "level_interval": [
-    66,
+    70,
     100
    ]
   },
   {
    "id": "blind9",
    "level_interval": [
-    67,
+    71,
     100
    ]
   },
   {
    "id": "shadow_traps23",
    "level_interval": [
-    68,
+    72,
     100
    ]
   },
   {
    "id": "shadow_traps14",
    "level_interval": [
-    69,
+    73,
     100
    ]
   },
   {
    "id": "shadow_traps2",
    "level_interval": [
-    70,
+    74,
     100
    ]
   },

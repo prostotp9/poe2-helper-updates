@@ -191,18 +191,29 @@ class Tracker:
         if not self.c or z not in ZONE: return False
         for i, s in enumerate(ZONE[z][4]):
             if s[0] in "*?" or not named(who, s): continue
-            if re.match("Поговори", s): hit = self._step(z, i) or hit
+            if re.match("Поговори|Позови|Сними|Освободи|Вернись к", s) or re.search(r"поговори", s): hit = self._step(z, i) or hit
             elif re.search(r"Убей|убей|бой", s):
                 if not self.fight or self.fight[:2] != (z, i): self.fight = (z, i, ts)
                 for j, q in enumerate(ZONE[z][4][:i]):
                     if q[0] not in "*?": hit = self._step(z, j) or hit
         return hit
 
+    def _trial(self):
+        """Очки восхождения вложены — шаг испытания сделан: «Первые 2 очка», «Ещё 2 очка»."""
+        n = sum(k.startswith("Ascendancy") for k in self.c.get("tree", {}))
+        for z, v in ZONE.items():
+            for i, s in enumerate(v[4]):
+                m = re.match(r"(Первые|Ещё) 2 очка восхождения", s)
+                if m and n >= (2 if m[1] == "Первые" else 4): self._step(z, i)
+
     def _leave(self, old, new, ts):
         """Вышел из зоны. Бой был и без смерти: босс убит. Пришёл туда, куда звал шаг: шаг сделан."""
         f, self.fight = self.fight, None
         if not self.c or old not in ZONE or new == old: return
         if f and f[0] == old and seconds(f[2], ts) >= 20: self._step(old, f[1])
+        if new in ORDER and old in ORDER and ORDER[new] > ORDER[old] and "town" not in new.lower():   # пошёл дальше по кампании: всё обычное здесь сделано
+            for i, s in enumerate(ZONE[old][4]):
+                if s[0] not in "*?": self._step(old, i)
         if new in ZONE and "town" not in new:
             for i, s in enumerate(ZONE[old][4]):
                 if re.match("Иди |Дальше |Найди |Отсюда |Не пропусти ", s) and named(ZONE[new][1], s):
@@ -267,6 +278,7 @@ class Tracker:
             if not m[2]: t[m[3]] = m[4]
             q = re.match(r"Ascendancy([A-Z][a-z]+)\d", m[3])
             if q and not self.c["cls"]: self.c["cls"] = CLASS.get(q[1], "")
+            if q: self._trial()
             return True
         m = RX_SAY.match(line)
         if m: return m[1] >= self.s["last_ts"] and self._say(m[2], m[1])

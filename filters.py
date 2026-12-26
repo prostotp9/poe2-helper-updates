@@ -50,13 +50,34 @@ def make(out=None):
 
 
 AUTO = "Helper Auto.filter"
+HIDE_AT = 70                                            # дешёвое прячем только на картах от этого уровня области
 
 
-def auto(cls, out=None):
-    """Один фильтр на всех: внутри всегда класс нынешнего персонажа. True, если файл поменялся."""
+def names(text):
+    """Названия, которые есть в фильтре NeverSink: другие игра не примет, и фильтр не загрузится."""
+    import re; return set(re.findall(r'"([^"]+)"', text))
+
+
+def priced(rows, div, known, hide=0.3):
+    """Блок по ценам poe.ninja. rows: [(название, цена в сферах возвышения)], div — божественная в возвышениях.
+    Дорогое (от полбожественной и от 15 возвышений) крупно, с лучом и звуком; дешевле hide на картах скрыто."""
+    rows = sorted({n: v for n, v in rows if n in known and v}.items(), key=lambda r: -r[1])
+    top = [n for n, v in rows if v >= max(30, div / 2)]; good = [n for n, v in rows if 15 <= v < max(30, div / 2)]; low = [n for n, v in rows if hide and v < hide]
+    o = ["#" + "=" * 60, "# PoE2 Helper: prices from poe.ninja, rebuilt by the helper", "#" + "=" * 60, ""]
+    if top: o += ["Show # helper price top", f"\tBaseType == {q(top)}", "\tSetFontSize 45", "\tSetTextColor 255 255 255 255", "\tSetBackgroundColor 180 20 30 255",
+                  "\tSetBorderColor 255 255 255 255", "\tPlayAlertSound 6 300", "\tPlayEffect Red", "\tMinimapIcon 0 Red Star", ""]
+    if good: o += ["Show # helper price good", f"\tBaseType == {q(good)}", "\tSetFontSize 42", "\tSetTextColor 20 20 24 255", "\tSetBackgroundColor 240 200 60 255",
+                   "\tSetBorderColor 20 20 24 255", "\tPlayAlertSound 1 250", "\tPlayEffect Yellow", "\tMinimapIcon 1 Yellow Circle", ""]
+    if low: o += ["Hide # helper price cheap on maps", f"\tBaseType == {q(low)}", f"\tAreaLevel >= {HIDE_AT}", ""]
+    return "\n".join(o) + "\n", dict(top=len(top), good=len(good), low=len(low))
+
+
+def auto(cls, out=None, extra=""):
+    """Один фильтр на всех: внутри всегда класс нынешнего персонажа, сверху блок цен. True, если файл поменялся."""
     out = out or GAME
     try:
         s = open(os.path.join(out, f"Helper {CLS[cls][0]}.filter"), encoding="utf8").read(); p = os.path.join(out, AUTO)
+        if extra: i = s.index("\nShow ") + 1; s = s[:i] + extra + "\n" + s[i:]
         if os.path.exists(p) and open(p, encoding="utf8").read() == s: return False
         with open(p, "w", encoding="utf8", newline="\n") as h: h.write(s)
         return True

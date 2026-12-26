@@ -497,9 +497,37 @@
    "weapon_set": 2
   },
   {
+   "id": "shadow_traps22__",
+   "level_interval": [
+    48,
+    100
+   ]
+  },
+  {
+   "id": "shadow_traps21",
+   "level_interval": [
+    49,
+    100
+   ]
+  },
+  {
+   "id": "shadow_traps20",
+   "level_interval": [
+    50,
+    100
+   ]
+  },
+  {
+   "id": "shadow_traps3",
+   "level_interval": [
+    51,
+    100
+   ]
+  },
+  {
    "id": "trap11",
    "level_interval": [
-    47,
+    51,
     100
    ],
    "weapon_set": 2
@@ -507,7 +535,7 @@
   {
    "id": "trap10",
    "level_interval": [
-    47,
+    51,
     100
    ],
    "weapon_set": 2
@@ -515,7 +543,7 @@
   {
    "id": "trap13",
    "level_interval": [
-    47,
+    51,
     100
    ],
    "weapon_set": 2
@@ -523,63 +551,63 @@
   {
    "id": "blind18",
    "level_interval": [
-    48,
+    51,
     100
    ]
   },
   {
    "id": "blind16",
    "level_interval": [
-    49,
+    51,
     100
    ]
   },
   {
    "id": "blind14",
    "level_interval": [
-    50,
+    52,
     100
    ]
   },
   {
    "id": "blind12",
    "level_interval": [
-    51,
+    53,
     100
    ]
   },
   {
    "id": "attack22",
    "level_interval": [
-    51,
+    54,
     100
    ]
   },
   {
    "id": "attack24",
    "level_interval": [
-    51,
+    55,
     100
    ]
   },
   {
    "id": "attack27",
    "level_interval": [
-    52,
+    56,
     100
    ]
   },
   {
    "id": "dexterity44",
    "level_interval": [
-    53,
+    56,
     100
    ]
   },
   {
    "id": "shadow_traps11_",
    "level_interval": [
-    53,
+    56,
     100
    ],
    "weapon_set": 2
@@ -587,7 +615,7 @@
   {
    "id": "shadow_traps7",
    "level_interval": [
-    53,
+    56,
     100
    ],
    "weapon_set": 2
@@ -595,7 +623,7 @@
   {
    "id": "shadow_traps10",
    "level_interval": [
-    53,
+    56,
     100
    ],
    "weapon_set": 2
@@ -603,7 +631,7 @@
   {
    "id": "shadow_traps5",
    "level_interval": [
-    53,
+    56,
     100
    ],
    "weapon_set": 2
@@ -611,7 +639,7 @@
   {
    "id": "shadow_traps13",
    "level_interval": [
-    53,
+    56,
     100
    ],
    "weapon_set": 2
@@ -619,7 +647,7 @@
   {
    "id": "shadow_traps6_",
    "level_interval": [
-    53,
+    56,
     100
    ],
    "weapon_set": 2
@@ -627,79 +655,47 @@
   {
    "id": "dexterity43",
    "level_interval": [
-    54,
+    56,
     100
    ]
   },
   {
    "id": "attributes75",
    "level_interval": [
-    55,
+    57,
     100
    ]
   },
   {
    "id": "shadow_impale18",
    "level_interval": [
-    56,
+    58,
     100
    ]
   },
   {
    "id": "shadow_impale19",
    "level_interval": [
-    56,
+    59,
     100
    ]
   },
   {
    "id": "shadow_stealth20",
    "level_interval": [
-    56,
+    59,
     100
    ]
   },
   {
    "id": "shadow_stealth5",
    "level_interval": [
-    57,
+    59,
     100
    ]
   },
   {
    "id": "attributes25",
-   "level_interval": [
-    58,
-    100
-   ],
-   "weapon_set": 1
-  },
-  {
-   "id": "attributes76",
-   "level_interval": [
-    59,
-    100
-   ],
-   "weapon_set": 1
-  },
-  {
-   "id": "intelligence64",
-   "level_interval": [
-    59,
-    100
-   ],
-   "weapon_set": 1
-  },
-  {
-   "id": "attributes56",
-   "level_interval": [
-    59,
-    100
-   ],
-   "weapon_set": 1
-  },
-  {
-   "id": "shadow_stealth39",
    "level_interval": [
     60,
     100
@@ -707,7 +703,7 @@
    "weapon_set": 1
   },
   {
-   "id": "shadow_impale23_",
+   "id": "attributes76",
    "level_interval": [
     61,
     100
@@ -715,7 +711,7 @@
    "weapon_set": 1
   },
   {
-   "id": "shadow_stealth45",
+   "id": "intelligence64",
    "level_interval": [
     62,
     100
@@ -723,9 +719,41 @@
    "weapon_set": 1
   },
   {
+   "id": "attributes56",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "shadow_stealth39",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "shadow_impale23_",
+   "level_interval": [
+    63,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
+   "id": "shadow_stealth45",
+   "level_interval": [
+    64,
+    100
+   ],
+   "weapon_set": 1
+  },
+  {
    "id": "attributes12",
    "level_interval": [
-    62,
+    64,
     100
    ],
    "weapon_set": 2
@@ -733,7 +761,7 @@
   {
    "id": "shadow_impale11",
    "level_interval": [
-    62,
+    64,
     100
    ],
    "weapon_set": 2
@@ -741,7 +769,7 @@
   {
    "id": "shadow_impale14",
    "level_interval": [
-    62,
+    64,
     100
    ],
    "weapon_set": 2
@@ -749,7 +777,7 @@
   {
    "id": "shadow_impale20",
    "level_interval": [
-    62,
+    64,
     100
    ],
    "weapon_set": 2
@@ -757,7 +785,7 @@
   {
    "id": "shadow_impale21",
    "level_interval": [
-    62,
+    64,
     100
    ],
    "weapon_set": 2
@@ -765,7 +793,7 @@
   {
    "id": "shadow_impale22",
    "level_interval": [
-    62,
+    64,
     100
    ],
    "weapon_set": 2
@@ -773,7 +801,7 @@
   {
    "id": "shadow_impale5__",
    "level_interval": [
-    62,
+    64,
     100
    ],
    "weapon_set": 2

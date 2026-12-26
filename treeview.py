@@ -6,7 +6,7 @@ D = live.load("tree.json")
 NODES, EDGES, PLANS = D["nodes"], D["edges"], D["plans"]
 PHASES = {k[:-1]: (PLANS[k[:-1]], PLANS.pop(k)) for k in list(PLANS) if k[-1] == "b"}      # сборки, чьё древо на каком-то уровне меняется: до и после
 R = {"": 34, "a": 34, "j": 50, "n": 62, "k": 85, "s": 110}                 # радиусы узлов в единицах древа
-BACK, LINE, DOT, GOLD, TXT, GREEN = "#101216", "#262a33", "#363b47", "#eabf5a", "#eceef2", "#86cc8f"
+BACK, LINE, DOT, GOLD, TXT, GREEN = "#0c0a08", "#2d261c", "#40372a", "#e2b866", "#ece3cf", "#93c784"
 LINK = {}
 IDS = D["ids"]                                                              # номер узла в журнале игры: узел древа
 _one = {}
@@ -33,7 +33,7 @@ def icon(i, d, dim):
     """Иконка узла i в круге диаметром d точек. dim: 0 яркая, 1 приглушённая (потом), 2 тёмная (не в плане)."""
     key = ICON[i], d, dim
     if key not in _pics:
-        if len(_pics) > 4000: _pics.clear()
+        if len(_pics) > 1500: _pics.clear()                     # при приближении размеры меняются: память держим в пределах ~20 МБ
         x, y, w, h = _I["boxes"][ICON[i]]; im = SHEET.crop((x, y, x + w, y + h)).resize((d, d), Image.LANCZOS)
         if dim: a = im.getchannel("A"); im = ImageEnhance.Brightness(ImageEnhance.Color(im.convert("RGB")).enhance(.55 if dim == 1 else .25)).enhance(.7 if dim == 1 else .42).convert("RGBA"); im.putalpha(a)
         m = Image.new("L", (d * 2, d * 2)); ImageDraw.Draw(m).ellipse((0, 0, d * 2 - 1, d * 2 - 1), fill=255)
@@ -79,24 +79,38 @@ def at(cam, w, h, x, y, reach=14):
     return best and best[1]
 
 
+_tiers = {}
+
+
+def tiers(old, new, later):
+    """Связи по слоям: чужие, будущие, нынешние, взятые. Слои меняются только с шагом, поэтому запоминаем: при перетаскивании древа не считаем заново."""
+    key = (frozenset(old), frozenset(new), frozenset(later))
+    if key not in _tiers:
+        start = {i for i, n in NODES.items() if n[2] == "s"}; mine = old | new | later; both = old | new; out = [[], [], [], []]
+        for e in EDGES:
+            a, b = e[0], e[1]; own = lambda s: (a in s or a in start) and (b in s or b in start) and not (a in start and b in start)
+            out[1 + (2 if own(old) else 1 if own(both) else 0) if own(mine) else 0].append(e)
+        if len(_tiers) > 8: _tiers.clear()
+        _tiers[key] = out
+    return _tiers[key]
+
+
 def draw(w, h, cam, acc, old, now, later, sel=None, k=1.0, q=2, extra=()):
     """Картинка w×h. old, later — множества узлов; extra — крюк ради вещей; now — узлы шага по порядку, они пронумерованы."""
     cx, cy, z = cam; z *= q; W, H = w * q, h * q
     im = Image.new("RGB", (W, H), BACK); d = ImageDraw.Draw(im); P = lambda x, y: ((x - cx) * z + W / 2, (y - cy) * z + H / 2)
     num = {i: n for n, i in enumerate(now, 1)}; new = set(num); start = {i for i, n in NODES.items() if n[2] == "s"}; far = mix(acc, BACK, .45)
+    ox, oy, L, T, Rt, B = W / 2 - cx * z, H / 2 - cy * z, -99, -99, W + 99, H + 99
     def line(e, col, wd):
-        a, b = NODES[e[0]], NODES[e[1]]; p, r = P(*a[:2]), P(*b[:2])
-        if max(p[0], r[0]) < -99 or max(p[1], r[1]) < -99 or min(p[0], r[0]) > W + 99 or min(p[1], r[1]) > H + 99: return
+        a, b = NODES[e[0]], NODES[e[1]]; px, py, rx, ry = a[0] * z + ox, a[1] * z + oy, b[0] * z + ox, b[1] * z + oy
+        if (px < L and rx < L) or (py < T and ry < T) or (px > Rt and rx > Rt) or (py > B and ry > B): return
+        p, r = (px, py), (rx, ry)
         wd = max(1, round(wd * q * k))
         if len(e) < 5: return d.line([p, r], fill=col, width=wd)
         s, t = (math.atan2(n[1] - e[3], n[0] - e[2]) for n in (a, b)); t = s + (t - s + math.pi) % (2 * math.pi) - math.pi; n = max(2, int(abs(t - s) * 8))
         d.line([P(e[2] + e[4] * math.cos(s + (t - s) * i / n), e[3] + e[4] * math.sin(s + (t - s) * i / n)) for i in range(n + 1)], fill=col, width=wd, joint="curve")
-    tiers = [[], [], [], []]
-    for e in EDGES:
-        a, b = e[0], e[1]; own = lambda s: (a in s or a in start) and (b in s or b in start) and not (a in start and b in start)
-        tiers[1 + (2 if own(old) else 1 if own(old | new) else 0) if own(old | new | later) else 0].append(e)
     # порядок: чужое, будущее, нынешнее, взятое
-    for t, col, wd in zip(tiers, (LINE, far, GOLD, acc), (1, 1.6, 2.6, 2.6)):
+    for t, col, wd in zip(tiers(old, new, later), (LINE, far, GOLD, acc), (1, 1.6, 2.6, 2.6)):
         for e in t: line(e, col, wd)
     side = set(extra)
     for e in EDGES if side else ():

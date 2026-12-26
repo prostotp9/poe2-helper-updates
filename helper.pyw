@@ -21,7 +21,7 @@ BG, CARD, CHIP, TXT, DIM = "#0f0d0b", "#1d1913", "#30291f", "#ece3cf", "#a39680"
 GOLD, RED, OK = "#e2b866", "#e8735f", "#93c784"
 EDGE, SHINE = "#5e4b31", "#a8844c"         # бронза рамок и её блик
 SERIF, SANS = "Palatino Linotype", "Segoe UI"
-W, P = 384, 12                             # ширина окна и поля, до масштаба экрана; ширину меняет игрок, см. App.widen
+V = W = 384; P = 12                             # ширина окна и поля, до масштаба экрана; ширину меняет игрок, см. App.widen
 CLASSES = list(BUILDS)
 # разделы: (название, [(подраздел, экран)]); второй ряд кнопок есть только там, где экранов несколько
 TABS = [("Путь", [("Сейчас", "route"), ("Бонусы", "bonus")]), ("Умения", [("Камни", "gems"), ("Тактика", "how"), ("Сборки", "builds")]), ("Древо", [("", "tree")]),
@@ -32,7 +32,7 @@ TREE, BASES = load("passives.json"), load("bases_ru.json")
 _now = {n[3]: n[4] for n in tv.NODES.values() if n[2] in ("n", "k")}             # после патча: новые описания, пропавшие узлы убираем
 for _t in TREE.values(): _t["nodes"] = [[*q[:3], _now[q[2]], *q[4:]] for q in _t["nodes"] if q[2] in _now]
 hms = lambda s: f"{int(s)//3600}:{int(s)//60%60:02d}:{int(s)%60:02d}"
-wide = lambda n: int(n * W / 384)          # сколько знаков войдёт при нынешней ширине
+wide = lambda n: int(n * V / 384)          # сколько знаков войдёт при нынешней ширине
 cut = lambda t, n: t if len(t) <= n else t[:n].rsplit(" ", 1)[0].rstrip(" ,.;") + "…"
 
 
@@ -99,15 +99,20 @@ class App:
     def __init__(self, data=DATA, log=None):
         self.tr = Tracker(os.path.join(data, "progress.json"))
         self.log = Log(log); self.log.saved = tuple(self.tr.s.get("log", ("", 0)))
-        self.cfg = {"x": 40, "y": 160, "alpha": 0.95, "compact": False, "prices": True, "zoom": 1, "width": 384, "small": 384, "height": 0, "auto": True, "fresh": True, "news": [], "novice": True, "known": [], "met": False, "look": {"town": False, "field": True}}; self.prices = Prices();
+        self.cfg = {"x": 40, "y": 160, "alpha": 0.95, "compact": False, "prices": True, "zoom": 1, "width": 384, "small": 384, "height": 0, "wide": False, "wwide": 1120, "swide": 760, "hwide": 440, "pos": {}, "auto": True, "fresh": True, "news": [], "novice": True, "known": [], "met": False, "look": {"town": False, "field": True}}; self.prices = Prices();
         try: self.cfg.update(json.load(open(CFG, encoding="utf8")))
         except (OSError, ValueError): pass
+        try: self.changes = json.load(open(os.path.join(HERE, "changes.json"), encoding="utf8"))
+        except (OSError, ValueError): self.changes = []
+        top = max((q["n"] for q in self.changes), default=0); self.hist = False                       # «Что нового»: с чем игрок уже знаком; новичку прошлые обновления не показываем
+        if type(self.cfg.get("told")) is not int: self.cfg["told"] = max(0, top - 3) if self.cfg["met"] or self.tr.s.get("chars") else top
+        if self.cfg["told"] < top: self.cfg["news"] = [t for t in self.cfg["news"] if not t.startswith("Помощник обновился")]
         self.view, self.tab, self.through, self.q = None, "route", False, queue.Queue()
         r = self.r = tk.Tk(); r.title("PoE2 Помощник"); r.configure(bg=BG)
         r.overrideredirect(True); r.attributes("-topmost", True); r.attributes("-alpha", self.cfg["alpha"])
         G = u32.GetSystemMetrics; x = max(G(76), min(self.cfg["x"], G(76) + G(78) - 100)); y = max(G(77), min(self.cfg["y"], G(77) + G(79) - 100))      # 76, 77: экран бывает и слева от главного
         r.geometry(f"+{x}+{y}")
-        global W; W = self.cfg["small" if self.cfg["compact"] else "width"]; self.game, self.seen, self.ini, self.lit = None, 0, (0, {}), None; self.h = 0; self.base = 1; self.k = self.cfg["zoom"]; self.pull = None; self.mset, self.mopen, self.fhelp, self.bopen = False, None, False, None; self.help, self.word, self.part = False, None, 0; self.view_h = self.head = self.foot = self.off = self.extra = 0; self.cut = (0, 0); self.undo, self.more, self.recent, self.full = None, False, {}, 0; self.parts, self.hover, self.tips = {}, None, {}; self.imgs, self.hits, self.stage, self.bact, self.pick = {}, [], None, None, False; self.page, self.toast = None, None; self.look, self.cam, self.sel, self.box, self.tj = "near", None, None, None, None; self.side = None; self.taken = []; self.way = 0; r.report_callback_exception = self.oops
+        global W; W = self.cfg[self.wkey()]; self.game, self.seen, self.ini, self.lit = None, 0, (0, {}), None; self.h = 0; self.base = 1; self.k = self.cfg["zoom"]; self.pull = None; self.mset, self.mopen, self.fhelp, self.bopen = False, None, False, None; self.help, self.word, self.part = False, None, 0; self.view_h = self.head = self.foot = self.off = self.extra = 0; self.cut = (0, 0); self.undo, self.more, self.recent, self.full = None, False, {}, 0; self.parts, self.hover, self.tips = {}, None, {}; self.imgs, self.hits, self.stage, self.bact, self.pick = {}, [], None, None, False; self.page, self.toast = None, None; self.look, self.cam, self.sel, self.box, self.tj = "near", None, None, None, None; self.side = None; self.taken = []; self.way = 0; r.report_callback_exception = self.oops
         try: self.files = json.load(open(os.path.join(os.path.dirname(CFG), "builds.json"), encoding="utf8"))
         except (OSError, ValueError): self.files = {}
         self.skip, self.found, self.flvl, self.fnext = {}, set(), None, 0; self.inbox, self.upt, self.busy, self.stale, self.mx, self.born = queue.Queue(), None, False, False, None, time.time(); self.hand, self.ran, self.told = False, False, None      # нажали «Обновить»; чем это кончилось: (текст, цвет)
@@ -115,7 +120,7 @@ class App:
         self.pcard = None
         self.watch, self.wcand, self.wnews = pricewatch.Watch(os.path.join(os.path.dirname(CFG), "watch.json"), lambda: self.cfg.get("league", market.LEAGUES[0][0])), None, []
         self.pextra, self.pfnext, self.pknown = "", 0, None; self.pkind, self.pfull, self.npull, self.cpull = {}, None, 0, 0      # вкладки «Цены»: раздел, развёрнутый список, пауза загрузки
-        self.upf, self.upnews = upgrade.Finder(self.watch, os.path.join(os.path.dirname(CFG), "finds.json")), []; self.wopen, self.wadd, self.asking = None, False, None      # «Слежу»: у какой вещи открыта правка; выбор вида для нового поиска; закрыть окошко ввода
+        self.upf, self.upnews = upgrade.Finder(self.watch, os.path.join(os.path.dirname(CFG), "finds.json")), []; self.wopen, self.wadd, self.asking, self.plan = None, False, None, None      # «Слежу»: у какой вещи открыта правка; выбор вида для нового поиска; закрыть окошко ввода
         self.pc, self.lt = pricecheck.Checker(self.watch), loot.Loot(os.path.join(os.path.dirname(CFG), "loot.json"))
         self.cv = tk.Canvas(r, bg=BG, highlightthickness=0, width=self.px(W), height=10); self.cv.pack()
         self.cv.bind("<Button-1>", self.down); self.cv.bind("<B1-Motion>", self.move); self.cv.bind("<ButtonRelease-1>", self.up)
@@ -389,9 +394,9 @@ class App:
             if abs(v - (self.view_h / self.k)) >= 4: self.tall(v)
             return
         if self.pull in ("left", "right"):
-            x = self.r.winfo_x(); end = x + self.px(W); w = (end - e.x_root if self.pull == "left" else e.x_root - x) / self.k
+            x = self.r.winfo_x(); end = x + self.px(W); lo, hi = self.limits(); w = (end - e.x_root if self.pull == "left" else e.x_root - x) / self.k
             if abs(w - W) >= 5:
-                if self.pull == "left": self.cfg["x"] = end - self.px(max(320, min(900, w)))
+                if self.pull == "left": self.cfg["x"] = end - self.px(max(lo, min(hi, w)))
                 self.widen(w)
             return
         if self.pull:
@@ -432,11 +437,21 @@ class App:
     def widen(self, w):
         """Ширина окна без изменения размера букв: текст и карточки перестраиваются."""
         global W
-        l, _, r, _ = self.screen(); W = self.cfg["small" if self.cfg["compact"] else "width"] = round(max(320, min(900, (r - l) / self.k, w))); self.cam = None; self.save_cfg(); self.draw()
+        l, _, r, _ = self.screen(); lo, hi = self.limits(); W = self.cfg[self.wkey()] = round(max(lo, min(hi, (r - l) / self.k, w))); self.cam = None; self.save_cfg(); self.draw()
+
+    # окно в высоту или в ширину: у каждого вида свои размеры и своё место на экране
+    def wkey(self): return ("s" if self.cfg["compact"] else "w") + "wide" if self.cfg["wide"] else "small" if self.cfg["compact"] else "width"
+    def hkey(self): return "hwide" if self.cfg["wide"] else "height"
+    def limits(self): return 320, 1900                                    # столбцы появляются сами, см. card
+
+    def turn(self):
+        """Повернуть окно: из высокого в широкое, где карточки стоят столбцами, и обратно."""
+        c = self.cfg; c["pos"] = {**c["pos"], "wide" if c["wide"] else "tall": [c["x"], c["y"]]}; c["wide"] = not c["wide"]
+        c["x"], c["y"] = c["pos"].get("wide" if c["wide"] else "tall", (c["x"], c["y"])); self.cam = None; self.extra = 0; self.save_cfg(); self.draw()
 
     def tall(self, v):
         """Высота окна; 0 значит по содержимому."""
-        _, t, _, b = self.screen(); self.cfg["height"] = round(max(260, min((b - t) / self.k, v))) if v else 0; self.save_cfg(); self.draw()
+        _, t, _, b = self.screen(); self.cfg[self.hkey()] = round(max(260, min((b - t) / self.k, v))) if v else 0; self.save_cfg(); self.draw()
 
     def edge(self, e):
         """За что взялись: угол меняет размер, края меняют ширину и высоту."""
@@ -451,6 +466,7 @@ class App:
             m.add_command(label=("● " if n == self.tr.s["current"] else "    ") + f"{n} {c['cls']} {c['lvl']}", command=lambda n=n: self.person(n))
         cur = self.tr.s["current"]
         if cur: m.add_command(label=f"«{cur}» — не мой персонаж", command=lambda: self.stranger(cur)); m.add_separator()
+        m.add_command(label="Окно в высоту" if self.cfg["wide"] else "Окно в ширину", command=self.turn)
         for t, k in (("Компактный вид\tCtrl+F9", 3), ("Клики сквозь окно\tCtrl+F8", 2), ("Скрыть или показать\tCtrl+F7", 1), ("Шаг готов\tCtrl+F10", 4)): m.add_command(label=t, command=lambda k=k: self.q.put(k))
         m.add_separator()
         if self.prices.exe: m.add_command(label=("● " if self.cfg["prices"] else "    ") + "Оверлей цен", command=self.toggle_prices); m.add_separator()
@@ -608,12 +624,23 @@ class App:
         self.hits.append((*map(self.px, (x0, y0, x1, y1)), f))
         if tip: self.tips[id(f)] = tip
 
-    def card(self, body, click=None):
-        """Плашка во всю ширину, высота по содержимому. body(x, ширина)."""
+    def card(self, body, click=None, full=False):
+        """Плашка, высота по содержимому. body(x, ширина). В широком окне встаёт в самый короткий столбец; full — всё равно во всю ширину."""
+        global W, V
+        if self.cols < 2 or full: return self.panel(P, W - 2 * P, body, click)
+        if not self.row or self.row[1] != self.y:                                                # между карточками что-то нарисовали: столбцы заново
+            k = len(self.runs); self.runs.append(0); self.row = [[self.y] * (self.plan[k] if self.plan and k < len(self.plan) else self.cols), self.y]
+        self.runs[-1:] = [q + 1 for q in self.runs[-1:]]; tops = self.row[0]; n = len(tops); i = tops.index(min(tops)); w = (W - 2 * P - 8 * (n - 1)) / n; x = P + i * (w + 8); was = W, V
+        W, V, self.y = x + w + P, w + 2 * P, tops[i]                                             # правый край и ширина этого столбца
+        try: self.panel(x, w, body, click)
+        finally: W, V = was
+        tops[i] = self.y; self.y = self.row[1] = max(tops)
+
+    def panel(self, x, w, body, click):
         y0 = self.y; self.y += 10; n = len(self.hits)
-        body(P + 12, W - 2 * P - 24); self.y += 10
-        self.cv.tag_lower(self.pic(P, y0, "panel", W - 2 * P, self.y - y0, CARD, 6))
-        if click: self.hits.insert(n, (*map(self.px, (P, y0, W - P, self.y)), click))
+        body(x + 12, w - 24); self.y += 10
+        self.cv.tag_lower(self.pic(x, y0, "panel", w, self.y - y0, CARD, 6))
+        if click: self.hits.insert(n, (*map(self.px, (x, y0, x + w, self.y)), click))
         self.y += 8
 
     def chips(self, items, x, w, h=28, size=12.5):
@@ -878,7 +905,8 @@ class App:
 
     # --- окно целиком
     def draw(self):
-        global W; W = self.cfg["small" if self.cfg["compact"] else "width"]; self.clock, self.hits, self.y, self.box = None, [], 0, None
+        global W, V; l, _, r, _ = self.screen(); V = W = min(self.cfg[self.wkey()], round((r - l) / self.k)); self.cols, self.row, self.runs = max(1, int((W - 2 * P + 8) // 330)), None, [];      # столбцов столько, сколько входит по ширине
+        self.clock, self.hits, self.y, self.box = None, [], 0, None
         self.cv.delete("all"); self.hover, self.tips = None, {}; phase(self.tr.c["lvl"] if self.tr.c else 1)
         if len(self.imgs) > 160: self.imgs.clear()               # окно перерисовано целиком: старые картинки больше не на холсте
         tr, c, small = self.tr, self.tr.c, self.cfg["compact"]
@@ -887,13 +915,14 @@ class App:
         if self.through: self.y = self.text(P + 2, self.y, "Клики идут сквозь окно. Вернуть: Ctrl+F8", GOLD, 12)[2] + 6
         if not small:
             group, subs = next(g for g in TABS if self.tab in [k for _, k in g[1]])
-            self.chips([(t, t == group, GOLD if t == group else TXT, lambda t=t, l=l: self.show(self.recent.get(t, l[0][1]), None)) for t, l in TABS], P - 4, W - 2 * P + 8, 32, 13.5)
-            if len(subs) > 1: self.y += 2; self.chips([(t, k == self.tab, GOLD if k == self.tab else DIM, lambda k=k: self.show(k, None)) for t, k in subs], P, W - 2 * P, 26, 12)
+            self.chips([(t, t == group, GOLD if t == group else TXT, lambda t=t, l=l: self.show(self.recent.get(t, l[0][1]), None)) for t, l in TABS], P - 4, (W - 2 * P + 8) * (.56 if W >= 900 else 1), 32, 13.5); one = W >= 900      # в широком окне обе строки вкладок рядом
+            if len(subs) > 1: self.y += -29 if one else 2; self.chips([(t, k == self.tab, GOLD if k == self.tab else DIM, lambda k=k: self.show(k, None)) for t, k in subs], P + (W - 2 * P) * .6 if one else P, (W - 2 * P) * (.4 if one else 1), 26, 12); self.y += 3 * one
             self.y += 8
         self.head = self.px(self.y); nh = len(self.hits); self.cv.addtag_all("head"); self.cv.tag_lower(self.cv.create_rectangle(0, 0, self.px(W), self.head, fill=BG, width=0, tags="head"), "head")
         for q in self.letters()[-2:]: self.letter(q)
         for n in self.wnews[-2:]: self.cheap(n)
         for f in self.upnews[-2:]: self.upcard(f)
+        if self.tab == "route" and not small and not self.view: self.whatsnew()
         if self.tab == "route" and self.tr.c and not self.tr.c.get("run") and self.lt.last():          # между картами: совет, если есть что сказать
             adv = loot.advise(self.lt, sorted(self.lt.maps.values(), key=lambda m: m["t"]), self.pc.tier)
             if adv and adv["say"] and (adv["down"] or adv["best"] != adv["cur"]): self.mapcard(adv, False)
@@ -907,14 +936,19 @@ class App:
             if self.pick or not self.hero(): self.classes() if self.pick else self.starter()
             else: {"gems": self.build, "how": self.build, "builds": self.builds, "tree": self.tree, "gear": self.things, "find": self.find, "market": self.market}[tab](self.key())
         else: {"route": self.route, "bonus": self.bonuses, "maps": self.maps, "run": self.run, "words": self.words, "set": self.settings, "watch": self.watching, "loot": self.looting, "auction": self.auction, "ninja": self.ninjas}[tab](c)
+        need = [min(self.cols, q) for q in self.runs]
+        if not self.plan and any(0 < q < self.cols for q in need):                                # карточек меньше, чем столбцов: растянуть их на всё окно
+            self.plan = [max(1, q) for q in need]
+            try: return self.draw()
+            finally: self.plan = None
         nf, y = len(self.hits), self.y; self.cv.addtag_all("body")
         if not small or self.toast: self.footer(c)
         self.cut = nh, nf; self.foot = self.px(self.y + 2) - self.px(y)
         for i in self.cv.find_all():
             if not self.cv.gettags(i): self.cv.itemconfig(i, tags="foot")
         if self.foot: self.cv.tag_lower(self.cv.create_rectangle(0, self.px(y), self.px(W), self.px(self.y + 2), fill=BG, width=0, tags="foot"), "foot")
-        if self.box and self.cfg["height"] and not small:      # древо занимает всю свободную высоту
-            was = self.MAP; self.extra += self.cfg["height"] - self.y - 2
+        if self.box and self.cfg[self.hkey()] and not small and self.cols < 2:      # древо занимает всю свободную высоту
+            was = self.MAP; self.extra += self.cfg[self.hkey()] - self.y - 2
             self.extra = max(160, min(1400, self.map_h() + self.extra)) - self.map_h()
             if abs(self.MAP - was) > 3: self.cam = None; return self.draw()
         self.fit()
@@ -922,7 +956,8 @@ class App:
     def fit(self):
         """Окно не уходит за край экрана. Что не влезло по высоте, прокручивается колесом."""
         left, top, right, low = self.screen(); room = low - top; w, h = self.px(W), self.px(self.y + 2)
-        v = self.view_h = min(room, self.px(self.cfg["height"]) if self.cfg["height"] and not self.cfg["compact"] else h); self.full = h if h > v else 0; self.off = 0
+        # широкое окно на коротких экранах ниже заданной высоты
+        v = self.view_h = min(room, self.px(self.cfg[self.hkey()]) if self.cfg[self.hkey()] and not self.cfg["compact"] else h, h if self.cfg["wide"] else 99999); self.full = h if h > v else 0; self.off = 0
         self.cv.config(width=w, height=v, scrollregion=(0, 0, w, max(h, v)), yscrollincrement=self.px(40))
         self.cv.update_idletasks()
         if not self.full: self.cv.yview_moveto(0)
@@ -943,19 +978,19 @@ class App:
             a, b = o + self.head, o + v - self.foot; m = b - a; s = max(n(24), m * v // self.full); y = a + (m - s) * o // max(1, self.full - v); line(w - n(6), y, w - n(6), y + s, col=self.acc, t=3)
 
     def header(self, tr, c):
-        cur = tr.zone if c else None; zid = self.view or cur; z = ZONE.get(zid); a = act_of(zid or ""); small = self.cfg["compact"]; slim = small or self.tab != "route" or 0 < self.cfg["height"] < 560
+        cur = tr.zone if c else None; zid = self.view or cur; z = ZONE.get(zid); a = act_of(zid or ""); small = self.cfg["compact"]; slim = small or self.cols > 1 or self.tab != "route" or 0 < self.cfg["height"] < 560
         self.pic(0, -1, "rule", W, 10, GOLD); self.y = 12
         q = (lambda: (self.expand(), setattr(self, "help", not (self.help or self.easy() and self.tab not in self.cfg["known"])), self.cfg.update(known=list({*self.cfg["known"], self.tab})), self.draw()))
-        for x, t, f, tip in ((W - 140, "?", q, "Пояснение к этому экрану"), (W - 106, "+" if small else "–", lambda: self.q.put(3), ("Полное окно" if small else "Маленькое окно") + " · Ctrl+F9"), (W - 72, "⋯", lambda: (self.expand(), self.show("set")), "Настройки"), (W - 38, "×", self.quit, "Закрыть помощник")): self.text(x + 14, 24, t, RED if t == "×" else DIM, 19, True, anchor="center"); self.zone(x - 2, 6, x + 30, 42, f, tip)
+        for x, t, f, tip in (*(((W - 174, "↕" if self.cfg["wide"] else "↔", self.turn, "Окно в высоту" if self.cfg["wide"] else "Окно в ширину"),) if not small and W >= 350 else ()), (W - 140, "?", q, "Пояснение к этому экрану"), (W - 106, "+" if small else "–", lambda: self.q.put(3), ("Полное окно" if small else "Маленькое окно") + " · Ctrl+F9"), (W - 72, "⋯", lambda: (self.expand(), self.show("set")), "Настройки"), (W - 38, "×", self.quit, "Закрыть помощник")): self.text(x + 14, 24, t, RED if t == "×" else DIM, 19, True, anchor="center"); self.zone(x - 2, 6, x + 30, 42, f, tip)
         act = (f"Акт {a}" if 0 < a < 7 else "После кампании" if a else "") + (", просмотр" if self.view else "")
         name = z[1] if z else (tr.scene or "Вне кампании") if c else "Помощник PoE 2"
         who = f"{c['cls'] or ('Класс пока неизвестен' if c.get('est') else '')} {'≈' if c.get('est') else ''}{c['lvl']} ур.".strip() if c else ""
         if slim:                                # на остальных экранах место нужнее содержимому
-            self.y = self.text(P + 2, self.y, cut(name, wide(32) - 10), TXT, 15.5, True)[2]; t = " · ".join(filter(None, (act, who)))
-            if t: self.y = self.text(P + 2, self.y, t, DIM, 12)[2]
+            self.y = self.text(P + 2, self.y, cut(name, wide(32) - (10 if small else 14)), TXT, 15.5, True)[2]; t = " · ".join(filter(None, (act, who, self.cols > 1 and c and self.xp(c["lvl"], 0 if (cur or "").lower().endswith("town") or c.get("est") else tr.zone_lvl)[0])))
+            if t: self.y = self.text(P + 2, self.y, t, DIM, 12, w=0 if small or W < 350 else W - 190)[2]
             self.y = max(self.y, 38) + 8; return
         if act: self.y = self.text(P + 2, self.y, act, GOLD, 12, True)[2]
-        self.y = self.text(P + 2, self.y, name, TXT, 21, True, W - 2 * P - 134)[2]
+        self.y = self.text(P + 2, self.y, name, TXT, 21, True, W - 2 * P - 168)[2]
         if z: self.y = self.text(P + 2, self.y, z[2] + (f", уровень {z[3]}" if z[3] else ""), DIM, 12)[2]
         if c:
             self.y += 4; _, x, b = self.text(P + 2, self.y, who, TXT, 12.5, True)
@@ -986,6 +1021,8 @@ class App:
             st = fresh.State(); t = [f"Проверено {time.strftime('%d.%m в %H:%M', time.localtime(st['time']))}" if st.get("time") else "Ещё не проверялось", f"фильтр {fresh.version(os.path.join(filters.GAME, filters.SRC)) or 'не найден'}"] + ([f"данные игры {st['game']}"] if st.get("game") else [])
             self.y = self.text(x, self.y, " · ".join(t), DIM, 12, w=w)[2]
             err = [q.split(":")[0] for q in st.get("err") or () if not (self.told and q.startswith("помощник:"))]
+            if self.changes: self.y += 6; self.flow(x, w, [("Свернуть" if self.hist else "Что нового", lambda: (setattr(self, "hist", not self.hist), self.draw()))])
+            if self.changes and self.hist: self.y += 8; self.changed(x, w, self.changes); self.y -= 5
             if err: self.y = self.text(x, self.y + 1, "Не вышло: " + ", ".join(err) + ". Попробую ещё раз через несколько часов.", GOLD, 12, w=w)[2]
         self.card(upd)
         def who(x, w):
@@ -998,7 +1035,9 @@ class App:
         self.card(who)
         _, t0, _, b0 = self.screen(); full = (b0 - t0) / self.k
         def win(x, w):
-            for t, k, l, f in (("Размер шрифта (100% — подобран под экран)", self.cfg["zoom"], (.8, .9, 1, 1.15, 1.3), self.resize), ("Ширина окна", round(W / 384, 2), (.85, 1, 1.35, 1.8), lambda v: self.widen(384 * v)), ("Высота окна", next((q for q in (.5, .7, 1) if abs(q * full - self.cfg["height"]) < 2), None) if self.cfg["height"] else 0, (0, .5, .7, 1), lambda v: self.tall(v * full)), ("Непрозрачность", self.cfg["alpha"], (.7, .85, .95, 1), lambda v: (self.alpha(v), self.draw()))):
+            wd, hg = self.cfg["wide"], self.cfg[self.hkey()]; self.y = self.text(x, self.y, "Вид окна", TXT, 13, True)[2] + 2
+            self.chips([(t, v == wd, self.acc if v == wd else DIM, lambda v=v: v != self.cfg["wide"] and self.turn()) for t, v in (("в высоту", False), ("в ширину", True))], x - 4, w + 8, 26, 12.5); self.y += 6
+            for t, k, l, f in (("Размер шрифта (100% — подобран под экран)", self.cfg["zoom"], (.8, .9, 1, 1.15, 1.3), self.resize), ("Ширина окна", round(self.cfg[self.wkey()] / 1120, 2), (.68, 1, 1.32, 1.65), lambda v: self.widen(1120 * v)) if wd else ("Ширина окна", round(self.cfg[self.wkey()] / 384, 2), (.85, 1, 1.35, 1.8), lambda v: self.widen(384 * v)), ("Высота окна", next((q for q in (.5, .7, 1) if abs(q * full - hg) < 2), None) if hg else 0, (0, .3, .4, .5, .7) if wd else (0, .5, .7, 1), lambda v: self.tall(v * full)), ("Непрозрачность", self.cfg["alpha"], (.7, .85, .95, 1), lambda v: (self.alpha(v), self.draw()))):
                 self.y = self.text(x, self.y, t, TXT, 13, True)[2] + 2; self.chips([(f"{round(v * 100)}%" if v else "сама", v == k, self.acc if v == k else DIM, lambda v=v, f=f: f(v)) for v in l], x - 4, w + 8, 26, 12.5); self.y += 6
             fs = self.cfg.get("fstat")
             for t, k in (("Фильтр Helper Auto по ценам биржи и poe.ninja: дорогое крупно и со звуком" + (f" (сейчас {fs['top'] + fs['good']} видов)" if fs else ""), "fprice"), ("На картах от 70 уровня скрывать валюту дешевле трети сферы возвышения", "fhide")):
@@ -1100,7 +1139,7 @@ class App:
         if (past or here) and not fat:
             def left(x, w):
                 y = self.y; o = self.text(x, y, "Бонусы", DIM, 12.5)[1] + 12; e = y
-                for l, t, col in ((past, "пропущено раньше" if W > 360 else "пропущено", RED), (here, "осталось в акте" if W > 360 else "в акте", GOLD)):
+                for l, t, col in ((past, "пропущено раньше" if V > 360 else "пропущено", RED), (here, "осталось в акте" if V > 360 else "в акте", GOLD)):
                     if l: _, o, e = self.text(o, y, f"{t}: {len(l)}", col, 12.5, True); o += 14
                 self.y = e; self.text(x + w, y - 4, "›", DIM, 19, anchor="ne")
             def go(a=BONUS[(past or here)[0]][0]): self.show("bonus"); self.bact = a; self.draw()
@@ -1478,6 +1517,22 @@ class App:
             self.y += 5; self.flow(x, w, [("Открыть", lambda: webbrowser.open(f["url"])), ("Следить", lambda: self.want(f)), ("Скрыть", lambda: (self.upnews.remove(f), self.draw())), ("Не надо", lambda: self.unwant(f))])
         self.card(body)
 
+    def whatsnew(self):
+        """После обновления: что изменилось. Висит, пока игрок не нажмёт «Понятно»."""
+        L = [q for q in self.changes if q["n"] > self.cfg["told"]]
+        if not L: return
+        def body(x, w):
+            self.text(x + w, self.y + 1, "помощник обновился", DIM, 12, anchor="ne"); self.y = self.text(x, self.y, "Что нового", OK, 14, True)[2] + 4; self.changed(x, w, L[:1])                      # целиком только последнее, чтобы задание не уехало за край
+            if L[1:]: self.y = self.text(x, self.y, "Ещё с прошлого раза: " + ", ".join(f"«{q['title']}»" for q in L[1:4]), DIM, 12, w=w)[2] + 5
+            self.flow(x, w, [("Понятно", lambda: (self.cfg.update(told=L[0]["n"]), self.save_cfg(), self.draw())), ("Все обновления", lambda: (self.cfg.update(told=L[0]["n"]), self.save_cfg(), setattr(self, "hist", True), self.show("set", None)))])
+        self.card(body)
+
+    def changed(self, x, w, L):
+        for q in L:
+            y = self.y; self.text(x + w, y + 1, q["date"][:5], DIM, 12, anchor="ne"); self.y = self.text(x, y, q["title"], GOLD, 13, True, w - 50)[2] + 2
+            for t in q["items"]: y = self.y; self.pic(x + 2, y + 6, "box", 4, 4, DIM, 2); self.y = self.text(x + 14, y, t, TXT, 12.5, w=w - 14)[2] + 2
+            self.y += 5
+
     def want(self, f):
         """Следить за найденной вещью: поиск «такая же или лучше», сразу открыта правка."""
         q = f.get("query"); self.upnews = [o for o in self.upnews if o["id"] != f["id"]]
@@ -1551,6 +1606,7 @@ class App:
 
     def tuner(self, x, w, q, put, price, end):
         """Правка поиска: числа, убрать и добавить любое свойство, предельная цена. put(новый запрос) сохраняет, end — кнопки внизу."""
+        X, F, y0 = x, w, self.y; two = w > 640; w = w / 2 - 10 if two else w                       # широко: числа слева, что добавить справа
         L = wishes.rows(q); self.y = self.text(x, self.y + 4, "Что искать", TXT, 13, True)[2]
         self.y = self.text(x, self.y, "Нажми на число, чтобы вписать своё" if L else "Условий нет: подходит любая такая вещь", DIM, 12, w=w)[2] + 4
         def typed(q, p, n, now=""):
@@ -1571,11 +1627,13 @@ class App:
             for o, m, f, tip in ((156, "–", lambda p=p: put(wishes.move(q, p, False)), "Меньше"), (52, "+", lambda p=p: put(wishes.move(q, p, True)), "Больше"), (24, "×", lambda p=p: put(wishes.drop(q, p)), "Убрать это условие")):
                 self.pic(x + w - o, y, "plate", 24, 24, CHIP, 4); self.text(x + w - o + 12, y + 11, m, TXT if m != "×" else DIM, 15, anchor="center"); self.zone(x + w - o - 1, y - 1, x + w - o + 25, y + 26, f, tip)
             self.y = max(b + 2, y + 28)
+        low = self.y
+        if two: x, self.y = X + F / 2 + 10, y0
         self.y += 4; self.flow(x, w, [("+ Любое свойство", fresh)]); self.y = self.text(x, self.y + 6, "Или сразу", DIM, 12)[2] + 3
         A = [("+ " + n, lambda i=i, v=v: put(wishes.add(q, i, v))) for i, v, n in wishes.more(q)] + [("+ " + n, lambda g=g, k=k, v=v, m=m: put(wishes.base(q, g, k, v, m))) for g, k, n, v, m in wishes.lack(q)]
         if not any(r[0] == ("price",) for r in L): A.append(("+ цена до", lambda: put(wishes.cap(q, price or 5))))
         if A: self.flow(x, w, A, 24)
-        self.y += 8; self.flow(x, w, end); self.y += 2
+        self.y = max(self.y, low) + 8; self.flow(X, F, end); self.y += 2
 
     def newfind(self, x, w):
         """Поиск с нуля: выбрать вид вещи, дальше обычная правка."""
@@ -1644,7 +1702,7 @@ class App:
                     self.pic(x + w - o, y, "plate", 26, 24, CHIP, 4); self.text(x + w - o + 13, y + 11, m, TXT, 15, anchor="center")
                     self.zone(x + w - o - 2, y - 1, x + w - o + 28, y + 25, lambda up=up: (W_.aim(e["id"], up), self.draw()), "Цель дороже" if up else "Цель дешевле")
                 self.y += 24
-            self.card(row)
+            self.card(row, full=self.wopen == e["id"])
         self.card(opts)
 
     # --- цены: маркет игры и poe.ninja, каждый на своей вкладке
@@ -1657,16 +1715,17 @@ class App:
         def pick(k): self.pkind[tab] = k; self.pfull = None; self.draw()
         def top(x, w):
             self.y = self.text(x, self.y, head, DIM, 12, w=w)[2] + 5
-            for i in range(0, len(kinds), 4):
-                q = kinds[i:i + 4]; self.chips([(t, k == on, self.acc if k == on else TXT, lambda k=k: pick(k)) for t, k in q], x - 4, (w + 8) * len(q) / 4, 26, 12)
-        self.card(top)
-        def lst(x, w):
+            z = 8 if w > 640 else 4
+            for i in range(0, len(kinds), z):
+                q = kinds[i:i + z]; self.chips([(t, k == on, self.acc if k == on else TXT, lambda k=k: pick(k)) for t, k in q], x - 4, (w + 8) * len(q) / z, 26, 12)
+        self.card(top, full=True); S = (L or []) if full else (L or [])[:30]; m = -(-len(S) // self.cols) or 1
+        def lst(x, w, S=(), last=True):
             if not L: self.y = self.text(x, self.y, none if L is None else "В этом разделе сейчас цен нет", DIM, 12.5, w=w)[2]; return
-            for name, v, note, col, f, tip in L if full else L[:30]:
+            for name, v, note, col, f, tip in S:
                 y = self.y; self.text(x + w - 78, y, self.money(v, lg) if v is not None else "—", GOLD, 12.5, True, anchor="ne"); self.text(x + w, y + 1, note, col, 11.5, anchor="ne")
                 self.y = self.text(x, y, name, TXT, 12.5, w=w - 150)[2] + 3; self.zone(x - 6, y - 1, x + w + 6, self.y - 1, f, tip)
-            if len(L) > 30: self.y += 4; self.flow(x, w, [("Свернуть" if full else f"Показать все {len(L)}", lambda: (setattr(self, "pfull", None if full else (tab, on)), self.draw()))])
-        self.card(lst)
+            if last and len(L) > 30: self.y += 4; self.flow(x, w, [("Свернуть" if full else f"Показать все {len(L)}", lambda: (setattr(self, "pfull", None if full else (tab, on)), self.draw()))])
+        for i in range(0, max(1, len(S)), m): self.card(lambda x, w, i=i: lst(x, w, S[i:i + m], i + m >= len(S)))              # в широком окне список идёт столбцами
 
     def follow_price(self, en, ru): return lambda: self.track(dict(kind="ninja", en=en, name=ru))
 
@@ -1800,7 +1859,7 @@ class App:
 
     # --- само древо: картинка, которую можно двигать и приближать
     def map_h(self): return max(290, min(430, round(290 * W / 384)))              # в широком окне древо выше
-    MAP = property(lambda self: self.map_h() + (self.extra if self.cfg["height"] else 0))
+    MAP = property(lambda self: self.map_h() + (self.extra if self.cfg[self.hkey()] else 0))
     def steps(self): return tv.steps(self.key(), self.look == "asc")
     def cur_step(self):
         s = self.steps(); lvl = self.tr.c["lvl"] if self.tr.c else 1
@@ -1839,15 +1898,17 @@ class App:
             return self.card(no)
         c_ = self.tr.c or {}; g = c_.get("gear", {}); self.side = gear.detour(key, max(1, c_["lvl"]), g, b_cls(key), c_["done"], self.pen(c_), self.took()) if g and self.look != "asc" and self.page is None else None
         p = self.cur_step(); step = s[p]; last = tv.NODES[step[-1][0]]; lvl = self.tr.c["lvl"] if self.tr.c else 1
-        self.box = (*map(self.px, (P, self.y, W - P, self.y + self.MAP)),); a, b, c, d = self.box
+        n = self.cols; cw = (W - 2 * P - 8 * (n - 1)) / n; R, H, y0 = (W - P, self.MAP, self.y) if n < 2 else (W - P - cw - 8, max(220, (self.cfg[self.hkey()] or 560) - self.y - 44), self.y)      # в широком окне карта слева, подсказки справа
+        self.box = (*map(self.px, (P, self.y, R, self.y + H)),); a, b, c, d = self.box
         if not self.cam:
             every = [n[0] for t in s for n in t]; start = [k for k, n in tv.NODES.items() if n[2] == "s" and n[5] == last[5]]
             show = every + (start if self.look == "asc" else []) if self.look != "near" else [n[0] for n in step] + [n[0] for n in (s[p - 1][-1:] if p else [])]
             self.cam = tv.fit(show, c - a, d - b, .008 * self.k, (.2 if self.look == "asc" else .13) * self.k)
-        self.pane = self.cv.create_image(a, b, anchor="nw"); self.paint(); self.zone(P, self.y, W - P, self.y + self.MAP, self.tap)
+        self.pane = self.cv.create_image(a, b, anchor="nw"); self.paint(); self.zone(P, self.y, R, self.y + H, self.tap)
         for i, (t, f) in enumerate((("+", 1.5), ("–", 1 / 1.5))):
-            x, y = W - P - 34, self.y + 6 + i * 32; self.pic(x, y, "plate", 28, 28, CHIP, 4); self.text(x + 14, y + 13, t, TXT, 17, anchor="center"); self.zone(x, y, x + 28, y + 28, lambda f=f: self.zoom(f), "Приблизить" if f > 1 else "Отдалить")
-        self.y += self.MAP + 8
+            x, y = R - 34, self.y + 6 + i * 32; self.pic(x, y, "plate", 28, 28, CHIP, 4); self.text(x + 14, y + 13, t, TXT, 17, anchor="center"); self.zone(x, y, x + 28, y + 28, lambda f=f: self.zoom(f), "Приблизить" if f > 1 else "Отдалить")
+        self.y += H + 8
+        if n > 1: self.row = [[self.y] * (n - 1) + [y0], self.y]; self.runs.append(self.cols)
         if self.sel:
             n = tv.NODES[self.sel]; mine = next((q for t in s for q in t if q[0] == self.sel), None)
             def info(x, w):
@@ -1871,7 +1932,9 @@ class App:
         def key_(x, w):
             for t, col, o in (("взято", self.acc, 0), ("сейчас, по номерам", GOLD, 66), ("потом", tv.mix(self.acc, tv.BACK, .45), 214)): self.pic(x + o, self.y + 4, "ring" if t == "потом" else "box", 10, 10, col, 5); self.text(x + o + 15, self.y, t, DIM, 11.5)
             self.y += 14
-        key_(P + 4, W - 2 * P); self.y = self.text(P + 4, self.y + 4, " ".join(filter(None, ("Взятые узлы посчитаны по уровню." if self.took() is None else "Взятые узлы помощник видит сам, по журналу игры.", "Тяни мышью, приближай колесом.", PART_TREE.get(key)))), DIM, 11.5, w=W - 2 * P - 8)[2] + 8
+        def legend(x, w): key_(x, w); self.y = self.text(x, self.y + 4, " ".join(filter(None, ("Взятые узлы посчитаны по уровню." if self.took() is None else "Взятые узлы помощник видит сам, по журналу игры.", "Тяни мышью, приближай колесом.", PART_TREE.get(key)))), DIM, 11.5, w=w)[2]
+        if n > 1: self.card(legend)
+        else: legend(P + 4, W - 2 * P - 8); self.y += 8
 
     def find(self, key):
         def body(x, w):
@@ -1960,8 +2023,12 @@ class App:
                     self.tuner(x, w, pricewatch.offer(url(s))["query"], lambda z, s=s: self.set_own(key, s, z), cap, b)
                 self.y += 7
             self.y -= 5
-        if part[0]: self.card(lambda x, w: lst(x, w, part[0], "Пора обновить"))
-        if part[1]: self.card(lambda x, w: lst(x, w, part[1], "Пока хватает"))
+        for l, t in zip(part, ("Пора обновить", "Пока хватает")):
+            if self.cols > 1:                                          # широкое окно: открытая вещь во всю ширину, остальные столбцами
+                for r in [r for r in l if r[0]["name"] == self.mopen]: self.card(lambda x, w, r=r: lst(x, w, [r], t), full=True)
+                l = [r for r in l if r[0]["name"] != self.mopen]
+            m = -(-len(l) // self.cols) or 1; self.row = None                  # столбцы заново: список читается слева направо
+            for i in range(0, len(l), m): self.card(lambda x, w, i=i, l=l, t=t, m=m: lst(x, w, l[i:i + m], t if not i else "Ещё"))
         def tip(x, w): self.y = self.text(x, self.y, "«изменить» — поменять, убрать или добавить свойства. Нажми на вещь — откроется сайт торговли с готовым фильтром. Войди там в свой аккаунт. Покупаешь ты сам.", DIM, 12, w=w)[2]
         self.card(tip)
 

@@ -1,8 +1,8 @@
 {
- "version": 202612262258,
- "note": "Полная правка поиска на «Рынке» и в «Слежу»: любое свойство по слову, свои числа, новый поиск с нуля",
+ "version": 202612262318,
+ "note": "Окно в ширину: Кнопка «↔» вверху поворачивает окно: оно становится низким и широким, карточки стоят столбцами; Тяни окно за правый или левый край: столбцов становится столько, сколько помещается; «↕» возвращает как было. У каждого вида свой размер и своё место на экране; То же самое: «⋯» → «Вид окна»",
  "files": {
-  "helper.pyw": "f92fd8df9adf69286b56879ff44953a54bc12ed3ae71dc7e70db41c006801b8d",
+  "helper.pyw": "7c9b671ec2b4ad608a32f7a5c99ead00f82291c38d13a0c76b53c6dd82aad9ed",
   "bosses.py": "bc9d72854166c86ce5d161c9fc92e7dc899f0004ab5992bff6dae21b35c275b6",
   "build.py": "d4cad2eebdeb3e00f62f41b758e4087e6cfb22428ef66135f5b717e5f164bb7f",
   "library.json": "76f57234548818db74ab6bda55ed16690d91abff00152c152a289366a575be2b",
@@ -23,6 +23,7 @@
   "exchange.py": "291625494abba2c80e05f12a6dada8f79baed6bb20e9d4241d1117ada49eea10",
   "exchange_ids.json": "a502361dea91d701b22f82fcdfc3a34c27c0d94433731f46f26a1a144ffb3461",
   "wishes.py": "2e6167666b2a6bd21d18c0e93f8986e88dea9a32ad43510a370dd0025aef0497",
+  "changes.json": "f3edf4ccc7317b9a164a590e2040883fc43e80da1d53d1692a6812f38a17f09f",
   "route.py": "1e5e435f886bbafeffc674939b18fa4fe6ff8367c850b7254d7fa0f998f1b3ce",
   "suggest.py": "23ed1d0a99fd71e3ca1f45d846c094ddd338b28f3f7a8ac788b72c060f08c432",
   "tracker.py": "8544e2182c8b8d582982a973609776609a098f25623c1e1d964e1e99ecba3f82",

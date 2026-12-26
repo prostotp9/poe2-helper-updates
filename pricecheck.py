@@ -187,19 +187,16 @@ class Checker:
 
     # --- без сети: то, что уже скачано
     def unit(self, en):
-        """Цена штуки в сферах возвышения из скачанных таблиц poe.ninja или None."""
-        lg = self.w.league(); cur = self.w.ninja.get((lg, "Currency")) or {}; ex = (cur.get("exalted") or {}).get("v")
-        if not ex: return None
-        for kind in pricewatch.TYPES:
-            v = (self.w.ninja.get((lg, kind)) or {}).get("name:" + en)
-            if v: return round(v["v"] / ex, 2)
-        return None
+        """Цена штуки в сферах возвышения из уже скачанного (биржа и poe.ninja) или None."""
+        lg = self.w.league(); ex = ((self.w.ninja.get((lg, "Currency")) or {}).get("exalted") or {}).get("v")
+        v = ex and next(filter(None, ((self.w.ninja.get((lg, kind)) or {}).get("name:" + en) for kind in pricewatch.TYPES)), None)
+        m = self.w.merge(lg, en, v["v"] / ex if v else None); return round(m["one"], 2) if m else None
 
     def warm(self):
         """Держать таблицы poe.ninja свежими: кнопки «+1» и стопки считаются без ожидания."""
         def run():
             while not self.w.stop.is_set():
-                lg = self.w.league()
+                lg = self.w.league(); self.w.cx.load()
                 for kind in pricewatch.TYPES:
                     if self.w.stop.is_set(): return
                     self.w.table(lg, kind)
@@ -243,14 +240,13 @@ class Checker:
         for o in [o for o, v in self.res.items() if time.time() - v["ts"] > 3600]: self.res.pop(o, None)
 
     def ninja(self, r, it, lg):
-        en = stack_en(it)
+        en = stack_en(it); n = url = None; self.w.cx.load()
         for kind in pricewatch.TYPES:
             t = self.w.table(lg, kind); v = t and en and t.get("name:" + en)
-            if v:
-                one = self.w.ex(lg, v["v"], "divine")
-                if one is None: break
-                return r.update(state="ok", one=round(one, 2), value=round(one * it["stack"], 2), src="poe.ninja", url=f"https://poe.ninja/poe2/economy/{lg.lower().replace(' ', '')}/{re.sub(r'(?<!^)(?=[A-Z])', '-', kind).lower()}/{v['slug']}")
-        r.update(state="none", why="poe.ninja не знает цену")
+            if v: n = self.w.ex(lg, v["v"], "divine"); url = f"https://poe.ninja/poe2/economy/{lg.lower().replace(' ', '')}/{re.sub(r'(?<!^)(?=[A-Z])', '-', kind).lower()}/{v['slug']}"; break
+        m = self.w.merge(lg, en, n)
+        if not m: return r.update(state="none", why="ни биржа, ни poe.ninja не знают цену")
+        r.update(state="ok", one=round(m["one"], 2), value=round(m["one"] * it["stack"], 2), src="", two=m, **({"url": url} if url else {}))
 
     def trade(self, r, it, lg):
         for loose in (0, 1, 2) if r["kind"] == "gear" else (0,):
@@ -260,7 +256,7 @@ class Checker:
             if code != 200 or not isinstance(d, dict): return r.update(state="error", why=self.w.why(code, "сайт торговли не принял поиск"))
             if d.get("total", 0) >= 3 or loose == 2 or len(pick(it)) - loose <= 2: break
         sid, ids = d.get("id"), d.get("result", [])[:10]
-        r.update(total=d.get("total", len(d.get("result", []))), url=f"{pricewatch.TRADE['ru']}/trade2/search/poe2/{urllib.parse.quote(lg)}/{sid}", loose=loose, query=q, src="сайт торговли")
+        r.update(total=d.get("total", len(d.get("result", []))), url=f"{pricewatch.TRADE['ru']}/trade2/search/poe2/{urllib.parse.quote(lg)}/{sid}", loose=loose, query=q, src="аукцион (сайт торговли)")
         if not ids: return r.update(state="none", why="похожих не продают")
         code, d = self.w.trade("www", f"/api/trade2/fetch/{','.join(ids)}?query={sid}&realm=poe2", kind="fetch")
         if code != 200 or not isinstance(d, dict): return r.update(state="error", why=self.w.why(code, "сайт торговли не отдал предложения"))

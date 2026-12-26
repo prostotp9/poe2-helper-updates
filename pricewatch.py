@@ -1,8 +1,8 @@
 """Слежение за ценами: поиски сайта торговли, уникальные вещи, валюта и прочее с обмена poe.ninja.
 Работает в своём потоке. Сайт торговли опрашивает редко (один поиск раз в 10 минут) и в пределах лимитов, которые сайт сам сообщает.
 Ничего не покупает и не пишет: только смотрит самые дешёвые предложения. О себе и о персонаже ничего не отправляет."""
-import json, os, re, threading, time, urllib.error, urllib.parse, urllib.request
-import live
+import gzip, json, os, re, threading, time, urllib.error, urllib.parse, urllib.request
+import exchange, live
 
 UA = "poe2-helper/1.0 (price watch)"
 TRADE = {"ru": "https://ru.pathofexile.com", "www": "https://www.pathofexile.com"}
@@ -87,7 +87,7 @@ class Watch:
     """Список слежения. Поток проверяет цены; помощник раз в полсекунды забирает новости из self.news."""
     def __init__(self, path, league=lambda: "Conquerors of Wraeclast", get=None):
         self.path, self.league, self.lock, self.news, self.stop = path, league, threading.Lock(), [], threading.Event()
-        self.get = get or self._get; self.tlock = threading.Lock(); self.lim = {"search": Limit(), "fetch": Limit()}; self.ninja, self.nfresh, self.thread = {}, {}, None
+        self.get = get or self._get; self.tlock = threading.Lock(); self.lim = {"search": Limit(), "fetch": Limit()}; self.ninja, self.nfresh, self.thread = {}, {}, None; self.cx = exchange.Exchange(lambda u: self.get(u))
         try:
             with open(path, encoding="utf8") as f: self.items = [e for e in json.load(f)["items"] if isinstance(e, dict) and e.get("kind") in ("trade", "ninja")]
         except (OSError, ValueError, KeyError, TypeError): self.items = []
@@ -136,14 +136,14 @@ class Watch:
     def _get(self, url, data=None):
         """(код, заголовки, тело) — тело уже разобранный JSON или None."""
         r = urllib.request.Request(url, data=json.dumps(data).encode() if data is not None else None,
-                                   headers={"User-Agent": UA, "Accept": "application/json", **({"Content-Type": "application/json"} if data is not None else {})})
+                                   headers={"User-Agent": UA, "Accept": "application/json", "Accept-Encoding": "gzip", **({"Content-Type": "application/json"} if data is not None else {})})
         try:
-            with urllib.request.urlopen(r, timeout=20) as f: return f.status, dict(f.headers), json.loads(f.read().decode("utf8") or "null")
+            with urllib.request.urlopen(r, timeout=20) as f: b = f.read(); return f.status, dict(f.headers), json.loads((gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b).decode("utf8") or "null")
         except urllib.error.HTTPError as x:
-            try: body = json.loads(x.read().decode("utf8") or "null")
-            except ValueError: body = None
+            try: b = x.read(); body = json.loads((gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b).decode("utf8") or "null")
+            except (OSError, EOFError, ValueError): body = None
             return x.code, dict(x.headers or {}), body
-        except (OSError, ValueError): return 0, {}, None
+        except (OSError, EOFError, ValueError): return 0, {}, None
 
     def table(self, league, kind):
         """Цены обмена poe.ninja: {id: {"v": цена в божественных, "name", "slug"}}, по названию — тоже."""
@@ -154,7 +154,7 @@ class Watch:
                 names = {i["id"]: i for i in d.get("items", [])}; t = {}
                 for l in d.get("lines", []):
                     i = names.get(l.get("id"))
-                    if i and l.get("primaryValue"): t[l["id"]] = {"v": l["primaryValue"], "name": i.get("name"), "slug": i.get("detailsId"), "type": kind}
+                    if i and l.get("primaryValue"): t[l["id"]] = {"v": l["primaryValue"], "name": i.get("name"), "slug": i.get("detailsId"), "type": kind, "week": (l.get("sparkline") or {}).get("totalChange")}
                 for v in list(t.values()): t["name:" + (v["name"] or "")] = v
                 self.ninja[k] = t; self.nfresh[k] = time.time()
             elif k not in self.ninja: return None
@@ -166,15 +166,26 @@ class Watch:
         if cur == "exalted": return amount
         return amount * a["v"] / b["v"] if a and b and b["v"] else None
 
+    def merge(self, league, en, n):
+        """Цена штуки по двум источникам: n — с poe.ninja (или None), вторая — сделки биржи в игре.
+        dict(one, ninja, cx, sold, apart) или None. Главная — биржа; расходятся больше чем вдвое — берём меньшую."""
+        c = self.cx.price(league, en)
+        if not c and not n: return None
+        apart = bool(c and n and max(c[0] / n, n / c[0]) > 2)
+        one = min(c[0], n) if apart else n if not c or n and c[1] < exchange.FEW else c[0]
+        return dict(one=one, ninja=n, cx=c and c[0], sold=c and c[1], apart=apart)
+
     def check_ninja(self, e):
+        self.cx.load()
         for kind in TYPES:
             t = self.table(e["league"], kind)
             v = t and t.get("name:" + e["en"])
             if v:
-                ex = self.ex(e["league"], v["v"], "divine")
+                ex = self.ex(e["league"], v["v"], "divine"); ex = ex and self.merge(e["league"], e["en"], ex)["one"]
                 e["url"] = f"https://poe.ninja/poe2/economy/{e['league'].lower().replace(' ', '')}/{re.sub(r'(?<!^)(?=[A-Z])', '-', kind).lower()}/{v['slug']}"
                 return (round(ex, 2), None) if ex else (None, "нет курса сферы возвышения")
-        return None, "poe.ninja не знает этот предмет в этой лиге"
+        m = self.merge(e["league"], e["en"], None)
+        return (round(m["one"], 2), None) if m else (None, "ни биржа, ни poe.ninja не знают этот предмет в этой лиге")
 
     def trade(self, host, path, data=None, kind="search"):
         with self.tlock:                                               # проверка цены и слежение — из разных потоков, лимиты общие

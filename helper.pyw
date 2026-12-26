@@ -5,7 +5,7 @@ from route import ZONES, BONUS
 from PIL import Image, ImageDraw, ImageTk
 from build import BUILDS, FEEL, FILE, LIB, PART_TREE, TREE_SRC, base, cls_of as b_cls, key_of, keys, num, plan
 from bosses import DMG, advice
-import coach, extra, filters, follow, fresh, gear, market, novice, suggest, treeview as tv, pricewatch, pricecheck, loot, upgrade, why
+import coach, exchange, extra, filters, follow, fresh, gear, market, novice, suggest, treeview as tv, pricewatch, pricecheck, loot, upgrade, why
 from extra import SEARCH, MAPS, TIERS
 try: import winsound
 except ImportError: winsound = None
@@ -25,7 +25,7 @@ W, P = 384, 12                             # ширина окна и поля, 
 CLASSES = list(BUILDS)
 # разделы: (название, [(подраздел, экран)]); второй ряд кнопок есть только там, где экранов несколько
 TABS = [("Путь", [("Сейчас", "route"), ("Бонусы", "bonus")]), ("Умения", [("Камни", "gems"), ("Тактика", "how"), ("Сборки", "builds")]), ("Древо", [("", "tree")]),
-        ("Вещи", [("Мои", "gear"), ("Рынок", "market"), ("Слежу", "watch"), ("У торговца", "find")]), ("Ещё", [("Словарь", "words"), ("Карты", "maps"), ("Добыча", "loot"), ("Забег", "run"), ("Настройки", "set")])]
+        ("Вещи", [("Мои", "gear"), ("Рынок", "market"), ("Слежу", "watch"), ("У торговца", "find")]), ("Цены", [("Маркет игры", "auction"), ("poe.ninja", "ninja")]), ("Ещё", [("Словарь", "words"), ("Карты", "maps"), ("Добыча", "loot"), ("Забег", "run"), ("Настройки", "set")])]
 KEYS = [("Ctrl+F7", "скрыть или показать окно"), ("Ctrl+F8", "клики сквозь окно в игру"), ("Ctrl+F9", "маленькое или полное окно"), ("Ctrl+F10", "шаг готов; если скопирована вещь — записать её как надетую")]
 load = lambda f: json.load(open(os.path.join(HERE, f), encoding="utf8"))
 TREE, BASES = load("passives.json"), load("bases_ru.json")
@@ -114,7 +114,7 @@ class App:
         self.item, self.rec, self.seq = None, None, u32.GetClipboardSequenceNumber()      # что скопировано до запуска, не трогаем
         self.pcard = None
         self.watch, self.wcand, self.wnews = pricewatch.Watch(os.path.join(os.path.dirname(CFG), "watch.json"), lambda: self.cfg.get("league", market.LEAGUES[0][0])), None, []
-        self.pextra, self.pfnext, self.pknown = "", 0, None
+        self.pextra, self.pfnext, self.pknown = "", 0, None; self.pkind, self.pfull, self.npull = {}, None, 0      # вкладки «Цены»: раздел, развёрнутый список, пауза загрузки
         self.upf, self.upnews = upgrade.Finder(self.watch), []
         self.pc, self.lt = pricecheck.Checker(self.watch), loot.Loot(os.path.join(os.path.dirname(CFG), "loot.json"))
         self.cv = tk.Canvas(r, bg=BG, highlightthickness=0, width=self.px(W), height=10); self.cv.pack()
@@ -904,7 +904,7 @@ class App:
         elif tab in ("gems", "how", "builds", "tree", "gear", "market", "find"):
             if self.pick or not self.hero(): self.classes() if self.pick else self.starter()
             else: {"gems": self.build, "how": self.build, "builds": self.builds, "tree": self.tree, "gear": self.things, "find": self.find, "market": self.market}[tab](self.key())
-        else: {"route": self.route, "bonus": self.bonuses, "maps": self.maps, "run": self.run, "words": self.words, "set": self.settings, "watch": self.watching, "loot": self.looting}[tab](c)
+        else: {"route": self.route, "bonus": self.bonuses, "maps": self.maps, "run": self.run, "words": self.words, "set": self.settings, "watch": self.watching, "loot": self.looting, "auction": self.auction, "ninja": self.ninjas}[tab](c)
         nf, y = len(self.hits), self.y; self.cv.addtag_all("body")
         if not small or self.toast: self.footer(c)
         self.cut = nh, nf; self.foot = self.px(self.y + 2) - self.px(y)
@@ -999,7 +999,7 @@ class App:
             for t, k, l, f in (("Размер шрифта (100% — подобран под экран)", self.cfg["zoom"], (.8, .9, 1, 1.15, 1.3), self.resize), ("Ширина окна", round(W / 384, 2), (.85, 1, 1.35, 1.8), lambda v: self.widen(384 * v)), ("Высота окна", next((q for q in (.5, .7, 1) if abs(q * full - self.cfg["height"]) < 2), None) if self.cfg["height"] else 0, (0, .5, .7, 1), lambda v: self.tall(v * full)), ("Непрозрачность", self.cfg["alpha"], (.7, .85, .95, 1), lambda v: (self.alpha(v), self.draw()))):
                 self.y = self.text(x, self.y, t, TXT, 13, True)[2] + 2; self.chips([(f"{round(v * 100)}%" if v else "сама", v == k, self.acc if v == k else DIM, lambda v=v, f=f: f(v)) for v in l], x - 4, w + 8, 26, 12.5); self.y += 6
             fs = self.cfg.get("fstat")
-            for t, k in (("Фильтр Helper Auto по ценам poe.ninja: дорогое крупно и со звуком" + (f" (сейчас {fs['top'] + fs['good']} видов)" if fs else ""), "fprice"), ("На картах от 70 уровня скрывать валюту дешевле трети сферы возвышения", "fhide")):
+            for t, k in (("Фильтр Helper Auto по ценам биржи и poe.ninja: дорогое крупно и со звуком" + (f" (сейчас {fs['top'] + fs['good']} видов)" if fs else ""), "fprice"), ("На картах от 70 уровня скрывать валюту дешевле трети сферы возвышения", "fhide")):
                 on = self.cfg.get(k, True); self.mark(x, "check" if on else "ring", self.acc if on else DIM, t, TXT, 13, False, w, lambda k=k, on=on: (self.cfg.update({k: not on}), self.cfg.update(ftime=0), setattr(self, "pfnext", 0), self.save_cfg(), self.draw())); self.y += 6
             for t, k in (("Сборку выбирает и переключает сам помощник", "autob"), ("Скопированная вещь лучше надетой — через полминуты считать надетой", "autow"), ("Сам искать улучшения на рынке раз в 20 минут", "autou")):
                 on = self.cfg.get(k, True); self.mark(x, "check" if on else "ring", self.acc if on else DIM, t, TXT, 13, False, w, lambda k=k, on=on: (self.cfg.update({k: not on}), self.save_cfg(), self.draw())); self.y += 6
@@ -1255,7 +1255,7 @@ class App:
 
     # --- вкладка «Вещи» и карточка новой вещи
     def pfilter(self, now):
-        """Фильтр по ценам: раз в два часа пересобрать блок цен по свежим таблицам poe.ninja. True, если файл поменялся."""
+        """Фильтр по ценам: раз в два часа пересобрать блок цен по бирже и poe.ninja. True, если файл поменялся."""
         if now < self.pfnext or not self.lit: return False
         self.pfnext = now + 300
         if not self.cfg.get("fprice", True):
@@ -1266,7 +1266,7 @@ class App:
         if self.pknown is None:
             try: self.pknown = filters.names(open(os.path.join(filters.GAME, filters.SRC), encoding="utf8").read())
             except OSError: self.pknown = set(); return False
-        rows = [(v["name"], v["v"] / e["v"]) for kind in pricewatch.TYPES for k, v in (N.get((lg, kind)) or {}).items() if not k.startswith("name:")]
+        rows = [(v["name"], self.watch.merge(lg, v["name"], v["v"] / e["v"])["one"]) for kind in pricewatch.TYPES for k, v in (N.get((lg, kind)) or {}).items() if not k.startswith("name:")]
         extra, st = filters.priced(rows, 1 / e["v"], self.pknown, 0.3 if self.cfg.get("fhide", True) else 0)
         if extra == self.pextra: return False
         if self.pextra and now - self.cfg.get("ftime", 0) < 7200: return False      # цены скачут — фильтр не дёргаем чаще раза в два часа
@@ -1302,13 +1302,19 @@ class App:
     def priceline(self, x, w, r):
         """Строки цены в карточке: сколько стоит, откуда, похожие ли."""
         lg = self.watch.league(); it = r["it"]
-        if r["state"] == "wait": self.y = self.text(x, self.y, "Узнаю цену…" if r["kind"] not in ("ninja", "uncut") else "Беру цену с poe.ninja…", DIM, 13)[2] + 1; return
+        if r["state"] == "wait": self.y = self.text(x, self.y, "Узнаю цену…" if r["kind"] not in ("ninja", "uncut") else "Смотрю биржу и poe.ninja…", DIM, 13)[2] + 1; return
         if r["state"] != "ok": self.y = self.text(x, self.y, r.get("why", "цену не узнать"), RED if r["state"] == "error" else DIM, 12.5, w=w)[2] + 1; return
         n = it["stack"]; big = f"≈ {self.money(r['value'], lg)}" if r.get("low") is None else f"{self.money(r['value'], lg)}"
         if r["kind"] in ("ninja", "uncut") and n > 1: big = f"{n} × {self.money(r['one'], lg)} = {self.money(r['value'], lg)}"
         _, rr, b = self.text(x, self.y, big, GOLD, 17, True)
         if r.get("low") is not None: self.text(rr + 8, self.y + 5, f"обычно · от {self.money(r['low'], lg)}", DIM, 12)
-        self.y = b + 1; src = r.get("src", "")
+        self.y = b + 1; src = r.get("src", ""); q = r.get("two")
+        if q:                                                    # две цены рядом: сделки биржи в игре и poe.ninja
+            hrs = f"продано {q['sold']:,} за {exchange.HOURS} ч".replace(",", " ") if q["cx"] else "за последние часы сделок нет"
+            for t, v, note in (("Биржа в игре", q["cx"], hrs), ("poe.ninja", q["ninja"], "" if q["ninja"] else "цены нет")):
+                y = self.y; self.text(x, y, t, DIM, 12); self.text(x + 92, y, self.money(v, lg) if v else "—", TXT if v else DIM, 12.5, bool(v)); self.y = self.text(x + w, y, note, DIM, 11.5, anchor="ne")[2] + 2 if note else y + 18
+            if q["apart"]: self.y = self.text(x, self.y, "Цены сильно расходятся, считаю по меньшей. Перед продажей проверь в игре", GOLD, 12, w=w)[2] + 1
+            return
         if r.get("total") is not None: src += f" · продают {r['total']}"
         if r.get("loose"): src += f" · похожие: без {r['loose']} {'свойства' if r['loose'] == 1 else 'свойств'}"
         self.y = self.text(x, self.y, src, DIM, 11.5, w=w)[2] + 1
@@ -1454,7 +1460,7 @@ class App:
         def body(x, w):
             self.y = self.text(x, self.y, "Следить за ценой?", GOLD, 12.5, True)[2] + 1
             self.y = self.text(x, self.y, c["name"], TXT, 15, True, w)[2] + 1
-            how = "цена с poe.ninja, раз в 15 минут" if c["kind"] == "ninja" else "самые дешёвые на сайте торговли, раз в 10 минут"
+            how = "цена биржи в игре и poe.ninja, раз в 15 минут" if c["kind"] == "ninja" else "самые дешёвые на сайте торговли, раз в 10 минут"
             self.y = self.text(x, self.y, how, DIM, 12, w=w)[2] + 6
             self.buttons(x, (("Следить", self.track), ("Не надо", lambda: (setattr(self, "wcand", None), self.draw())))); self.y += 24
         self.card(body)
@@ -1499,7 +1505,7 @@ class App:
                 lg = e["league"]; v = W_.price(e); y = self.y
                 self.text(x + w, y - 1, "×", DIM, 17, anchor="ne"); self.zone(x + w - 22, y - 6, x + w + 10, y + 22, lambda: (W_.drop(e["id"]), self.draw()), "Больше не следить")
                 self.y = self.text(x, y, e["name"], TXT, 14, True, w - 30)[2] + 1
-                src = "poe.ninja" if e["kind"] == "ninja" else "сайт торговли"; self.y = self.text(x, self.y, f"{src} · {dict(market.LEAGUES).get(lg, lg)}", DIM, 11.5, w=w)[2] + 4
+                src = "биржа и poe.ninja" if e["kind"] == "ninja" else "сайт торговли"; self.y = self.text(x, self.y, f"{src} · {dict(market.LEAGUES).get(lg, lg)}", DIM, 11.5, w=w)[2] + 4
                 y = self.y
                 if v is not None:
                     t = f"от {self.money(v, lg)}" if e["kind"] == "trade" else self.money(v, lg)
@@ -1523,6 +1529,69 @@ class App:
                 self.y += 24
             self.card(row)
         self.card(opts)
+
+    # --- цены: маркет игры и poe.ninja, каждый на своей вкладке
+    KINDS = (("Валюта", "Currency"), ("Фрагменты", "Fragments"), ("Руны", "Runes"), ("Эссенции", "Essences"), ("Ядра душ", "SoulCores"), ("Идолы", "Idols"), ("Бездна", "Abyss"), ("Камни", "UncutGems"),
+             ("Родовые", "LineageSupportGems"), ("Экспедиция", "Expedition"), ("Ритуал", "Ritual"), ("Делириум", "Delirium"), ("Разлом", "Breach"), ("Веризий", "Verisium"))
+
+    def pricelist(self, tab, kinds, rows, head, none):
+        """Список цен: разделы и строки (название, цена, пометка справа, её цвет, действие, подсказка). rows(раздел) -> список или None, пока цен нет."""
+        lg = self.watch.league(); on = self.pkind.get(tab, kinds[0][1]); L = rows(on); full = self.pfull == (tab, on)
+        def pick(k): self.pkind[tab] = k; self.pfull = None; self.draw()
+        def top(x, w):
+            self.y = self.text(x, self.y, head, DIM, 12, w=w)[2] + 5
+            for i in range(0, len(kinds), 4):
+                q = kinds[i:i + 4]; self.chips([(t, k == on, self.acc if k == on else TXT, lambda k=k: pick(k)) for t, k in q], x - 4, (w + 8) * len(q) / 4, 26, 12)
+        self.card(top)
+        def lst(x, w):
+            if not L: self.y = self.text(x, self.y, none if L is None else "В этом разделе сейчас цен нет", DIM, 12.5, w=w)[2]; return
+            for name, v, note, col, f, tip in L if full else L[:30]:
+                y = self.y; self.text(x + w - 78, y, self.money(v, lg) if v is not None else "—", GOLD, 12.5, True, anchor="ne"); self.text(x + w, y + 1, note, col, 11.5, anchor="ne")
+                self.y = self.text(x, y, name, TXT, 12.5, w=w - 150)[2] + 3; self.zone(x - 6, y - 1, x + w + 6, self.y - 1, f, tip)
+            if len(L) > 30: self.y += 4; self.flow(x, w, [("Свернуть" if full else f"Показать все {len(L)}", lambda: (setattr(self, "pfull", None if full else (tab, on)), self.draw()))])
+        self.card(lst)
+
+    def follow_price(self, en, ru): return lambda: self.track(dict(kind="ninja", en=en, name=ru))
+
+    def auction(self, c):
+        """Маркет игры: сделки биржи валют и вещи, которые проверяли на аукционе."""
+        T = self.watch.cx.table(self.watch.league()); known = set(k for _, k in self.KINDS)
+        def rows(kind):
+            if kind == "items":
+                l = sorted((r for r in list(self.pc.res.values()) if r.get("url") and r["kind"] not in ("ninja", "uncut") and r["state"] in ("ok", "none")), key=lambda r: -r["ts"])
+                return [(r["it"]["name"] or r["it"]["base"], r.get("value"), f"от {self.money(r['low'], self.watch.league())}" if r.get("low") is not None else "не продают", DIM, lambda u=r["url"]: webbrowser.open(u), "Открыть на сайте игры") for r in l] or None
+            if not T: return None
+            f = lambda n: f"{n / 1e6:.1f} млн".replace(".", ",") if n >= 1e6 else f"{n / 1e3:.0f} тыс." if n >= 1e4 else f"{n:,}".replace(",", " ")
+            l = [(en, *v) for en, v in T[0].items() if (exchange.KIND.get(en) if exchange.KIND.get(en) in known else "") == kind]
+            N = self.watch.ninja; lg = self.watch.league(); e = ((N.get((lg, "Currency")) or {}).get("exalted") or {}).get("v"); t = N.get((lg, kind)) or {}
+            far = lambda en, v: bool(e and "name:" + en in t and max(v * e / t["name:" + en]["v"], t["name:" + en]["v"] / e / v) > 2)
+            return [(pricewatch.RU.get(en, en), v, *(("сверь", GOLD) if far(en, v) else (f(n) + " шт.", DIM)), self.follow_price(en, pricewatch.RU.get(en, en)),
+                     f"На poe.ninja {self.money(t['name:' + en]['v'] / e, lg)}" if far(en, v) else "Следить за ценой") for en, v, n in sorted(l, key=lambda q: -q[1])]
+        items = self.pkind.get("auction") == "items"
+        head = "Вещи с аукциона на сайте игры: обычная цена и самая низкая. Нажми на строку — откроется поиск" if items else \
+               "Настоящие сделки биржи валют в игре" + (f" за {exchange.HOURS} часа, до {time.strftime('%H:%M', time.localtime(T[1]))}" if T else "") + ". Справа — сколько продано; «сверь» — на poe.ninja цена другая больше чем вдвое. Нажми на строку, чтобы следить за ценой"
+        self.pricelist("auction", (*self.KINDS, ("Прочее", ""), ("Вещи", "items")), rows, head,
+                       "Скопируй в игре вещь (Ctrl+C) — здесь появится её цена с аукциона" if items else "Цены загружаются. Если их нет больше пары минут, проверь интернет")
+
+    def ninjas(self, c):
+        """Цены poe.ninja по разделам, с изменением за неделю."""
+        W_ = self.watch; lg = W_.league(); e = ((W_.ninja.get((lg, "Currency")) or {}).get("exalted") or {}).get("v")
+        if not e and time.time() > self.npull:                                 # сменили лигу: основной поток возьмёт её только через четверть часа
+            self.npull = time.time() + 120
+            def run():
+                for k in pricewatch.TYPES:
+                    if W_.stop.is_set(): return
+                    W_.table(lg, k)
+                with self.pc.lock: self.pc.news.append("ninja")
+            threading.Thread(target=run, daemon=True).start()
+        def rows(kind):
+            t = W_.ninja.get((lg, kind))
+            if not e or t is None: return None
+            l = sorted((v for k, v in t.items() if not k.startswith("name:")), key=lambda v: -v["v"]); g = lambda q: ("", DIM) if q is None or abs(q) < 1 else (f"{'+' if q > 0 else '−'}{abs(q):.0f}%", OK if q > 0 else RED)
+            return [(pricewatch.RU.get(v["name"], v["name"]), v["v"] / e, *g(v.get("week")), self.follow_price(v["name"], pricewatch.RU.get(v["name"], v["name"])), "Следить за ценой") for v in l]
+        at = W_.nfresh.get((lg, self.pkind.get("ninja", "Currency")))
+        self.pricelist("ninja", self.KINDS, rows, "Цены сайта poe.ninja" + (f", обновлены в {time.strftime('%H:%M', time.localtime(at))}" if at else "") + ". Справа — изменение за неделю. Нажми на строку, чтобы следить за ценой",
+                       "Цены загружаются. Если их нет больше пары минут, проверь интернет")
 
     def span(self, e):
         s = e["hist"][-1][0] - e["hist"][-min(24, len(e["hist"]))][0]

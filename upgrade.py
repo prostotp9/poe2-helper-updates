@@ -27,7 +27,7 @@ class Finder:
     """jobs: [(название, ссылка поиска)]; в self.news — находки: dict(slot, name, diff, price, url, id, query)."""
     def __init__(self, watch, path=None):
         self.w, self.news, self.skip, self.next, self.busy, self.lock = watch, [], set(), time.time() + 120, False, threading.Lock()
-        self.path, self.found = path, {}                         # персонаж:слот -> последняя находка, живёт неделю (для вкладки «Рынок»)
+        self.seen = set(); self.path, self.found = path, {}                         # персонаж:слот -> последняя находка, живёт неделю (для вкладки «Рынок»)
         try:
             with open(path, encoding="utf8") as f: d = json.load(f)
             self.found = {k: v for k, v in d["found"].items() if time.time() - v["ts"] < 7 * 86400 and v["name"] and v["slot"] and v["url"]}; self.skip = set(d["skip"])
@@ -50,10 +50,18 @@ class Finder:
         with self.lock: self.skip.add(f["id"]); self.found = {k: v for k, v in self.found.items() if v["id"] != f["id"]}
         self.save()
 
+    def drop(self, name, who):
+        """Условия поиска поменяли: прежняя находка больше не ответ, сначала ищем другую."""
+        with self.lock:
+            old = {k: f for k, f in self.found.items() if f.get("search") == name and f.get("who", "") == who}
+            self.seen |= {f["id"] for f in old.values()}; self.found = {k: f for k, f in self.found.items() if k not in old}; self.news = [f for f in self.news if f.get("search") != name]
+        self.save()
+
     def due(self, now): return not self.busy and now >= self.next
 
-    def start(self, jobs, key, cls, lvl, worn, who=""):
-        self.busy, self.next = True, time.time() + EVERY
+    def start(self, jobs, key, cls, lvl, worn, who="", extra=False):
+        self.busy = True
+        if not extra: self.next = time.time() + EVERY
         threading.Thread(target=self.run, args=(jobs, key, cls, lvl, dict(worn), who), daemon=True).start()
 
     def run(self, jobs, key, cls, lvl, worn, who=""):
@@ -74,7 +82,7 @@ class Finder:
         if not ids: return
         code, d = self.w.trade("ru", f"/api/trade2/fetch/{','.join(ids)}?query={sid}&realm=poe2", kind="fetch")
         if code != 200 or not isinstance(d, dict): return
-        for x in d.get("result") or []:
+        for x in sorted(d.get("result") or [], key=lambda x: (x or {}).get("id") in self.seen):      # уже показанное до смены условий — последним
             t = text((x or {}).get("item") or {}); it = gear.parse(t)
             if not it: continue
             slot = gear.slot(worn, it, ())

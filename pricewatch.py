@@ -130,7 +130,7 @@ class Watch:
         with self.lock:
             e = next((e for e in self.items if e["id"] == i), None)
             if not e: return
-            e.setdefault("first", e.get("query")); e.update(query=q, sid=None, url=None, total=None, hist=[], last=0, err="", fired=False, lot=None, after=time.time() + 3, rev=e.get("rev", 0) + 1)
+            e.setdefault("first", e.get("query")); e.update(query=q, sid=None, url=None, total=None, hist=[], last=0, err="", fired=False, src=e.get("lot") or e.get("src"), lot=None, got=None, near=None, after=time.time() + 2, rev=e.get("rev", 0) + 1)
         self.save()
 
     def price(self, e): return e["hist"][-1][1] if e.get("hist") else None
@@ -213,16 +213,45 @@ class Watch:
         if sid: e["sid"] = sid; e["url"] = f"{TRADE['ru']}/trade2/search/poe2/{urllib.parse.quote(lg)}/{sid}"
         e["total"] = total
         if e.get("lot"): e["here"] = True if e["lot"] in d["result"] else False if total <= len(d["result"]) else None      # та самая найденная вещь ещё продаётся?
-        if not ids: return None, "сейчас никто не продаёт"
+        if not ids: e["got"] = []; self.similar(e, q); return None, "сейчас никто не продаёт"
         code, d = self.trade(host, f"/api/trade2/fetch/{','.join(ids)}?query={sid}&realm=poe2", kind="fetch")
         if code != 200 or not isinstance(d, dict): return None, self.why(code, "сайт торговли не отдал предложения")
-        got = []
-        for r in d.get("result") or []:
-            p = ((r or {}).get("listing") or {}).get("price") or {}
-            try: v = self.ex(lg, float(p["amount"]), p["currency"])
-            except (KeyError, TypeError, ValueError): v = None
-            if v: got.append(v)
+        e["got"] = self.lots(e, q, d); got = [r["v"] for r in e["got"] if r["v"]]; self.similar(e, q)
         return (round(min(got), 2), None) if got else (None, "у предложений нет цены")
+
+    def lots(self, e, q, d):
+        """Предложения сайта для показа: [{id, name, v, say, bad}]. Вещь, с которой начали, — в конце: ищут ведь другую."""
+        import upgrade, wishes
+        out = []
+        for r in d.get("result") or []:
+            p = ((r or {}).get("listing") or {}).get("price") or {}; i = (r or {}).get("item") or {}
+            try: v = self.ex(e["league"], float(p["amount"]), p["currency"])
+            except (KeyError, TypeError, ValueError): v = None
+            try: say, bad = wishes.judge(q, upgrade.text(i))
+            except Exception: say, bad = "", []                         # вещь с непонятными свойствами всё равно показываем
+            say = say or ", ".join(upgrade.MARK.sub(r"\1", str(m)) for m in (i.get("explicitMods") or [])[:3])
+            out.append(dict(id=(r or {}).get("id"), name=i.get("name") or i.get("typeLine") or "Вещь", v=v and round(v, 2), say=say, bad=bad))
+        old = e.get("lot") or e.get("src"); return sorted(out, key=lambda r: r["id"] == old)
+
+    def similar(self, e, q):
+        """Точно подходящих мало — ищем похожие: без одного-двух свойств или чуть слабее. Раз в час, чтобы не тратить запросы."""
+        import wishes
+        seen = {r["id"] for r in e["got"]} | {e.get("lot"), e.get("src")}
+        if len(seen - {None, e.get("lot"), e.get("src")}) >= 5: e["near"] = []; return
+        if e.get("near") is not None and time.time() - e.get("ntime", 0) < 3600: e["near"] = [r for r in e["near"] if r["id"] not in seen]; return
+        n = sum(len(g["filters"]) for g in q["query"].get("stats") or [] if g.get("type") == "and"); out, rev = [], e.get("rev", 0)
+        for miss in ((0,) if n < 2 else (1, 2) if n > 3 else (1,)):
+            z = wishes.loosen(q, miss)
+            if not z or e.get("rev", 0) != rev: break
+            path = urllib.parse.quote(e["league"]); host = e.get("host") or "www"; code, d = self.trade(host, f"/api/trade2/search/poe2/{path}", z)
+            if code != 200 or not isinstance(d, dict): return
+            ids = [i for i in d.get("result") or [] if i not in seen][:10]
+            if not ids: continue
+            url = f"{TRADE['ru']}/trade2/search/poe2/{path}/{d.get('id')}"; code, d = self.trade(host, f"/api/trade2/fetch/{','.join(ids)}?query={d.get('id')}&realm=poe2", kind="fetch")
+            if code != 200 or not isinstance(d, dict): return
+            out = self.lots(e, q, d); e["nurl"] = url
+            if len(out) >= 3: break
+        if e.get("rev", 0) == rev: e["near"], e["ntime"] = sorted(out, key=lambda r: (len(r["bad"]), r["v"] or 9e9)), time.time()
 
     @staticmethod
     def why(code, t):
@@ -233,7 +262,7 @@ class Watch:
         try: v, err = self.check_ninja(e) if e["kind"] == "ninja" else self.check_trade(e)
         except Exception as x: v, err = None, f"ошибка: {type(x).__name__}"           # поток не должен падать из-за странного ответа
         with self.lock:
-            if e.get("rev", 0) != rev: e["url"] = None; return             # пока проверяли, поиск поменяли
+            if e.get("rev", 0) != rev: e.update(url=None, got=None, near=None, total=None); return             # пока проверяли, поиск поменяли
             e["last"], e["err"] = time.time(), err or ""
             if v is None: return
             e["hist"] = (e["hist"] + [[int(time.time()), v, e.get("total")]])[-96:]

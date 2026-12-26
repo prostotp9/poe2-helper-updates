@@ -169,3 +169,45 @@ def like(text, sale="securable", lvl=None):
     q["query"]["status"] = {"option": sale}
     if lvl: q["query"].setdefault("filters", {})["req_filters"] = {"filters": {"lvl": {"max": lvl}}}
     return q if pricecheck.kind(it) == "unique" or q["query"]["stats"][0]["filters"] else None
+
+
+def loosen(q, miss):
+    """Похожие вещи: можно не иметь miss свойств, а числа — до пятой части хуже. None — ослаблять нечего."""
+    q = copy.deepcopy(q); z = q["query"]; F, rest = [], []
+    def soft(v):
+        for k, m in (("min", .8), ("max", 1.25)):
+            if isinstance(v.get(k), (int, float)) and v[k] > 1: v[k] = max(1, round(v[k] * m, 1)); v[k] = int(v[k]) if v[k] >= 5 else v[k]
+    for g in z.get("stats") or []:
+        for f in g.get("filters") or []: soft(f.get("value") or {})
+        if g.get("type", "and") == "and" and not g.get("disabled"): F += [f for f in g["filters"] if not f.get("disabled")]
+        else: rest.append(g)
+    eq = ((z.get("filters") or {}).get("equipment_filters") or {}).get("filters") or {}
+    for v in eq.values(): isinstance(v, dict) and soft(v)
+    if not F and not eq: return None
+    z["stats"] = ([{"type": "count", "value": {"min": max(1, len(F) - miss)}, "filters": F}] if F else [{"type": "and", "filters": []}]) + rest; return q
+
+
+def values(it):
+    """{номер свойства сайта: сколько его на вещи}, вместе с суммами."""
+    own = {}; plus = lambda i, v: own.__setitem__(i, own.get(i, 0) + v)
+    for t, v, e, _ in it["mods"]:
+        for i in set(e[0].values()): plus(i, v or 0)
+        for k, m in (pricecheck.sums(t) or {}).items() if v is not None else (): plus(P[k], v * m)
+        if v is not None and "к сопротивлени" in t and "максим" not in t or t.startswith("#% ко всем сопротивлениям"):
+            for w, k in (("огню", "fire"), ("холоду", "cold"), ("молнии", "light")):
+                if w in t or "стихи" in t: plus(market.ELEM[k], v or 0)
+    return own
+
+
+def judge(q, text):
+    """(коротко о вещи, чего не хватает до условий) для предложения с сайта."""
+    import gear
+    it, g = pricecheck.parse(text), gear.parse(text); say, bad = [gear.brief(g)] if g and gear.brief(g) else [], []
+    if not it: return ", ".join(say), []
+    own = values(it)
+    for p, n, u, v, how, s in rows(q):
+        if p[0] != "st" or n.startswith("или: "): continue
+        i = q["query"]["stats"][p[1]]["filters"][p[2]]; h = own.get(i["id"]); lim = i.get("value") or {}
+        if h is None or h < lim.get("min", h) or h > lim.get("max", h): bad.append(f"{n.replace('#% ', '').replace('# ', '')} {f'{h:g}{u} вместо ' + s if h else s if v is not None else ''}".strip())
+        elif "#" in n: say.append(n.replace("#", f"{h:g}", 1))
+    return ", ".join(say), bad

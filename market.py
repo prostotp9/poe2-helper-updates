@@ -112,7 +112,18 @@ def note(s):
     return ", ".join(out) or "любая по уровню"
 
 
+def mine(own, lvl, budget):
+    """Свой поиск игрока под нынешний уровень и цену: пока он сам не поменял уровень или цену, они идут за персонажем и настройкой."""
+    q = json.loads(json.dumps(own["q"])); f = q["query"].setdefault("filters", {}); r = (f.get("req_filters") or {}).get("filters") or {}
+    if (r.get("lvl") or {}) == {"max": own["lvl"]}: r["lvl"] = {"max": max(1, lvl)}
+    if own.get("cap"):
+        p = f.setdefault("trade_filters", {}).setdefault("filters", {}); p.pop("price", None)
+        if budget: p["price"] = {"max": budget}
+    return q
+
+
 def link(s, lvl, budget, league, sale="securable"):
+    if s.get("q"): q = {**s["q"], "query": {**s["q"]["query"], "status": {"option": sale}}}; return HOST + quote(league) + "?q=" + quote(json.dumps(q, separators=(",", ":")))
     st = [{"type": "and", "filters": [{"id": ID[k], "value": {"min": v}} for k, v in s["must"].items()]}]
     count = lambda n, l: st.append({"type": "count", "value": {"min": n}, "filters": [{"id": i, **({"value": {"min": v}} if v else {})} for i, v in l]})
     if s["some"]: count(min(s["of"], len(s["some"])), [(ID[k], v) for k, v in s["some"].items()])

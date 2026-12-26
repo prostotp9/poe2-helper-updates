@@ -115,7 +115,7 @@ class App:
         self.pcard = None
         self.watch, self.wcand, self.wnews = pricewatch.Watch(os.path.join(os.path.dirname(CFG), "watch.json"), lambda: self.cfg.get("league", market.LEAGUES[0][0])), None, []
         self.pextra, self.pfnext, self.pknown = "", 0, None; self.pkind, self.pfull, self.npull, self.cpull = {}, None, 0, 0      # вкладки «Цены»: раздел, развёрнутый список, пауза загрузки
-        self.upf, self.upnews = upgrade.Finder(self.watch, os.path.join(os.path.dirname(CFG), "finds.json")), []; self.wopen = None      # у какой вещи во «Слежу» открыта правка
+        self.upf, self.upnews = upgrade.Finder(self.watch, os.path.join(os.path.dirname(CFG), "finds.json")), []; self.wopen, self.wadd, self.asking = None, False, None      # «Слежу»: у какой вещи открыта правка; выбор вида для нового поиска; закрыть окошко ввода
         self.pc, self.lt = pricecheck.Checker(self.watch), loot.Loot(os.path.join(os.path.dirname(CFG), "loot.json"))
         self.cv = tk.Canvas(r, bg=BG, highlightthickness=0, width=self.px(W), height=10); self.cv.pack()
         self.cv.bind("<Button-1>", self.down); self.cv.bind("<B1-Motion>", self.move); self.cv.bind("<ButtonRelease-1>", self.up)
@@ -1454,7 +1454,7 @@ class App:
         """Начать следить; показать экран слежения."""
         c = c or (self.wcand and self.wcand[0])
         if not c: return
-        e = self.watch.add({**c, **({"name": name} if name else {})}); self.wcand = None; self.watch.kick()
+        e = self.watch.add({**c, **({"name": name} if name else {})}); self.wcand = None; self.watch.kick(); self.wopen = e["id"] if e["kind"] == "trade" else self.wopen
         self.say(f"Слежу: {cut(e['name'], 40)}", lambda: (self.watch.drop(e["id"]), self.untoast(), self.draw())); self.show("watch", None)
 
     def woffer(self):
@@ -1505,24 +1505,84 @@ class App:
             self.y -= 5
         self.card(body)
 
-    def tuner(self, x, w, e):
-        """Правка поиска: числа, убрать и добавить свойство, предельная цена."""
-        W_, q = self.watch, e["query"]; put = lambda n: (W_.edit(e["id"], n), self.draw())
-        self.y = self.text(x, self.y + 4, "Что искать", TXT, 13, True)[2] + 3; L = wishes.rows(q)
-        if not L: self.y = self.text(x, self.y, "Условий нет: подходит любая такая вещь", DIM, 12, w=w)[2] + 3
-        for p, n, u, v, how in L:
-            y = self.y; b = self.text(x, y + 4, n, TXT, 12.5, w=w - 172)[2]
-            self.text(x + w - 92, y + 12, f"{how} {v:g}{u}" if v is not None else "любое", self.acc, 12.5, True, anchor="center")
-            for o, m, f, tip in ((154, "–", lambda p=p: put(wishes.move(q, p, False)), "Меньше"), (54, "+", lambda p=p: put(wishes.move(q, p, True)), "Больше"), (24, "×", lambda p=p: put(wishes.drop(q, p)), "Убрать это условие")):
-                self.pic(x + w - o, y, "plate", 24, 24, CHIP, 4); self.text(x + w - o + 12, y + 11, m, TXT if m != "×" else DIM, 15, anchor="center"); self.zone(x + w - o - 3, y - 1, x + w - o + 27, y + 26, f, tip)
+    def ask(self, title, hint, done, find=None, value=""):
+        """Окошко с полем ввода рядом с помощником. done(текст или номер) -> строка ошибки или None. Главное окно фокус не берёт, поэтому ввод отдельно; потом фокус вернём игре."""
+        if self.asking: self.asking()
+        was = u32.GetForegroundWindow(); k = self.k; f = lambda n, b=False: (SANS, -round(n * k), "bold" if b else "normal"); p = tk.Toplevel(self.r, bg=SHINE); p.overrideredirect(True); p.attributes("-topmost", True)
+        b = tk.Frame(p, bg=CARD, padx=round(12 * k), pady=round(10 * k)); b.pack(padx=1, pady=1); lab = lambda t, c, n, bold=False: tk.Label(b, text=t, bg=CARD, fg=c, font=f(n, bold), anchor="w", justify="left", wraplength=round(430 * k if find else 260 * k))
+        def close():
+            self.asking = None; p.destroy()
+            if was: u32.SetForegroundWindow(was)
+        self.asking = close
+        def end(v):
+            err = done(v)
+            if err: note.config(text=err, fg=RED)
+        def ok(_=None):
+            if not find: return end(var.get())
+            s = box.curselection(); l = p.rows
+            if l: end(l[s[0] if s else 0][1])
+        top = tk.Frame(b, bg=CARD); top.pack(fill="x"); tk.Label(top, text=title, bg=CARD, fg=TXT, font=f(14, True), anchor="w", justify="left", wraplength=round(400 * k if find else 230 * k)).pack(side="left")
+        x = tk.Label(top, text="×", bg=CARD, fg=DIM, font=f(18), cursor="hand2"); x.pack(side="right", anchor="n"); x.bind("<Button-1>", lambda e: close())
+        var = tk.StringVar(p, value); ent = tk.Entry(b, textvariable=var, bg=BG, fg=TXT, insertbackground=TXT, relief="flat", font=f(15), highlightthickness=1, highlightbackground=EDGE, highlightcolor=SHINE, width=44 if find else 20); ent.pack(fill="x", pady=round(6 * k), ipady=round(4 * k))
+        if find:
+            box = tk.Listbox(b, bg=BG, fg=TXT, selectbackground=EDGE, selectforeground=TXT, relief="flat", highlightthickness=0, font=f(13), height=12, activestyle="none"); box.pack(fill="x"); p.box = box
+            def fill(*_):
+                p.rows = find(var.get()); box.delete(0, "end")
+                for t, _i in p.rows: box.insert("end", " " + t)
+                note.config(text=hint if p.rows else "Ничего не нашёл. Попробуй другое слово: «урон», «скорость», «огню»", fg=DIM)
+            def over(e):
+                n = box.nearest(e.y)
+                if 0 <= n < len(p.rows): box.selection_clear(0, "end"); box.selection_set(n); note.config(text=p.rows[n][0], fg=TXT)
+            def step(d):
+                n = max(0, min(len(p.rows) - 1, (box.curselection() or (0 if d < 0 else -1,))[0] + d)); box.selection_clear(0, "end")
+                if p.rows: box.selection_set(n); box.see(n); note.config(text=p.rows[n][0], fg=TXT)
+            box.bind("<Motion>", over); box.bind("<ButtonRelease-1>", ok); ent.bind("<Down>", lambda e: step(1)); ent.bind("<Up>", lambda e: step(-1))
+        note = lab(hint, DIM, 12); note.pack(fill="x", pady=(round(6 * k), 0))
+        if find: var.trace_add("write", fill); fill()
+        else:
+            g = tk.Label(b, text="Готово", bg=CHIP, fg=TXT, font=f(13, True), padx=round(12 * k), pady=round(4 * k), cursor="hand2"); g.pack(anchor="w", pady=(round(8 * k), 0)); g.bind("<Button-1>", ok)
+        p.ent, p.var, p.ok, p.note = ent, var, ok, note; self.askbox = p; p.bind("<Return>", ok); p.bind("<Escape>", lambda e: close()); p.update_idletasks()
+        G = u32.GetSystemMetrics; pw, ph, x0, y0 = p.winfo_reqwidth(), p.winfo_reqheight(), self.r.winfo_x(), self.r.winfo_y(); l, t, r, d = G(76), G(77), G(76) + G(78), G(77) + G(79)
+        X = x0 + self.r.winfo_width() + 6; X = X if X + pw <= r else max(l, x0 - pw - 6); Y = max(t, min(self.r.winfo_pointery() - ph // 3, d - ph)); p.wm_geometry(f"+{X}+{Y}")
+        def grab(_=None):
+            """Клавиатуру — сюда: щелчок по помощнику сам её не передаёт, его окно нарочно не берёт фокус."""
+            if self.askbox is p and p.winfo_exists(): u32.SetForegroundWindow(u32.GetAncestor(p.winfo_id(), 2)); p.focus_force(); ent.focus_force()
+        p.update(); p.lift(); grab(); ent.selection_range(0, "end"); ent.icursor("end"); p.after(60, grab); ent.bind("<Button-1>", lambda e: grab(), add="+")
+
+    def tuner(self, x, w, q, put, price, end):
+        """Правка поиска: числа, убрать и добавить любое свойство, предельная цена. put(новый запрос) сохраняет, end — кнопки внизу."""
+        L = wishes.rows(q); self.y = self.text(x, self.y + 4, "Что искать", TXT, 13, True)[2]
+        self.y = self.text(x, self.y, "Нажми на число, чтобы вписать своё" if L else "Условий нет: подходит любая такая вещь", DIM, 12, w=w)[2] + 4
+        def typed(q, p, n, now=""):
+            def done(t):
+                v = wishes.num(t)
+                if v is None: return "Не понял. Напиши так: 50, до 80 или 50-80"
+                self.asking(); put(wishes.put(q, p, *v))
+            self.ask(n[:1].upper() + n[1:], "50 — предельная цена, 10-50 — промежуток. Пусто — любая" if p == ("price",) else "50 — не меньше, до 80 — не больше, 50-80 — промежуток. Пусто — любое", done, value=now)
+        def fresh():
+            def done(i):
+                z = wishes.add(q, i, None); r = next(r for r in reversed(wishes.rows(z)) if r[0][0] == "st" and z["query"]["stats"][r[0][1]]["filters"][r[0][2]]["id"] == i); self.asking(); put(z)
+                if "#" in r[1] or i.startswith("pseudo."): typed(z, r[0], r[1])
+            self.ask("Какое свойство добавить?", "Напиши слово, например «урон от огня» или «скорость атаки»", done, wishes.find)
+        for p, n, u, v, how, say in L:
+            y = self.y; b = self.text(x, y + 4, n, TXT, 12.5, w=w - 168)[2]
+            self.pic(x + w - 128, y, "plate", 72, 24, BG, 4); self.text(x + w - 92, y + 12, say, self.acc, 12 if len(say) < 10 else 10.5, True, anchor="center")
+            self.zone(x + w - 127, y - 1, x + w - 57, y + 26, lambda p=p, n=n, say=say: typed(q, p, n, say.split(" сф")[0].split(" бож")[0].split(" хаоса")[0].removeprefix("от ").replace("любое", "").replace("–", "-")), "Вписать своё число")
+            for o, m, f, tip in ((156, "–", lambda p=p: put(wishes.move(q, p, False)), "Меньше"), (52, "+", lambda p=p: put(wishes.move(q, p, True)), "Больше"), (24, "×", lambda p=p: put(wishes.drop(q, p)), "Убрать это условие")):
+                self.pic(x + w - o, y, "plate", 24, 24, CHIP, 4); self.text(x + w - o + 12, y + 11, m, TXT if m != "×" else DIM, 15, anchor="center"); self.zone(x + w - o - 1, y - 1, x + w - o + 25, y + 26, f, tip)
             self.y = max(b + 2, y + 28)
-        M = wishes.more(q); A = [("+ " + n, lambda i=i, v=v: put(wishes.add(q, i, v))) for i, v, n in M]
-        if not any(p == ("price",) for p, *_ in L): A.append(("+ цена до", lambda: put(wishes.cap(q, W_.price(e) or 5))))
-        self.y = self.text(x, self.y + 3, "Добавить условие", DIM, 12)[2] + 3
+        self.y += 4; self.flow(x, w, [("+ Любое свойство", fresh)]); self.y = self.text(x, self.y + 6, "Или сразу", DIM, 12)[2] + 3
+        A = [("+ " + n, lambda i=i, v=v: put(wishes.add(q, i, v))) for i, v, n in wishes.more(q)] + [("+ " + n, lambda g=g, k=k, v=v, m=m: put(wishes.base(q, g, k, v, m))) for g, k, n, v, m in wishes.lack(q)]
+        if not any(r[0] == ("price",) for r in L): A.append(("+ цена до", lambda: put(wishes.cap(q, price or 5))))
         if A: self.flow(x, w, A, 24)
-        b = [("Готово", lambda: (setattr(self, "wopen", None), self.draw()))]
-        if e.get("first") and e["first"] != q: b.append(("Вернуть как было", lambda: put(e["first"])))
-        self.y += 8; self.flow(x, w, b); self.y += 2
+        self.y += 8; self.flow(x, w, end); self.y += 2
+
+    def newfind(self, x, w):
+        """Поиск с нуля: выбрать вид вещи, дальше обычная правка."""
+        lvl = self.tr.c["lvl"] if self.tr.c else None
+        def go(n, cat): self.wadd = False; self.track(dict(kind="trade", host="ru", league=self.watch.league(), sid=None, name=n, url=None, query=wishes.fresh(cat, lvl), orig=f"new{time.time()}"))
+        if not self.wadd: return self.flow(x, w, [("+ Новый поиск", lambda: (setattr(self, "wadd", True), self.draw()))])
+        self.y = self.text(x, self.y, "Что искать на аукционе?", TXT, 13, True)[2] + 4; self.flow(x, w, [(n, lambda n=n, c=c: go(n, c)) for n, c in wishes.KINDS] + [("Отмена", lambda: (setattr(self, "wadd", False), self.draw()))], 24)
 
     def cheap(self, n):
         i, name, v, t, _ = n; e = next((e for e in self.watch.items if e["id"] == i), {})
@@ -1545,8 +1605,9 @@ class App:
             self.y = self.text(x, self.y, "Пока ни за чем не слежу", TXT, 14, True)[2] + 3
             for t in ("Скопируй в игре уникальную вещь или валюту — Ctrl+C", "Или скопируй ссылку на поиск с сайта торговли", "Или нажми «следить» у вещи на вкладке «Рынок», в том числе у той, что нашёл помощник"):
                 y = self.y; self.pic(x, y + 6, "box", 5, 5, GOLD, 2); self.y = self.text(x + 14, y, t, TXT, 12.5, w=w - 14)[2] + 2
-            self.y = self.text(x, self.y + 4, "Помощник предложит следить, а здесь покажет цену и как она менялась", DIM, 12, w=w)[2]
+            self.y = self.text(x, self.y + 4, "Помощник предложит следить, а здесь покажет цену и как она менялась", DIM, 12, w=w)[2] + 8; self.newfind(x, w)
         if not L: return self.card(empty)
+        self.card(self.newfind)
         for e in L:
             def row(x, w, e=e):
                 lg = e["league"]; v = W_.price(e); y = self.y
@@ -1570,9 +1631,12 @@ class App:
                 if e["err"]: self.y = self.text(x, self.y, e["err"], RED if v is None else DIM, 12, w=w)[2] + 1
                 if e.get("url"): self.zone(x - 6, y - 2, x + w - 30, self.y, lambda: webbrowser.open(e["url"]), "Открыть на сайте")
                 if e["kind"] == "trade" and e.get("query"):
-                    on = self.wopen == e["id"]; T = [n + (f" {how} {v:g}{u}" if v is not None else "") for _, n, u, v, how in wishes.rows(e["query"])]
+                    on = self.wopen == e["id"]; T = [n + (f" {say}" if v is not None else "") for _, n, u, v, how, say in wishes.rows(e["query"])]
                     if T and not on: self.y = self.text(x, self.y + 1, ", ".join(T[:4]) + (f" и ещё {len(T) - 4}" if len(T) > 4 else ""), DIM, 12, w=w)[2]
-                    if on: self.tuner(x, w, e)
+                    if on:
+                        put = lambda n: (W_.edit(e["id"], n), self.draw()); b = [("Готово", lambda: (setattr(self, "wopen", None), self.draw()))]
+                        if e.get("first") and e["first"] != e["query"]: b.append(("Вернуть как было", lambda: put(e["first"])))
+                        self.tuner(x, w, e["query"], put, v, b)
                     else: self.y += 4; self.flow(x, w, [("Изменить условия", lambda: (setattr(self, "wopen", e["id"]), self.draw()))], 24)
                 self.y += 6; y = self.y; t = e["target"]
                 self.text(x, y + 4, f"Сообщить при цене до {self.money(t, lg)}" if t else "Цель не задана — нажми – или +", TXT if t else DIM, 12.5)
@@ -1837,17 +1901,18 @@ class App:
         for n, s in enumerate(market.slots(key, lvl)):
             m = self.mine_slot(s); old = was.get(s["name"]); new = not m[1] if m else old is None or lvl - old >= 8
             f = market.refine(s, self.cfg.get("strict", 1), m and m[0]["st"], bool(m and m[1]), lack, cap); own = self.own().get(f"{key}:{s['name']}")
-            if own and abs(own["lvl"] - lvl) < 6: f = market.tune(f, own["v"]); f["own"] = True      # свой фильтр живёт, пока уровень почти тот же
+            if own and own.get("q"): f["q"] = market.mine(own, lvl, self.cfg.get("budget", 5)); f["own"] = True      # правил сам: живёт, пока не сбросит
+            elif own and abs(own["lvl"] - lvl) < 6: f = market.tune(f, own["v"]); f["own"] = True      # свой фильтр живёт, пока уровень почти тот же
             rank = 0 if bad_weapon(key, g, s) else 1 if m and not m[1] else 2 if not m and g else 3
             out.append((not new, rank, n, f, m, old))
         return [(f, m, not q, old) for q, _, _, f, m, old in sorted(out, key=lambda q: q[:3])]
 
     def own(self): return (self.tr.c or self.cfg).setdefault("mkf", {})
 
-    def set_own(self, key, s, q, v):
-        lvl = max(1, self.tr.c["lvl"]) if self.tr.c else 1; o = self.own().get(f"{key}:{s['name']}")
-        if not o or abs(o["lvl"] - lvl) >= 6: o = self.own()[f"{key}:{s['name']}"] = {"lvl": lvl, "v": {}}
-        o["lvl"] = lvl; o["v"][q] = max(0, v); self.keep()
+    def set_own(self, key, s, q):
+        """Свой поиск для этой вещи. Его же возьмёт и помощник, когда сам ищет улучшения."""
+        p = (((q["query"].get("filters") or {}).get("trade_filters") or {}).get("filters") or {}).get("price"); cap = self.cfg.get("budget", 5)
+        self.own()[f"{key}:{s['name']}"] = {"lvl": max(1, self.tr.c["lvl"]) if self.tr.c else 1, "q": q, "cap": p == {"max": cap} if cap else not p}; self.keep()
 
     def keep(self): self.save() if self.tr.c else self.save_cfg(); self.draw()
 
@@ -1880,9 +1945,9 @@ class App:
             for s, have, new, old in l:
                 y = self.y; n = s["name"]; on = self.mopen == n
                 self.pic(x, y + 4, "star" if new else "check", 13, 13, GOLD if new else DIM); self.text(x + 22, y, n, TXT if new else DIM, 13.5, True)
-                k, left, _ = self.text(x + w, y + 1, "свернуть" if on else "фильтр" + (" •" if s.get("own") else ""), self.acc, 12, anchor="ne"); left = self.cv.bbox(k)[0] / self.k; hit = (left - 10, y - 5, x + w + 12, y + 20)
+                k, left, _ = self.text(x + w, y + 1, "свернуть" if on else "изменить" + (" •" if s.get("own") else ""), self.acc, 12, anchor="ne"); left = self.cv.bbox(k)[0] / self.k; hit = (left - 10, y - 5, x + w + 12, y + 20)
                 self.y = y + 18
-                if new or on: self.y = self.text(x + 22, self.y, market.note(s), DIM, 12, w=w - 22)[2]
+                if new or on: self.y = self.text(x + 22, self.y, ", ".join(r[1] + (f" {r[5]}" if r[3] is not None else "") for r in wishes.rows(s["q"]) if r[0] != ("req", "lvl")) or "любая по уровню" if s.get("q") else market.note(s), DIM, 12, w=w - 22)[2]
                 if have and (new or on): self.y = self.text(x + 22, self.y, "на тебе: " + (cut(gear.brief(have[0]), wide(80)) or "без нужных свойств"), RED if new else OK, 12, w=w - 22)[2]
                 elif old and new: self.y = self.text(x + 22, self.y, f"смотрел на {old} ур.", DIM, 12)[2]
                 self.zone(x - 6, y - 2, x + w + 6, self.y + 2, lambda s=s: go(s)); self.zone(*hit, lambda n=n, on=on: (setattr(self, "mopen", None if on else n), self.draw()))
@@ -1890,19 +1955,14 @@ class App:
                     i = self.text(left - 14, y + 1, "следить", self.acc, 12, anchor="ne")[0]; sl = self.cv.bbox(i)[0] / self.k
                     self.zone(sl - 6, y - 5, left - 8, y + 18, lambda s=s: self.track(pricewatch.offer(url(s)), s["name"]), "Следить за ценой этого поиска")
                 if on:
-                    self.y += 5
-                    for q, v in market.fields(s):
-                        t, u, st = market.STAT[q]; y = self.y; self.text(x + 22, y + 4, cut(t, wide(28)), TXT, 12.5)
-                        for o, m, d in ((104, "–", -st), (24, "+", st)): self.pic(x + w - o, y, "plate", 24, 24, CHIP, 4); self.text(x + w - o + 12, y + 11, m, TXT, 15, anchor="center"); self.zone(x + w - o - 4, y - 1, x + w - o + 28, y + 26, lambda s=s, q=q, z=v + d: self.set_own(key, s, q, z))
-                        self.text(x + w - 52, y + 12, f"{v:g}{u}", self.acc, 13, True, anchor="center"); self.y += 28
                     b = [("Открыть сайт", lambda s=s: go(s)), ("Ссылка", lambda s=s: self.copy(url(s), "Ссылка скопирована"))]
                     if s.get("own"): b.append(("Сбросить", lambda n=n: (self.own().pop(f"{key}:{n}", None), self.keep())))
-                    self.y += 3; self.buttons(x + 22, b); self.y += 30
+                    self.tuner(x, w, pricewatch.offer(url(s))["query"], lambda z, s=s: self.set_own(key, s, z), cap, b)
                 self.y += 7
             self.y -= 5
         if part[0]: self.card(lambda x, w: lst(x, w, part[0], "Пора обновить"))
         if part[1]: self.card(lambda x, w: lst(x, w, part[1], "Пока хватает"))
-        def tip(x, w): self.y = self.text(x, self.y, "Нажми на вещь — откроется сайт торговли с готовым фильтром. Войди там в свой аккаунт. Покупаешь ты сам.", DIM, 12, w=w)[2]
+        def tip(x, w): self.y = self.text(x, self.y, "«изменить» — поменять, убрать или добавить свойства. Нажми на вещь — откроется сайт торговли с готовым фильтром. Войди там в свой аккаунт. Покупаешь ты сам.", DIM, 12, w=w)[2]
         self.card(tip)
 
     # --- разбор смертей: со второй в одной зоне

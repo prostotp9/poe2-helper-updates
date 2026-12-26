@@ -87,7 +87,7 @@ class Watch:
     """Список слежения. Поток проверяет цены; помощник раз в полсекунды забирает новости из self.news."""
     def __init__(self, path, league=lambda: "Conquerors of Wraeclast", get=None):
         self.path, self.league, self.lock, self.news, self.stop = path, league, threading.Lock(), [], threading.Event()
-        self.get = get or self._get; self.tlock = threading.Lock(); self.lim = {"search": Limit(), "fetch": Limit()}; self.ninja, self.nfresh, self.thread = {}, {}, None; self.cx = exchange.Exchange(lambda u: self.get(u))
+        self.get = get or self._get; self.tlock = threading.Lock(); self.lim = {"search": Limit(), "fetch": Limit()}; self.ninja, self.nfresh, self.nwait, self.thread = {}, {}, {}, None; self.cx = exchange.Exchange(lambda u: self.get(u), os.path.join(os.path.dirname(path), "exchange.json"))
         try:
             with open(path, encoding="utf8") as f: self.items = [e for e in json.load(f)["items"] if isinstance(e, dict) and e.get("kind") in ("trade", "ninja")]
         except (OSError, ValueError, KeyError, TypeError): self.items = []
@@ -125,6 +125,14 @@ class Watch:
             e["fired"] = bool(e["target"] and now is not None and now <= e["target"])     # уже дешевле цели — не кричим сразу
         self.save()
 
+    def edit(self, i, q):
+        """Поменять сам поиск. Прежние цены были для другого поиска, их забываем; проверка — через пару секунд, когда игрок закончит нажимать."""
+        with self.lock:
+            e = next((e for e in self.items if e["id"] == i), None)
+            if not e: return
+            e.setdefault("first", e.get("query")); e.update(query=q, sid=None, url=None, total=None, hist=[], last=0, err="", fired=False, lot=None, after=time.time() + 3, rev=e.get("rev", 0) + 1)
+        self.save()
+
     def price(self, e): return e["hist"][-1][1] if e.get("hist") else None
 
     def div(self, league):
@@ -148,7 +156,7 @@ class Watch:
     def table(self, league, kind):
         """Цены обмена poe.ninja: {id: {"v": цена в божественных, "name", "slug"}}, по названию — тоже."""
         k = (league, kind)
-        if time.time() - self.nfresh.get(k, 0) > NINJA_EVERY:
+        if time.time() - self.nfresh.get(k, 0) > NINJA_EVERY and time.time() > self.nwait.get(k, 0):
             code, _, d = self.get(NINJA.format(urllib.parse.quote(league), kind))
             if code == 200 and isinstance(d, dict):
                 names = {i["id"]: i for i in d.get("items", [])}; t = {}
@@ -157,7 +165,7 @@ class Watch:
                     if i and l.get("primaryValue"): t[l["id"]] = {"v": l["primaryValue"], "name": i.get("name"), "slug": i.get("detailsId"), "type": kind, "week": (l.get("sparkline") or {}).get("totalChange")}
                 for v in list(t.values()): t["name:" + (v["name"] or "")] = v
                 self.ninja[k] = t; self.nfresh[k] = time.time()
-            elif k not in self.ninja: return None
+            else: self.nwait[k] = time.time() + 120                        # не ответил: спросим через пару минут
         return self.ninja.get(k)
 
     def ex(self, league, amount, cur):
@@ -204,6 +212,7 @@ class Watch:
         sid, ids, total = d.get("id"), d["result"][:10], d.get("total", len(d["result"]))
         if sid: e["sid"] = sid; e["url"] = f"{TRADE['ru']}/trade2/search/poe2/{urllib.parse.quote(lg)}/{sid}"
         e["total"] = total
+        if e.get("lot"): e["here"] = True if e["lot"] in d["result"] else False if total <= len(d["result"]) else None      # та самая найденная вещь ещё продаётся?
         if not ids: return None, "сейчас никто не продаёт"
         code, d = self.trade(host, f"/api/trade2/fetch/{','.join(ids)}?query={sid}&realm=poe2", kind="fetch")
         if code != 200 or not isinstance(d, dict): return None, self.why(code, "сайт торговли не отдал предложения")
@@ -220,9 +229,11 @@ class Watch:
         return {0: "нет связи с сайтом", 429: "сайт просит подождать — проверю позже", 403: "сайт закрыл доступ", 404: "поиск не найден или устарел"}.get(code, t)
 
     def check(self, e):
+        rev = e.get("rev", 0)
         try: v, err = self.check_ninja(e) if e["kind"] == "ninja" else self.check_trade(e)
         except Exception as x: v, err = None, f"ошибка: {type(x).__name__}"           # поток не должен падать из-за странного ответа
         with self.lock:
+            if e.get("rev", 0) != rev: e["url"] = None; return             # пока проверяли, поиск поменяли
             e["last"], e["err"] = time.time(), err or ""
             if v is None: return
             e["hist"] = (e["hist"] + [[int(time.time()), v, e.get("total")]])[-96:]
@@ -233,7 +244,7 @@ class Watch:
     # --- поток
     def due(self):
         now = time.time()
-        with self.lock: return [e for e in self.items if now - e["last"] >= (NINJA_EVERY if e["kind"] == "ninja" else EVERY)]
+        with self.lock: return [e for e in self.items if now - e["last"] >= (NINJA_EVERY if e["kind"] == "ninja" else EVERY) and now >= e.get("after", 0)]
 
     def kick(self): self.wake = True
 
@@ -247,7 +258,7 @@ class Watch:
             if todo: self.save()
             self.wake = False
             for _ in range(30):                                        # раз в полминуты смотрим, не пора ли; новое слежение — сразу
-                if self.stop.wait(1) or self.wake: break
+                if self.stop.wait(1) or self.wake or self.due(): break
 
     def start(self):
         if not self.thread: self.thread = threading.Thread(target=self.run, daemon=True); self.thread.start()

@@ -197,11 +197,12 @@ class Checker:
         def run():
             while not self.w.stop.is_set():
                 lg = self.w.league(); self.w.cx.load()
+                with self.lock: self.news.append("ninja")                 # маркет игры уже можно показать, не дожидаясь poe.ninja
                 for kind in pricewatch.TYPES:
                     if self.w.stop.is_set(): return
                     self.w.table(lg, kind)
                 with self.lock: self.news.append("ninja")
-                self.w.stop.wait(pricewatch.NINJA_EVERY)
+                self.w.stop.wait(self.w.cx.pause())
         threading.Thread(target=run, daemon=True).start()
 
     def tier(self, t):

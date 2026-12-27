@@ -65,7 +65,7 @@ def put(q, path, lo, hi):
     """Вписать точные границы. У цены одно число — это предел."""
     q = copy.deepcopy(q); d = place(q, path)
     if path == ("price",) and hi is None: lo, hi = None, lo
-    if lo is None and hi is None and path[0] != "st": return drop(q, path)
+    if lo is None and hi is None and path[0] != "st" and not d.get("option"): return drop(q, path)
     for k, v in (("min", lo), ("max", hi)):
         if v is None: d.pop(k, None)
         else: d[k] = v
@@ -90,6 +90,22 @@ def base(q, g, k, v, how):
 def step(v): return 1 if abs(v) < 20 else 5 if abs(v) < 200 else 25
 
 
+PAY = {"exalted": " в возвышениях", "divine": " в божественных", "chaos": " в сферах хаоса"}
+
+
+def sell(q):
+    """За какие сферы искать: "" — любые."""
+    return ((((q["query"].get("filters") or {}).get("trade_filters") or {}).get("filters") or {}).get("price") or {}).get("option") or ""
+
+
+def pay(q, cur):
+    """Искать только то, что продают за эти сферы. Прежний предел был в других сферах — убираем."""
+    if cur == sell(q): return q
+    q = copy.deepcopy(q); f = q["query"].setdefault("filters", {}).setdefault("trade_filters", {}).setdefault("filters", {}); f.pop("price", None)
+    if cur: f["price"] = {"option": cur}
+    return q
+
+
 def rows(q):
     """[(путь, название, приписка, число или None, «от» или «до», границы словами)] — всё, что можно менять."""
     q = q["query"]; out = []; f = q.get("filters") or {}
@@ -107,7 +123,9 @@ def rows(q):
     for k, v in ((f.get("req_filters") or {}).get("filters") or {}).items():
         if k in REQ and isinstance(v, dict) and ("min" in v or "max" in v): out.append((("req", k), *REQ[k], *val({"value": v}, "")))
     p = ((f.get("trade_filters") or {}).get("filters") or {}).get("price") or {}
-    if "max" in p: u = {"divine": " бож.", "chaos": " хаоса"}.get(p.get("option"), " сф."); out.append((("price",), "цена", u, *((p["max"], "до", f"до {p['max']:g}{u}") if "min" not in p else (p["min"], "от", f"{p['min']:g}–{p['max']:g}{u}"))))
+    if "max" in p or "min" in p or p.get("option") in PAY:
+        o = p.get("option"); u = {"divine": " бож.", "chaos": " хаоса"}.get(o, " сф."); a, b = p.get("min"), p.get("max")
+        out.append((("price",), "цена" + PAY.get(o, ""), u, b if b is not None and a is None else a, "до" if a is None else "от", "любая" if a is None and b is None else f"до {b:g}{u}" if a is None else f"от {a:g}{u}" if b is None else f"{a:g}–{b:g}{u}"))
     return out
 
 
@@ -122,7 +140,7 @@ def place(q, path):
 
 def move(q, path, up):
     """Число больше или меньше на шаг. Минимум ниже единицы — «любое»."""
-    q = copy.deepcopy(q); d = place(q, path); k = "max" if "max" in d and "min" not in d else "min"; v = d.get(k) or 0
+    q = copy.deepcopy(q); d = place(q, path); k = "max" if "max" in d and "min" not in d or path[0] == "price" else "min"; v = d.get(k) or 0
     s = 1 if path[0] == "req" else .1 if path[-1] == "aps" else step(v if up else v - 1); n = v + s if up else v - s; n = round((n // s) * s if s > 1 else n, 1); n = int(n) if n % 1 == 0 else n
     if k == "min" and n < 1 and path[0] == "st": d.pop("min", None)
     else: d[k] = max(1, n) if path[0] != "st" else n

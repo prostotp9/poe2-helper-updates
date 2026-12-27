@@ -128,7 +128,7 @@ class App:
         self.pcard = None
         self.watch, self.wcand, self.wnews = pricewatch.Watch(os.path.join(os.path.dirname(CFG), "watch.json"), lambda: self.cfg.get("league", market.LEAGUES[0][0])), None, []
         self.pextra, self.pfnext, self.pknown = "", 0, None; self.pkind, self.pfull, self.npull, self.cpull = {}, None, 0, 0      # вкладки «Цены»: раздел, развёрнутый список, пауза загрузки
-        self.upf, self.upnews = upgrade.Finder(self.watch, os.path.join(os.path.dirname(CFG), "finds.json")), []; self.wopen, self.wadd, self.asking, self.plan, self.redo, self.seek, self.back = None, False, None, None, None, {}, None      # «Слежу»: у какой вещи открыта правка; выбор вида для нового поиска; закрыть окошко ввода
+        self.upf, self.upnews = upgrade.Finder(self.watch, os.path.join(os.path.dirname(CFG), "finds.json")), []; self.wopen, self.wadd, self.asking, self.plan, self.redo, self.seek, self.back, self.pone = None, False, None, None, None, {}, None, None      # «Слежу»: у какой вещи открыта правка; выбор вида для нового поиска; закрыть окошко ввода
         self.pc, self.lt = pricecheck.Checker(self.watch), loot.Loot(os.path.join(os.path.dirname(CFG), "loot.json"))
         self.cv = tk.Canvas(r, bg=BG, highlightthickness=0, width=self.px(W), height=10); self.cv.pack()
         self.cv.bind("<Button-1>", self.down); self.cv.bind("<B1-Motion>", self.move); self.cv.bind("<ButtonRelease-1>", self.up)
@@ -273,9 +273,9 @@ class App:
         c = self.tr.c; k = self.key() if c else None
         if k and self.cfg.get("autou", True) and self.upf.due(now) and c["lvl"] >= 10 and self.gear():          # сам ищет улучшения
             lvl, cap, lg, sale = c["lvl"], self.cfg.get("budget", 5) or 50, self.cfg.get("league", market.LEAGUES[0][0]), self.cfg.get("sale", "securable")
-            self.upf.start([(s["name"], market.link(s, lvl, cap, lg, sale)) for s, have, new, old in self.offers(k) if have], k, b_cls(k), lvl, self.gear(), self.tr.s.get("current") or "")
+            self.upf.start([(s["name"], market.link(s, lvl, cap, lg, sale, self.cfg.get("sell", ""))) for s, have, new, old in self.offers(k) if have], k, b_cls(k), lvl, self.gear(), self.tr.s.get("current") or "")
         if k and self.redo and now >= self.redo[1] and not self.upf.busy and self.gear():                      # условия на «Рынке» поменяли: искать улучшение по ним сейчас, а не через 20 минут
-            n, self.redo = self.redo[0], None; J = [(s["name"], market.link(s, c["lvl"], self.cfg.get("budget", 5) or 50, self.cfg.get("league", market.LEAGUES[0][0]), self.cfg.get("sale", "securable"))) for s, have, *_ in self.offers(k) if have and s["name"] == n]
+            n, self.redo = self.redo[0], None; J = [(s["name"], market.link(s, c["lvl"], self.cfg.get("budget", 5) or 50, self.cfg.get("league", market.LEAGUES[0][0]), self.cfg.get("sale", "securable"), self.cfg.get("sell", ""))) for s, have, *_ in self.offers(k) if have and s["name"] == n]
             if J: self.upf.start(J, k, b_cls(k), c["lvl"], self.gear(), self.tr.s.get("current") or "", True)
         changed = self.seeking(now) or changed
         with self.upf.lock: found, self.upf.news = self.upf.news, []
@@ -511,7 +511,7 @@ class App:
         self.save(); self.r.destroy()
     def show(self, tab=None, view="keep"):
         if tab: self.tab = tab; self.recent[next(t for t, l in TABS if tab in [k for _, k in l])] = tab
-        self.cv.yview_moveto(0); self.back = None
+        self.cv.yview_moveto(0); self.back = self.pone = None
         if view != "keep": self.view = view
         self.stage, self.pick, self.page, self.cam, self.sel, self.mopen = None, False, None, None, None, None; self.help = False
         self.draw()
@@ -1508,13 +1508,28 @@ class App:
         if self.cfg.get("cur", "auto") == "auto": return lambda v: self.money(v, league) if v else "0", ""
         return lambda v: self.money(v, league).rsplit(" ", 1)[0] if v else "0", f"Цены — {'в сферах хаоса' if (u := self.money(1, league).rsplit(' ', 1)[1]) == CUR['chaos'] else 'в божественных' if u == CUR['divine'] else 'в сферах возвышения'}. "
 
+    def orbs(self, x, w, first, zero, on, f):
+        """Ряд выбора сферы; ширина кнопки — по длине слова."""
+        y, F = self.y, min(w + 8, 480); at = x - 4
+        for t, k, part in ((first, zero, .17), ("Возвышения", "exalted", .3), ("Божественные", "divine", .34), ("Хаоса", "chaos", .19)):
+            self.y = y; self.chips([(t, k == on, self.acc if k == on else TXT, lambda k=k: f(k))], at, F * part, 26, 12); at += F * part
+
+    def paid(self, x, w, on, cap, f):
+        """За какие сферы продают: уходит условием на сайт."""
+        self.y = self.text(x, self.y, "Продают за сферы", DIM, 12, w=w)[2] + 1; self.orbs(x, w, "Любые", "", on, f)
+        d = self.watch.rate(self.watch.league(), "divine")
+        if not on and cap and d and cap < d: self.y = self.text(x, self.y + 1, f"Предел — {amount(cap)} сф., а 1 бож. = {amount(d)} сф.: вещи за божественные не попадут. Выбери «Божественные»", GOLD, 11.5, w=w)[2]
+
+    def cost(self, r, lg):
+        """Цена предложения так, как её поставил продавец; выбраны свои сферы — в них."""
+        n, c = r.get("raw") or (None, None)
+        return f"{amount(float(n))} {CUR[c]}" if n and c in CUR and self.cfg.get("cur", "auto") == "auto" else self.money(r["v"], lg) if r["v"] else f"{amount(float(n))} {c}" if n and c else "—"
+
     def curs(self, x, w, game=False):
         """В каких сферах показывать цены: выбор и нынешний курс."""
         on = self.cfg.get("cur", "auto"); lg = self.watch.league(); d, c = (self.watch.rate(lg, k, game) for k in ("divine", "chaos"))
         self.y = self.text(x, self.y, "Показывать цены в сферах", DIM, 12, w=w)[2] + 1
-        y, F = self.y, min(w + 8, 480); at = x - 4
-        for t, k, part in (("Авто", "auto", .16), ("Возвышения", "exalted", .3), ("Божественные", "divine", .35), ("Хаоса", "chaos", .19)):      # ширина кнопки — по длине слова
-            self.y = y; self.chips([(t, k == on, self.acc if k == on else TXT, lambda k=k: (self.cfg.update(cur=k), self.save_cfg(), self.draw()))], at, F * part, 26, 12); at += F * part
+        self.orbs(x, w, "Авто", "auto", on, lambda k: (self.cfg.update(cur=k), self.save_cfg(), self.draw()))
         r = " · ".join(f"1 {CUR[k]} = {amount(v)} сф." for k, v in (("divine", d), ("chaos", c)) if v)
         self.y = self.text(x, self.y + 1, "Курс: " + r if r else "Курс ещё загружается, пока цены в сферах возвышения", DIM, 11.5, w=w)[2]
 
@@ -1644,16 +1659,13 @@ class App:
         X, F, y0 = x, w, self.y; N = 1 if w <= 640 else 3 if show and w > 900 else 2; w = (w - 20 * (N - 1)) / N; at = lambda i: X + i * (w + 20)      # широко: числа, найденное и что добавить — рядом
         L = wishes.rows(q); self.y = self.text(x, self.y + 4, "Что искать", TXT, 13, True)[2]
         self.y = self.text(x, self.y, "Нажми на число, чтобы вписать своё" if L else "Условий нет: подходит любая такая вещь", DIM, 12, w=w)[2] + 4
-        def typed(q, p, n, now="", say=""):
+        def typed(q, p, n, now=""):
             def done(t):
                 v = wishes.num(re.sub(r"\s*(бож|хаос|сф|возв)[а-яё.]*", "", t.lower())); m = re.search("бож|хаос", t.lower())
                 if v is None: return "Не понял. Напиши так: 50, до 80 или 50-80"
-                if m and p == ("price",) and CUR["divine" if m[0] == "бож" else "chaos"] not in say:        # сайт сам приравнивает цены к возвышению
-                    r = self.watch.rate(self.watch.league(), "divine" if m[0] == "бож" else "chaos")
-                    if not r: return "Курс ещё загружается. Напиши цену в сферах возвышения"
-                    v = [q and max(1, round(q * r)) for q in v]
+                if m and p == ("price",): self.asking(); put(wishes.put(wishes.pay(q, "divine" if m[0] == "бож" else "chaos"), p, *v)); return
                 self.asking(); put(wishes.put(q, p, *v))
-            self.ask(n[:1].upper() + n[1:], "50 — предельная цена, 10-50 — промежуток, 2 бож — в божественных. Пусто — любая" if p == ("price",) else "50 — не меньше, до 80 — не больше, 50-80 — промежуток. Пусто — любое", done, value=now)
+            self.ask(n[:1].upper() + n[1:], "50 — предельная цена, 10-50 — промежуток, 2 бож — только за божественные. Пусто — любая" if p == ("price",) else "50 — не меньше, до 80 — не больше, 50-80 — промежуток. Пусто — любое", done, value=now)
         def fresh():
             def done(i):
                 z = wishes.add(q, i, None); r = next(r for r in reversed(wishes.rows(z)) if r[0][0] == "st" and z["query"]["stats"][r[0][1]]["filters"][r[0][2]]["id"] == i); self.asking(); put(z)
@@ -1662,11 +1674,12 @@ class App:
         for p, n, u, v, how, say in L:
             y = self.y; b = self.text(x, y + 4, n, TXT, 12.5, w=w - 168)[2]
             self.pic(x + w - 128, y, "plate", 72, 24, BG, 4); self.text(x + w - 92, y + 12, say, self.acc, 12 if len(say) < 10 else 10.5, True, anchor="center")
-            self.zone(x + w - 127, y - 1, x + w - 57, y + 26, lambda p=p, n=n, say=say: typed(q, p, n, say.split(" сф")[0].split(" бож")[0].split(" хаоса")[0].removeprefix("от ").replace("любое", "").replace("–", "-"), say), "Вписать своё число")
+            self.zone(x + w - 127, y - 1, x + w - 57, y + 26, lambda p=p, n=n, say=say: typed(q, p, n, say.split(" сф")[0].split(" бож")[0].split(" хаоса")[0].removeprefix("от ").replace("любое", "").replace("любая", "").replace("–", "-")), "Вписать своё число")
             for o, m, f, tip in ((156, "–", lambda p=p: put(wishes.move(q, p, False)), "Меньше"), (52, "+", lambda p=p: put(wishes.move(q, p, True)), "Больше"), (24, "×", lambda p=p: put(wishes.drop(q, p)), "Убрать это условие")):
                 self.pic(x + w - o, y, "plate", 24, 24, CHIP, 4); self.text(x + w - o + 12, y + 11, m, TXT if m != "×" else DIM, 15, anchor="center"); self.zone(x + w - o - 1, y - 1, x + w - o + 25, y + 26, f, tip)
             self.y = max(b + 2, y + 28)
-        self.y += 4; self.flow(x, w, [("+ Любое свойство", fresh)] + ([("Найти сейчас", find)] if find else [])); self.y += 4; low = self.y
+        cap = next((r[3] for r in L if r[0] == ("price",) and r[4] == "до"), 0) or 0; self.y += 2; self.paid(x, w, wishes.sell(q), cap, lambda k: put(wishes.pay(q, k)))
+        self.y += 6; self.flow(x, w, [("+ Любое свойство", fresh)] + ([("Найти сейчас", find)] if find else [])); self.y += 4; low = self.y
         if N == 3: self.y = y0 - 2
         if show: show(at(1) if N == 3 else x, w); low = max(low, self.y)
         if N > 1: x, self.y = at(N - 1), y0 - 2
@@ -1758,7 +1771,7 @@ class App:
     def pricelist(self, tab, kinds, rows, head, none):
         """Список цен: разделы и строки (название, цена, пометка справа, её цвет, действие, подсказка). rows(раздел) -> список или None, пока цен нет."""
         lg = self.watch.league(); on = self.pkind.get(tab, kinds[0][1]); L = rows(on); full = self.pfull == (tab, on)
-        def pick(k): self.pkind[tab] = k; self.pfull = None; self.draw()
+        def pick(k): self.pkind[tab] = k; self.pfull = self.pone = None; self.draw()
         def top(x, w):
             self.y = self.text(x, self.y, head, DIM, 12, w=w)[2] + 5
             z = 8 if w > 640 else 4
@@ -1770,9 +1783,19 @@ class App:
             if not L: self.y = self.text(x, self.y, none if L is None else "В этом разделе сейчас цен нет", DIM, 12.5, w=w)[2]; return
             for name, v, note, col, f, tip in S:
                 y = self.y; i = self.text(x + w - 78, y, self.money(v, lg, tab == "auction" and on != "items") if v is not None else "—", GOLD, 12.5, True, anchor="ne")[0]; l = self.cv.bbox(i)[0] / self.k; self.text(x + w, y + 1, note, col, 11.5, anchor="ne")
-                self.y = self.text(x, y, name, TXT, 12.5, w=l - x - 8)[2] + 3; self.zone(x - 6, y - 1, x + w + 6, self.y - 1, f, tip)
+                one = isinstance(f, str); on1 = one and self.pone == f
+                self.y = self.text(x, y, name, self.acc if on1 else TXT, 12.5, on1, w=l - x - 8)[2] + 3; self.zone(x - 6, y - 1, x + w + 6, self.y - 1, (lambda f=f, on1=on1: (setattr(self, "pone", None if on1 else f), self.draw())) if one else f, tip)
+                if on1: self.coin(x, w, f, name, v, lg, tab == "auction")
             if last and len(L) > 30: self.y += 4; self.flow(x, w, [("Свернуть" if full else f"Показать все {len(L)}", lambda: (setattr(self, "pfull", None if full else (tab, on)), self.draw()))])
         for i in range(0, max(1, len(S)), m): self.card(lambda x, w, i=i: lst(x, w, S[i:i + m], i + m >= len(S)))              # в широком окне список идёт столбцами
+
+    def coin(self, x, w, en, ru, v, lg, game):
+        """Раскрытая строка: цена в каждой сфере и слежение. Список остаётся на месте."""
+        R = [(k, self.watch.rate(lg, k, game)) for k in CUR]; e = next((e for e in self.watch.items if e["kind"] == "ninja" and e.get("en") == en and e["league"] == lg), None)
+        self.y = self.text(x + 8, self.y, " = ".join(f"{amount(v / r)} {CUR[k]}" for k, r in R if r), GOLD, 12, w=w - 8)[2] + 4
+        def add(): e = self.watch.add(dict(kind="ninja", en=en, name=ru, league=lg)); self.watch.kick(); self.say(f"Слежу: {cut(ru, 40)}", lambda: (self.watch.drop(e["id"]), self.untoast(), self.draw()))
+        close = ("Закрыть", lambda: (setattr(self, "pone", None), self.draw()))
+        self.flow(x + 8, w - 8, [("Не следить", lambda: (self.watch.drop(e["id"]), self.draw())), ("Мои цены", self.follow_price(en, ru)), close] if e else [("Следить за ценой", add), close], 24); self.y += 8
 
     def follow_price(self, en, ru): return lambda: self.track(dict(kind="ninja", en=en, name=ru))
 
@@ -1795,11 +1818,11 @@ class App:
             l = [(en, *v) for en, v in T[0].items() if (exchange.KIND.get(en) if exchange.KIND.get(en) in known else "") == kind]
             N = self.watch.ninja; lg = self.watch.league(); e = ((N.get((lg, "Currency")) or {}).get("exalted") or {}).get("v"); t = N.get((lg, kind)) or {}
             far = lambda en, v: bool(e and "name:" + en in t and max(v * e / t["name:" + en]["v"], t["name:" + en]["v"] / e / v) > 2)
-            return [(pricewatch.RU.get(en, en), v, *(("сверь", GOLD) if far(en, v) else (f(n) + " шт.", DIM)), self.follow_price(en, pricewatch.RU.get(en, en)),
-                     f"На poe.ninja {self.money(t['name:' + en]['v'] / e, lg)}" if far(en, v) else "Следить за ценой") for en, v, n in sorted(l, key=lambda q: -q[1])]
+            return [(pricewatch.RU.get(en, en), v, *(("сверь", GOLD) if far(en, v) else (f(n) + " шт.", DIM)), en,
+                     f"На poe.ninja {self.money(t['name:' + en]['v'] / e, lg)}" if far(en, v) else "Подробнее") for en, v, n in sorted(l, key=lambda q: -q[1])]
         items = self.pkind.get("auction") == "items"
         head = "Вещи с аукциона на сайте игры: обычная цена и самая низкая. Нажми на строку — откроется поиск" if items else \
-               "Настоящие сделки биржи валют в игре" + (f" по {time.strftime('%H:%M', time.localtime(T[1]))}" + ("" if time.time() - T[1] < 5400 else ", свежие загружаются") if T else "") + f". Справа — сколько продано за {exchange.HOURS} ч; «сверь» — на poe.ninja цена другая больше чем вдвое. Нажми на строку, чтобы следить за ценой"
+               "Настоящие сделки биржи валют в игре" + (f" по {time.strftime('%H:%M', time.localtime(T[1]))}" + ("" if time.time() - T[1] < 5400 else ", свежие загружаются") if T else "") + f". Справа — сколько продано за {exchange.HOURS} ч; «сверь» — на poe.ninja цена другая больше чем вдвое. Нажми на строку: цена в разных сферах и слежение"
         self.pricelist("auction", (*self.KINDS, ("Прочее", ""), ("Вещи", "items")), rows, head,
                        "Скопируй в игре вещь (Ctrl+C) — здесь появится её цена с аукциона" if items else "Цены загружаются. Если их нет больше пары минут, проверь интернет")
 
@@ -1818,9 +1841,9 @@ class App:
             t = W_.ninja.get((lg, kind))
             if not e or t is None: return None
             l = sorted((v for k, v in t.items() if not k.startswith("name:")), key=lambda v: -v["v"]); g = lambda q: ("", DIM) if q is None or abs(q) < 1 else (f"{'+' if q > 0 else '−'}{abs(q):.0f}%", OK if q > 0 else RED)
-            return [(pricewatch.RU.get(v["name"], v["name"]), v["v"] / e, *g(v.get("week")), self.follow_price(v["name"], pricewatch.RU.get(v["name"], v["name"])), "Следить за ценой") for v in l]
+            return [(pricewatch.RU.get(v["name"], v["name"]), v["v"] / e, *g(v.get("week")), v["name"], "Подробнее") for v in l]
         at = W_.nfresh.get((lg, self.pkind.get("ninja", "Currency")))
-        self.pricelist("ninja", self.KINDS, rows, "Цены сайта poe.ninja" + (f", обновлены в {time.strftime('%H:%M', time.localtime(at))}" if at else "") + ". Справа — изменение за неделю. Нажми на строку, чтобы следить за ценой",
+        self.pricelist("ninja", self.KINDS, rows, "Цены сайта poe.ninja" + (f", обновлены в {time.strftime('%H:%M', time.localtime(at))}" if at else "") + ". Справа — изменение за неделю. Нажми на строку: цена в разных сферах и слежение",
                        "Цены загружаются. Если их нет больше пары минут, проверь интернет")
 
     def span(self, e):
@@ -2011,7 +2034,7 @@ class App:
         for n, s in enumerate(market.slots(key, lvl)):
             m = self.mine_slot(s); old = was.get(s["name"]); new = not m[1] if m else old is None or lvl - old >= 8
             f = market.refine(s, self.cfg.get("strict", 1), m and m[0]["st"], bool(m and m[1]), lack, cap); own = self.own().get(f"{key}:{s['name']}")
-            if own and own.get("q"): f["q"] = market.mine(own, lvl, self.cfg.get("budget", 5)); f["own"] = True      # правил сам: живёт, пока не сбросит
+            if own and own.get("q"): f["q"] = market.mine(own, lvl, self.cfg.get("budget", 5), self.cfg.get("sell", "")); f["own"] = True      # правил сам: живёт, пока не сбросит
             elif own and abs(own["lvl"] - lvl) < 6: f = market.tune(f, own["v"]); f["own"] = True      # свой фильтр живёт, пока уровень почти тот же
             rank = 0 if bad_weapon(key, g, s) else 1 if m and not m[1] else 2 if not m and g else 3
             out.append((not new, rank, n, f, m, old))
@@ -2021,8 +2044,8 @@ class App:
 
     def set_own(self, key, s, q):
         """Свой поиск для этой вещи. Его же возьмёт и помощник, когда сам ищет улучшения."""
-        p = (((q["query"].get("filters") or {}).get("trade_filters") or {}).get("filters") or {}).get("price"); cap = self.cfg.get("budget", 5)
-        self.own()[f"{key}:{s['name']}"] = {"lvl": max(1, self.tr.c["lvl"]) if self.tr.c else 1, "q": q, "cap": p == {"max": cap} if cap else not p}
+        p = (((q["query"].get("filters") or {}).get("trade_filters") or {}).get("filters") or {}).get("price"); cap = market.price(self.cfg.get("budget", 5), self.cfg.get("sell", ""))
+        self.own()[f"{key}:{s['name']}"] = {"lvl": max(1, self.tr.c["lvl"]) if self.tr.c else 1, "q": q, "cap": (p or {}) == cap}
         who = self.tr.s.get("current") or ""; self.upf.drop(s["name"], who); self.upnews = [f for f in self.upnews if f.get("search") != s["name"]]; self.redo = (s["name"], time.time() + 25)
         self.hunt(key, s["name"], q); self.keep()
 
@@ -2048,7 +2071,7 @@ class App:
             if not L: continue
             self.y = self.text(x, self.y + 5, t, col, 12.5, True, w)[2] + 3
             for r in L[:top]:
-                y = self.y; i = self.text(x + w, y, self.money(r["v"], e["league"]) if r["v"] else "—", GOLD, 12.5, True, anchor="ne")[0]; l = self.cv.bbox(i)[0] / self.k
+                y = self.y; i = self.text(x + w, y, self.cost(r, e["league"]), GOLD, 12.5, True, anchor="ne")[0]; l = self.cv.bbox(i)[0] / self.k
                 self.y = self.text(x, y, r["name"] + (" · прежняя находка" if r["id"] and r["id"] == e.get("src") else ""), TXT, 12.5, True, l - x - 8)[2]
                 if r["say"]: self.y = self.text(x, self.y, cut(r["say"], 150), DIM, 11.5, w=w)[2]
                 if r["bad"]: self.y = self.text(x, self.y, "не хватает: " + ", ".join(r["bad"][:3]), RED, 11.5, w=w)[2]
@@ -2061,16 +2084,16 @@ class App:
     def keep(self): self.save() if self.tr.c else self.save_cfg(); self.draw()
 
     def market(self, key):
-        c = self.tr.c; lvl = max(1, c["lvl"]) if c else 1; cap = self.cfg.get("budget", 5); lg = self.cfg.get("league", market.LEAGUES[0][0]); strict, sale = self.cfg.get("strict", 1), self.cfg.get("sale", "securable")
+        c = self.tr.c; lvl = max(1, c["lvl"]) if c else 1; cap = self.cfg.get("budget", 5); lg = self.cfg.get("league", market.LEAGUES[0][0]); strict, sale = self.cfg.get("strict", 1), self.cfg.get("sale", "securable"); sell = self.cfg.get("sell", "")
         names = dict(market.LEAGUES)
         def put(k, v): self.cfg[k] = v; self.save_cfg(); self.draw()
         def setup(x, w):
             y = self.y; self.text(x + w, y + 2, "свернуть" if self.mset else "настроить", self.acc, 12, anchor="ne"); self.y = self.text(x, y, plan(key)["name"], TXT, 14, True, w - 80)[2] + 1
-            line = " · ".join((f"до {lvl} ур.", f"цена до {cap}" if cap else "любая цена", dict(market.STRICT)[strict], names.get(lg, lg)))
+            line = " · ".join((f"до {lvl} ур.", (f"цена до {cap} {CUR[sell or 'exalted']}" if cap else "любая цена") + (f", только за {dict(exalted='возвышения', divine='божественные', chaos='хаос')[sell]}" if sell else ""), dict(market.STRICT)[strict], names.get(lg, lg)))
             self.y = self.text(x, self.y, line, DIM, 12, w=w)[2]; self.zone(x - 6, y - 6, x + w + 12, self.y + 6, lambda: (setattr(self, "mset", not self.mset), self.draw()))
             if not self.mset: return
-            self.y += 8
-            for t, k, l, v in (("Цена не выше, в сферах возвышения", "budget", [(str(b) if b else "любая", b) for b in market.BUDGET], cap), ("Строгость: мало вещей — ставь мягче, много хлама — строже", "strict", [(n, q) for q, n in market.STRICT], strict),
+            self.y += 8; self.paid(x, w, sell, cap, lambda k: put("sell", k)); self.y += 6
+            for t, k, l, v in ((f"Цена не выше, в {dict(divine='божественных', chaos='сферах хаоса').get(sell, 'сферах возвышения')}", "budget", [(str(b) if b else "любая", b) for b in market.BUDGET], cap), ("Строгость: мало вещей — ставь мягче, много хлама — строже", "strict", [(n, q) for q, n in market.STRICT], strict),
                                ("Покупка: только мгновенный выкуп или ещё и обмен при встрече", "sale", [(n, q) for q, n in market.SALE], sale), ("Лига", "league", [(n.replace(" 1.0", "").replace(" лига", ""), q) for q, n in market.LEAGUES], lg)):
                 self.y = self.text(x, self.y, t, DIM, 12, w=w)[2] + 2; self.chips([(n, q == v, self.acc if q == v else TXT, lambda k=k, q=q: put(k, q)) for n, q in l], x - 4, w + 8, 26, 12.5); self.y += 6
             self.y -= 6
@@ -2078,7 +2101,7 @@ class App:
         if not (c and c.get("gear")):
             def ask(x, w): self.y = self.text(x, self.y, "Запиши надетые вещи — поиск станет точнее: под твои сопротивления, характеристики и урон  ›", GOLD, 12.5, w=w)[2]
             if c: self.card(ask, lambda: self.show("gear", None))
-        url = lambda s: market.link(s, lvl, cap, lg, sale)
+        url = lambda s: market.link(s, lvl, cap, lg, sale, sell)
         def go(s):
             webbrowser.open(url(s))
             if c: c.setdefault("mk", {})[s["name"]] = lvl; self.save()

@@ -181,7 +181,8 @@ class Watch:
         """Цена в сферах возвышения."""
         t = self.table(league, "Currency") or {}; a, b = t.get(cur), t.get("exalted")
         if cur == "exalted": return amount
-        return amount * a["v"] / b["v"] if a and b and b["v"] else None
+        if a and b and b["v"]: return amount * a["v"] / b["v"]
+        r = self.rate(league, cur, True); return amount * r if r else None       # poe.ninja молчит — по курсу биржи в игре
 
     def merge(self, league, en, n):
         """Цена штуки по двум источникам: n — с poe.ninja (или None), вторая — сделки биржи в игре.
@@ -239,7 +240,7 @@ class Watch:
             try: say, bad = wishes.judge(q, upgrade.text(i))
             except Exception: say, bad = "", []                         # вещь с непонятными свойствами всё равно показываем
             say = say or ", ".join(upgrade.MARK.sub(r"\1", str(m)) for m in (i.get("explicitMods") or [])[:3])
-            out.append(dict(id=(r or {}).get("id"), name=i.get("name") or i.get("typeLine") or "Вещь", v=v and round(v, 2), say=say, bad=bad))
+            out.append(dict(id=(r or {}).get("id"), name=i.get("name") or i.get("typeLine") or "Вещь", v=v and round(v, 2), raw=[p.get("amount"), p.get("currency")], say=say, bad=bad))
         old = e.get("lot") or e.get("src"); return sorted(out, key=lambda r: r["id"] == old)
 
     def similar(self, e, q):

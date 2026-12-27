@@ -112,17 +112,22 @@ def note(s):
     return ", ".join(out) or "любая по уровню"
 
 
-def mine(own, lvl, budget):
+def price(budget, sell=""):
+    """Условие цены для сайта. sell — за какие сферы продают; пусто — за любые, сайт сам приравнивает их к возвышению."""
+    return {**({"max": budget} if budget else {}), **({"option": sell} if sell else {})}
+
+
+def mine(own, lvl, budget, sell=""):
     """Свой поиск игрока под нынешний уровень и цену: пока он сам не поменял уровень или цену, они идут за персонажем и настройкой."""
     q = json.loads(json.dumps(own["q"])); f = q["query"].setdefault("filters", {}); r = (f.get("req_filters") or {}).get("filters") or {}
     if (r.get("lvl") or {}) == {"max": own["lvl"]}: r["lvl"] = {"max": max(1, lvl)}
     if own.get("cap"):
         p = f.setdefault("trade_filters", {}).setdefault("filters", {}); p.pop("price", None)
-        if budget: p["price"] = {"max": budget}
+        if budget or sell: p["price"] = price(budget, sell)
     return q
 
 
-def link(s, lvl, budget, league, sale="securable"):
+def link(s, lvl, budget, league, sale="securable", sell=""):
     if s.get("q"): q = {**s["q"], "query": {**s["q"]["query"], "status": {"option": sale}}}; return HOST + quote(league) + "?q=" + quote(json.dumps(q, separators=(",", ":")))
     st = [{"type": "and", "filters": [{"id": ID[k], "value": {"min": v}} for k, v in s["must"].items()]}]
     count = lambda n, l: st.append({"type": "count", "value": {"min": n}, "filters": [{"id": i, **({"value": {"min": v}} if v else {})} for i, v in l]})
@@ -131,6 +136,6 @@ def link(s, lvl, budget, league, sale="securable"):
     f = {"type_filters": {"filters": {"category": {"option": s["cat"]}, "rarity": {"option": "nonunique"}}},
          "req_filters": {"filters": {"lvl": {"max": max(1, lvl)}, **{k: {"max": v} for k, v in s["cap"].items()}}}}
     if s["eq"]: f["equipment_filters"] = {"filters": {k: {"min": v} for k, v in s["eq"].items()}}
-    if budget: f["trade_filters"] = {"filters": {"price": {"max": budget}}}
+    if budget or sell: f["trade_filters"] = {"filters": {"price": price(budget, sell)}}
     q = {"query": {"status": {"option": sale}, "stats": st, "filters": f}, "sort": {"price": "asc"}}
     return HOST + quote(league) + "?q=" + quote(json.dumps(q, separators=(",", ":")))

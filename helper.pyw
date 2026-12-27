@@ -1,5 +1,5 @@
 """Помощник по кампании PoE 2: окно поверх игры. Читает только лог, в игру ничего не шлёт."""
-import re, ctypes, glob, json, os, queue, subprocess, sys, threading, time, tkinter as tk, traceback, webbrowser
+import re, ctypes, glob, json, math, os, queue, subprocess, sys, threading, time, tkinter as tk, traceback, webbrowser
 from ctypes import wintypes
 from route import ZONES, BONUS
 from PIL import Image, ImageDraw, ImageTk
@@ -24,6 +24,14 @@ SERIF, SANS = "Palatino Linotype", "Segoe UI"
 V = W = 384; P = 12                             # ширина окна и поля, до масштаба экрана; ширину меняет игрок, см. App.widen
 CLASSES = list(BUILDS)
 # разделы: (название, [(подраздел, экран)]); второй ряд кнопок есть только там, где экранов несколько
+CUR = {"exalted": "сф.", "divine": "бож.", "chaos": "хаоса"}
+def amount(n):
+    """Число цены: 1234 -> «1 234», 0.0031 -> «0,0031», миллионы — словами."""
+    if n >= 1e6: return f"{n / 1e6:.1f} млн".replace(".", ",")
+    if n >= 1e5: return f"{n / 1e3:.0f} тыс."
+    if n >= 10: return f"{n:,.0f}".replace(",", " ")
+    if 0 < n < 1e-4: return "<0,0001"
+    k = 1 if n >= 1 or not n else min(4, 1 - math.floor(math.log10(n))); return (f"{n:.{k}f}".rstrip("0").rstrip(".") or "0").replace(".", ",")
 TABS = [("Путь", [("Сейчас", "route"), ("Бонусы", "bonus")]), ("Умения", [("Камни", "gems"), ("Тактика", "how"), ("Сборки", "builds")]), ("Древо", [("", "tree")]),
         ("Вещи", [("Мои", "gear"), ("Рынок", "market"), ("Слежу", "watch"), ("У торговца", "find")]), ("Цены", [("Маркет игры", "auction"), ("poe.ninja", "ninja")]), ("Ещё", [("Словарь", "words"), ("Карты", "maps"), ("Добыча", "loot"), ("Забег", "run"), ("Настройки", "set")])]
 KEYS = [("Ctrl+F7", "скрыть или показать окно"), ("Ctrl+F8", "клики сквозь окно в игру"), ("Ctrl+F9", "маленькое или полное окно"), ("Ctrl+F10", "шаг готов; если скопирована вещь — записать её как надетую")]
@@ -120,7 +128,7 @@ class App:
         self.pcard = None
         self.watch, self.wcand, self.wnews = pricewatch.Watch(os.path.join(os.path.dirname(CFG), "watch.json"), lambda: self.cfg.get("league", market.LEAGUES[0][0])), None, []
         self.pextra, self.pfnext, self.pknown = "", 0, None; self.pkind, self.pfull, self.npull, self.cpull = {}, None, 0, 0      # вкладки «Цены»: раздел, развёрнутый список, пауза загрузки
-        self.upf, self.upnews = upgrade.Finder(self.watch, os.path.join(os.path.dirname(CFG), "finds.json")), []; self.wopen, self.wadd, self.asking, self.plan, self.redo, self.seek = None, False, None, None, None, {}      # «Слежу»: у какой вещи открыта правка; выбор вида для нового поиска; закрыть окошко ввода
+        self.upf, self.upnews = upgrade.Finder(self.watch, os.path.join(os.path.dirname(CFG), "finds.json")), []; self.wopen, self.wadd, self.asking, self.plan, self.redo, self.seek, self.back = None, False, None, None, None, {}, None      # «Слежу»: у какой вещи открыта правка; выбор вида для нового поиска; закрыть окошко ввода
         self.pc, self.lt = pricecheck.Checker(self.watch), loot.Loot(os.path.join(os.path.dirname(CFG), "loot.json"))
         self.cv = tk.Canvas(r, bg=BG, highlightthickness=0, width=self.px(W), height=10); self.cv.pack()
         self.cv.bind("<Button-1>", self.down); self.cv.bind("<B1-Motion>", self.move); self.cv.bind("<ButtonRelease-1>", self.up)
@@ -503,7 +511,7 @@ class App:
         self.save(); self.r.destroy()
     def show(self, tab=None, view="keep"):
         if tab: self.tab = tab; self.recent[next(t for t, l in TABS if tab in [k for _, k in l])] = tab
-        self.cv.yview_moveto(0)
+        self.cv.yview_moveto(0); self.back = None
         if view != "keep": self.view = view
         self.stage, self.pick, self.page, self.cam, self.sel, self.mopen = None, False, None, None, None, None; self.help = False
         self.draw()
@@ -928,7 +936,7 @@ class App:
         for f in self.upnews[-2:]: self.upcard(f)
         if self.tab == "route" and not small and not self.view: self.whatsnew()
         if self.tab == "route" and self.tr.c and not self.tr.c.get("run") and self.lt.last():          # между картами: совет, если есть что сказать
-            adv = loot.advise(self.lt, sorted(self.lt.maps.values(), key=lambda m: m["t"]), self.pc.tier)
+            adv = loot.advise(self.lt, sorted(self.lt.maps.values(), key=lambda m: m["t"]), self.pc.tier, lambda v: self.money(v, self.watch.league()))
             if adv and adv["say"] and (adv["down"] or adv["best"] != adv["cur"]): self.mapcard(adv, False)
         if self.item and c: self.fresh(c)
         elif self.pcard and self.pcard[0] in self.pc.res: self.pricecard()
@@ -1446,10 +1454,11 @@ class App:
                         y = self.y; self.text(x + w, y, M(r["v"]), GOLD, 12.5, True, anchor="ne")
                         self.y = self.text(x + 10, y, (f"{r['n']} × " if r.get("n", 1) > 1 else "") + r["name"], TXT, 12.5, w=w - 100)[2] + 1
             self.card(best)
-        adv = loot.advise(L, sorted(L.maps.values(), key=lambda m: m["t"]), tp)
+        adv = loot.advise(L, sorted(L.maps.values(), key=lambda m: m["t"]), tp, lambda v: self.money(v, lg))
         if adv and adv["say"]: self.mapcard(adv, True)
         if A:
             def roi(x, w):
+                M, unit = self.cells(lg)
                 y = self.y; self.text(x, y, "Окупаемость карт", TXT, 14, True)
                 if A["roi"] is not None: self.text(x + w, y + 2, f"{A['roi']}% от вложенного", OK if A["roi"] >= 100 else RED, 12.5, True, anchor="ne")
                 self.y = y + 24
@@ -1460,7 +1469,7 @@ class App:
                     for i, v in enumerate((str(t), str(q["n"]), M(q["inc"]), M(q["cost"]), ("+" if net >= 0 else "−") + M(abs(net)))):
                         self.text(x + [0, .2, .38, .62, 1][i] * w, y, v, (OK if net >= 0 else RED) if i == 4 else TXT, 12.5, i == 4, anchor="ne" if i == 4 else "nw")
                     self.y += 19
-                self.y = self.text(x, self.y + 2, "Средние за карту. Затраты без скопированного камня считаются по обычной цене камня того же ранга", DIM, 11.5, w=w)[2]
+                self.y = self.text(x, self.y + 2, unit + "Средние за карту. Затраты без скопированного камня считаются по обычной цене камня того же ранга", DIM, 11.5, w=w)[2]
             self.card(roi)
 
     def mapcard(self, adv, full):
@@ -1470,15 +1479,15 @@ class App:
             self.y = self.text(x, self.y, "Какие карты бегать", RED if adv["down"] else TXT, 14, True)[2] + 3
             for t in adv["say"] if full else adv["say"][:1]: self.y = self.text(x, self.y, t, TXT, 12.5, w=w)[2] + 3
             if not full: return
-            self.y += 3
+            self.y += 3; M, unit = self.cells(lg)
             for i, t in enumerate(("ранг", "карт", "за карту", "в час", "смертей")): self.text(x + [0, .18, .5, .78, 1][i] * w, self.y, t, DIM, 11.5, anchor="ne" if i in (2, 3, 4) else "nw")
             self.y += 18
             for t, n, net, hour, d in adv["tiers"]:
                 y = self.y; me = t == adv["cur"]; col = OK if net >= 0 else RED
-                for i, v in enumerate((str(t) + (" ◂" if me else ""), str(n), ("+" if net >= 0 else "−") + self.money(abs(net), lg), ("+" if hour >= 0 else "−") + self.money(abs(hour), lg), f"{d:g}")):
+                for i, v in enumerate((str(t) + (" ◂" if me else ""), str(n), ("+" if net >= 0 else "−") + M(abs(net)), ("+" if hour >= 0 else "−") + M(abs(hour)), f"{d:g}")):
                     self.text(x + [0, .18, .5, .78, 1][i] * w, y, v, col if i in (2, 3) else RED if i == 4 and d >= 1 else TXT, 12.5, i == 3 or me and i == 0, anchor="ne" if i in (2, 3, 4) else "nw")
                 self.y += 19
-            self.y = self.text(x, self.y + 2, "Чистыми: добыча минус камень. В час — по времени внутри карт", DIM, 11.5, w=w)[2]
+            self.y = self.text(x, self.y + 2, unit + "Чистыми: добыча минус камень. В час — по времени внутри карт", DIM, 11.5, w=w)[2]
         self.card(body, None if full else lambda: self.show("loot"))
 
     def plus(self, m, ru, en, n):
@@ -1487,18 +1496,40 @@ class App:
         self.lt.quick(m, ru, en, n, round(one * cnt, 2) if one is not None else None); self.lt.save(); self.draw()
 
     # --- слежение за ценами
-    def money(self, v, league):
-        """Цена словами: сферы возвышения, дорогое — в божественных."""
+    def money(self, v, league, game=False):
+        """Цена словами в сферах, которые выбрал игрок. «Сама»: сферы возвышения, дорогое — в божественных."""
         if v is None: return ""
-        d = self.watch.div(league); f = lambda n: f"{n:.1f}".rstrip("0").rstrip(".").replace(".", ",") if n < 10 else f"{n:,.0f}".replace(",", " ")
-        return f"{f(v / d)} бож." if d and v >= d else f"{f(v)} сф."
+        c = self.cfg.get("cur", "auto"); d = self.watch.rate(league, "divine" if c == "auto" else c, game)
+        if c == "auto": c = "divine" if d and v >= d else "exalted"
+        return f"{amount(v / d)} {CUR[c]}" if d and c != "exalted" else f"{amount(v)} {CUR['exalted']}"
+
+    def cells(self, league):
+        """Для таблиц в пять столбцов: (цена -> надпись, приписка под таблицей). Сфера выбрана — в клетках одни числа, иначе тесно."""
+        if self.cfg.get("cur", "auto") == "auto": return lambda v: self.money(v, league) if v else "0", ""
+        return lambda v: self.money(v, league).rsplit(" ", 1)[0] if v else "0", f"Цены — {'в сферах хаоса' if (u := self.money(1, league).rsplit(' ', 1)[1]) == CUR['chaos'] else 'в божественных' if u == CUR['divine'] else 'в сферах возвышения'}. "
+
+    def curs(self, x, w, game=False):
+        """В каких сферах показывать цены: выбор и нынешний курс."""
+        on = self.cfg.get("cur", "auto"); lg = self.watch.league(); d, c = (self.watch.rate(lg, k, game) for k in ("divine", "chaos"))
+        self.y = self.text(x, self.y, "Показывать цены в сферах", DIM, 12, w=w)[2] + 1
+        y, F = self.y, min(w + 8, 480); at = x - 4
+        for t, k, part in (("Авто", "auto", .16), ("Возвышения", "exalted", .3), ("Божественные", "divine", .35), ("Хаоса", "chaos", .19)):      # ширина кнопки — по длине слова
+            self.y = y; self.chips([(t, k == on, self.acc if k == on else TXT, lambda k=k: (self.cfg.update(cur=k), self.save_cfg(), self.draw()))], at, F * part, 26, 12); at += F * part
+        r = " · ".join(f"1 {CUR[k]} = {amount(v)} сф." for k, v in (("divine", d), ("chaos", c)) if v)
+        self.y = self.text(x, self.y + 1, "Курс: " + r if r else "Курс ещё загружается, пока цены в сферах возвышения", DIM, 11.5, w=w)[2]
+
+    def goback(self):
+        """Вернуться туда, где нажали: та же вкладка, тот же раздел, то же место списка."""
+        t, y, self.pfull, m = self.back; self.show(t, None); self.mopen = m; self.draw()
+        if self.full: self.cv.yview_moveto(y / max(1, self.full)); self.pins()
 
     def track(self, c=None, name=None):
         """Начать следить; показать экран слежения."""
         c = c or (self.wcand and self.wcand[0])
         if not c: return
+        b = (self.tab, self.cv.canvasy(0), self.pfull, self.mopen) if self.tab in ("auction", "ninja", "market") else None      # оттуда пришли: на экране слежения будет кнопка назад
         e = self.watch.add({**c, **({"name": name} if name else {})}); self.wcand = None; self.watch.kick(); self.wopen = e["id"] if e["kind"] == "trade" else self.wopen
-        self.say(f"Слежу: {cut(e['name'], 40)}", lambda: (self.watch.drop(e["id"]), self.untoast(), self.draw())); self.show("watch", None)
+        self.say(f"Слежу: {cut(e['name'], 40)}", lambda: (self.watch.drop(e["id"]), self.untoast(), self.draw())); self.show("watch", None); self.back = b; self.draw()
 
     def woffer(self):
         c = self.wcand[0]
@@ -1613,12 +1644,16 @@ class App:
         X, F, y0 = x, w, self.y; N = 1 if w <= 640 else 3 if show and w > 900 else 2; w = (w - 20 * (N - 1)) / N; at = lambda i: X + i * (w + 20)      # широко: числа, найденное и что добавить — рядом
         L = wishes.rows(q); self.y = self.text(x, self.y + 4, "Что искать", TXT, 13, True)[2]
         self.y = self.text(x, self.y, "Нажми на число, чтобы вписать своё" if L else "Условий нет: подходит любая такая вещь", DIM, 12, w=w)[2] + 4
-        def typed(q, p, n, now=""):
+        def typed(q, p, n, now="", say=""):
             def done(t):
-                v = wishes.num(t)
+                v = wishes.num(re.sub(r"\s*(бож|хаос|сф|возв)[а-яё.]*", "", t.lower())); m = re.search("бож|хаос", t.lower())
                 if v is None: return "Не понял. Напиши так: 50, до 80 или 50-80"
+                if m and p == ("price",) and CUR["divine" if m[0] == "бож" else "chaos"] not in say:        # сайт сам приравнивает цены к возвышению
+                    r = self.watch.rate(self.watch.league(), "divine" if m[0] == "бож" else "chaos")
+                    if not r: return "Курс ещё загружается. Напиши цену в сферах возвышения"
+                    v = [q and max(1, round(q * r)) for q in v]
                 self.asking(); put(wishes.put(q, p, *v))
-            self.ask(n[:1].upper() + n[1:], "50 — предельная цена, 10-50 — промежуток. Пусто — любая" if p == ("price",) else "50 — не меньше, до 80 — не больше, 50-80 — промежуток. Пусто — любое", done, value=now)
+            self.ask(n[:1].upper() + n[1:], "50 — предельная цена, 10-50 — промежуток, 2 бож — в божественных. Пусто — любая" if p == ("price",) else "50 — не меньше, до 80 — не больше, 50-80 — промежуток. Пусто — любое", done, value=now)
         def fresh():
             def done(i):
                 z = wishes.add(q, i, None); r = next(r for r in reversed(wishes.rows(z)) if r[0][0] == "st" and z["query"]["stats"][r[0][1]]["filters"][r[0][2]]["id"] == i); self.asking(); put(z)
@@ -1627,7 +1662,7 @@ class App:
         for p, n, u, v, how, say in L:
             y = self.y; b = self.text(x, y + 4, n, TXT, 12.5, w=w - 168)[2]
             self.pic(x + w - 128, y, "plate", 72, 24, BG, 4); self.text(x + w - 92, y + 12, say, self.acc, 12 if len(say) < 10 else 10.5, True, anchor="center")
-            self.zone(x + w - 127, y - 1, x + w - 57, y + 26, lambda p=p, n=n, say=say: typed(q, p, n, say.split(" сф")[0].split(" бож")[0].split(" хаоса")[0].removeprefix("от ").replace("любое", "").replace("–", "-")), "Вписать своё число")
+            self.zone(x + w - 127, y - 1, x + w - 57, y + 26, lambda p=p, n=n, say=say: typed(q, p, n, say.split(" сф")[0].split(" бож")[0].split(" хаоса")[0].removeprefix("от ").replace("любое", "").replace("–", "-"), say), "Вписать своё число")
             for o, m, f, tip in ((156, "–", lambda p=p: put(wishes.move(q, p, False)), "Меньше"), (52, "+", lambda p=p: put(wishes.move(q, p, True)), "Больше"), (24, "×", lambda p=p: put(wishes.drop(q, p)), "Убрать это условие")):
                 self.pic(x + w - o, y, "plate", 24, 24, CHIP, 4); self.text(x + w - o + 12, y + 11, m, TXT if m != "×" else DIM, 15, anchor="center"); self.zone(x + w - o - 1, y - 1, x + w - o + 25, y + 26, f, tip)
             self.y = max(b + 2, y + 28)
@@ -1664,12 +1699,16 @@ class App:
             self.y = self.text(x, self.y, "Когда цена дойдёт до твоей", TXT, 13, True)[2] + 4
             for k, t in (("wletter", "сообщить письмом в окне"), ("wsound", "и звуком")):
                 on = self.cfg.get(k, True); self.mark(x, "check" if on else "ring", self.acc if on else DIM, t, TXT if on else DIM, 13, False, w, lambda k=k, on=on: (self.cfg.update({k: not on}), self.save_cfg(), self.draw())); self.y += 4
-            self.y = self.text(x, self.y, "Цены — в сферах возвышения (сф.), дорогое — в божественных (бож.)", DIM, 12, w=w)[2]
+            self.y += 4; self.curs(x, w)
         def empty(x, w):
             self.y = self.text(x, self.y, "Пока ни за чем не слежу", TXT, 14, True)[2] + 3
             for t in ("Скопируй в игре уникальную вещь или валюту — Ctrl+C", "Или скопируй ссылку на поиск с сайта торговли", "Или нажми «следить» у вещи на вкладке «Рынок», в том числе у той, что нашёл помощник"):
                 y = self.y; self.pic(x, y + 6, "box", 5, 5, GOLD, 2); self.y = self.text(x + 14, y, t, TXT, 12.5, w=w - 14)[2] + 2
             self.y = self.text(x, self.y + 4, "Помощник предложит следить, а здесь покажет цену и как она менялась", DIM, 12, w=w)[2] + 8; self.newfind(x, w)
+        if self.back:
+            n = next(k for _, l in TABS for k, t in l if t == self.back[0])
+            def ret(x, w): self.y = self.text(x, self.y, f"‹  Назад: {n}", GOLD, 13.5, True, w)[2]
+            self.card(ret, self.goback, full=True)
         if not L: return self.card(empty)
         self.card(self.newfind)
         for e in L:
@@ -1680,7 +1719,7 @@ class App:
                 src = "биржа и poe.ninja" if e["kind"] == "ninja" else "сайт торговли"; self.y = self.text(x, self.y, f"{src} · {dict(market.LEAGUES).get(lg, lg)}", DIM, 11.5, w=w)[2] + 4
                 y = self.y
                 if v is not None:
-                    t = f"от {self.money(v, lg)}" if e["kind"] == "trade" else self.money(v, lg)
+                    t = f"от {self.money(v, lg)}" if e["kind"] == "trade" else self.money(v, lg, True)
                     _, r, b = self.text(x, y, t, GOLD, 17, True)
                     if e.get("total"): self.text(r + 8, y + 5, f"продают {e['total']}", DIM, 12)
                     h = [q[1] for q in e["hist"][-24:]]
@@ -1704,10 +1743,10 @@ class App:
                     else: self.y += 4; self.flow(x, w, [("Изменить условия", lambda: (setattr(self, "wopen", e["id"]), self.draw()))], 24)
                     if not on and e.get("got") is not None: self.lots(x, w, e, 2)
                 self.y += 6; y = self.y; t = e["target"]
-                self.text(x, y + 4, f"Сообщить при цене до {self.money(t, lg)}" if t else "Цель не задана — нажми – или +", TXT if t else DIM, 12.5)
+                self.text(x, y + 4, f"Сообщить при цене до {self.money(t, lg, e['kind'] == 'ninja')}" if t else "Цель не задана — нажми – или +", TXT if t else DIM, 12.5)
                 for o, m, up in ((60, "–", False), (28, "+", True)):
                     self.pic(x + w - o, y, "plate", 26, 24, CHIP, 4); self.text(x + w - o + 13, y + 11, m, TXT, 15, anchor="center")
-                    self.zone(x + w - o - 2, y - 1, x + w - o + 28, y + 25, lambda up=up: (W_.aim(e["id"], up), self.draw()), "Цель дороже" if up else "Цель дешевле")
+                    self.zone(x + w - o - 2, y - 1, x + w - o + 28, y + 25, lambda up=up: (W_.aim(e["id"], up, (W_.rate(lg, self.cfg.get("cur", "auto"), e["kind"] == "ninja") or 1) if self.cfg.get("cur", "auto") != "auto" else 1), self.draw()), "Цель дороже" if up else "Цель дешевле")
                 self.y += 24
             self.card(row, full=self.wopen == e["id"])
         self.card(opts)
@@ -1725,12 +1764,13 @@ class App:
             z = 8 if w > 640 else 4
             for i in range(0, len(kinds), z):
                 q = kinds[i:i + z]; self.chips([(t, k == on, self.acc if k == on else TXT, lambda k=k: pick(k)) for t, k in q], x - 4, (w + 8) * len(q) / z, 26, 12)
+            self.y += 6; self.curs(x, w, tab == "auction")
         self.card(top, full=True); S = (L or []) if full else (L or [])[:30]; m = -(-len(S) // self.cols) or 1
         def lst(x, w, S=(), last=True):
             if not L: self.y = self.text(x, self.y, none if L is None else "В этом разделе сейчас цен нет", DIM, 12.5, w=w)[2]; return
             for name, v, note, col, f, tip in S:
-                y = self.y; self.text(x + w - 78, y, self.money(v, lg) if v is not None else "—", GOLD, 12.5, True, anchor="ne"); self.text(x + w, y + 1, note, col, 11.5, anchor="ne")
-                self.y = self.text(x, y, name, TXT, 12.5, w=w - 150)[2] + 3; self.zone(x - 6, y - 1, x + w + 6, self.y - 1, f, tip)
+                y = self.y; i = self.text(x + w - 78, y, self.money(v, lg, tab == "auction" and on != "items") if v is not None else "—", GOLD, 12.5, True, anchor="ne")[0]; l = self.cv.bbox(i)[0] / self.k; self.text(x + w, y + 1, note, col, 11.5, anchor="ne")
+                self.y = self.text(x, y, name, TXT, 12.5, w=l - x - 8)[2] + 3; self.zone(x - 6, y - 1, x + w + 6, self.y - 1, f, tip)
             if last and len(L) > 30: self.y += 4; self.flow(x, w, [("Свернуть" if full else f"Показать все {len(L)}", lambda: (setattr(self, "pfull", None if full else (tab, on)), self.draw()))])
         for i in range(0, max(1, len(S)), m): self.card(lambda x, w, i=i: lst(x, w, S[i:i + m], i + m >= len(S)))              # в широком окне список идёт столбцами
 

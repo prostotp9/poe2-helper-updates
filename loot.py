@@ -152,7 +152,7 @@ def word(n, one, few, many):
     n = abs(n) % 100; return many if 11 <= n <= 14 else one if n % 10 == 1 else few if 2 <= n % 10 <= 4 else many
 
 
-def advise(L, maps, tier_price=None):
+def advise(L, maps, tier_price=None, money=lambda v: f"{v:g} сф. возв."):
     """Какие карты бегать: по рангам путевых камней и по видам карт, сколько чистыми в час и сколько смертей.
     Возвращает dict(tiers=[(ранг, карт, чистыми за карту, в час, смертей за карту)], cur, best, down, names=[(карта, карт, чистыми)], say=[строки])."""
     done = [m for m in maps if m.get("end") and m["sec"] >= 30]
@@ -172,7 +172,7 @@ def advise(L, maps, tier_price=None):
     say = []
     if down: say.append(f"На {cur} ранге ты часто умираешь: {dead} {word(dead, 'смерть', 'смерти', 'смертей')} за {len(last)} {word(len(last), 'карту', 'карты', 'карт')}. Спустись на ранг ниже и подтяни защиту — смерть съедает опыт и добычу")
     if best is not None and best != cur and not (down and best > cur):
-        say.append(f"Выгоднее всего у тебя {best} ранг: {next(r[3] for r in tiers if r[0] == best):g} сф. возв. чистыми в час" + (" — выше нынешнего" if best > cur else " — ниже нынешнего, но окупается лучше"))
+        say.append(f"Выгоднее всего у тебя {best} ранг: {money(next(r[3] for r in tiers if r[0] == best))} чистыми в час" + (" — выше нынешнего" if best > cur else " — ниже нынешнего, но окупается лучше"))
     elif best == cur and not down: say.append(f"{cur} ранг окупается у тебя лучше всего — продолжай" + (". Можно пробовать ранг выше" if all(m.get("d", 0) == 0 for m in last) and len(last) >= 3 else ""))
-    if len(names) >= 2 and names[0][2] > 0: say.append(f"Лучшая карта: {names[0][0]} ({names[0][2]:g} за карту), хуже всех: {names[-1][0]} ({names[-1][2]:g})")
+    if len(names) >= 2 and names[0][2] > 0: say.append(f"Лучшая карта: {names[0][0]} ({money(names[0][2])} за карту), хуже всех: {names[-1][0]} ({'−' if names[-1][2] < 0 else ''}{money(abs(names[-1][2]))})")
     return dict(tiers=tiers, cur=cur, best=best, down=down, names=names, say=say)

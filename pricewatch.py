@@ -115,13 +115,13 @@ class Watch:
         with self.lock: self.items = [e for e in self.items if e["id"] != i]
         self.save()
 
-    def aim(self, i, up):
-        """Цель: сообщить, когда цена опустится до неё. Первое нажатие ставит ближайшую круглую цену ниже нынешней."""
+    def aim(self, i, up, one=1):
+        """one — цена сферы, в которой игрок смотрит цены: цель меняется круглыми числами в ней. Цель: сообщить, когда цена опустится до неё. Первое нажатие ставит ближайшую круглую цену ниже нынешней."""
         with self.lock:
             e = next((e for e in self.items if e["id"] == i), None)
             if not e: return
             now = e["hist"][-1][1] if e["hist"] else None
-            e["target"] = step(e["target"] if e["target"] is not None else now or 0, up)       # первое нажатие: шаг от нынешней цены
+            t = step((e["target"] if e["target"] is not None else now or 0) / one, up); e["target"] = t and t * one       # первое нажатие: шаг от нынешней цены
             e["fired"] = bool(e["target"] and now is not None and now <= e["target"])     # уже дешевле цели — не кричим сразу
         self.save()
 
@@ -139,6 +139,15 @@ class Watch:
         """Сколько сфер возвышения стоит божественная сфера."""
         t = self.ninja.get((league, "Currency"), {}); ex, dv = t.get("exalted"), t.get("divine")
         return dv["v"] / ex["v"] if ex and dv and ex["v"] else None
+
+    def rate(self, league, cur, game=False):
+        """Сколько сфер возвышения стоит сфера cur: poe.ninja, а нет её — биржа в игре. game — наоборот, для цен самой биржи."""
+        if cur == "exalted": return 1
+        en = {"divine": "Divine Orb", "chaos": "Chaos Orb"}.get(cur)
+        if not en: return None
+        t = self.ninja.get((league, "Currency"), {}); e, v = t.get("exalted"), t.get(cur); n = v["v"] / e["v"] if e and v and e["v"] else None
+        c = self.cx.price(league, en); c = c[0] if c and (c[1] >= exchange.FEW or not n) else None
+        return (c or n if game else n or c) or None
 
     # --- сеть
     def _get(self, url, data=None):
@@ -191,9 +200,9 @@ class Watch:
             if v:
                 ex = self.ex(e["league"], v["v"], "divine"); ex = ex and self.merge(e["league"], e["en"], ex)["one"]
                 e["url"] = f"https://poe.ninja/poe2/economy/{e['league'].lower().replace(' ', '')}/{re.sub(r'(?<!^)(?=[A-Z])', '-', kind).lower()}/{v['slug']}"
-                return (round(ex, 2), None) if ex else (None, "нет курса сферы возвышения")
+                return (round(ex, 4), None) if ex else (None, "нет курса сферы возвышения")
         m = self.merge(e["league"], e["en"], None)
-        return (round(m["one"], 2), None) if m else (None, "ни биржа, ни poe.ninja не знают этот предмет в этой лиге")
+        return (round(m["one"], 4), None) if m else (None, "ни биржа, ни poe.ninja не знают этот предмет в этой лиге")
 
     def trade(self, host, path, data=None, kind="search"):
         with self.tlock:                                               # проверка цены и слежение — из разных потоков, лимиты общие

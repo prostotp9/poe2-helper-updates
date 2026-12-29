@@ -2,12 +2,12 @@
 Валюта, руны, эссенции, неогранённые камни и прочее с обмена — poe.ninja, мгновенно. Уникальные, редкие, волшебные вещи,
 камни умений, путевые камни и таблички — самые дешёвые похожие предложения на сайте торговли.
 Свойства вещей сопоставлены с сайтом по данным Exiled Exchange 2 (trade_ru.json)."""
-import hashlib, json, re, statistics, threading, time, urllib.parse
+import hashlib, itertools, json, re, statistics, threading, time, urllib.parse
 import live, pricewatch
 
 try: DATA = live.load("trade_ru.json")
 except (OSError, ValueError): DATA = {"stats": {}, "bases": {}, "gems": {}}
-STATS, BASES, GEMS = DATA["stats"], DATA["bases"], DATA["gems"]
+STATS, BASES, GEMS = (live.even(DATA[k]) for k in ("stats", "bases", "gems"))
 UNIQ = {ru: v for ru, v in pricewatch.NAMES["uniques"].items()}
 TAGS = {" (implicit)": "implicit", " (rune)": "rune", " (enchant)": "enchant", " (desecrated)": "desecrated", " (crafted)": "crafted", " (fractured)": "fractured"}
 CAT = {"Helmet": "armour.helmet", "Body Armour": "armour.chest", "Gloves": "armour.gloves", "Boots": "armour.boots", "Shield": "armour.shield", "Buckler": "armour.buckler",
@@ -18,6 +18,9 @@ CAT = {"Helmet": "armour.helmet", "Body Armour": "armour.chest", "Gloves": "armo
        "Talisman": "weapon.talisman", "TrapTool": "weapon.trap", "Charm": "flask.charm", "Flask": "flask", "Jewel": "jewel", "Targe": "armour.targe",
        "CrestShield": "armour.crestshield"}
 LONG = sorted((b for b, v in BASES.items() if len(b) > 3 and v[1] in CAT), key=len, reverse=True)
+PLATES = sorted((b for b, v in BASES.items() if v[1] in ("TowerAugment", "Relic")), key=len, reverse=True)      # плитки и реликвии: у волшебных имя тоже с приставкой
+PROPS = re.compile(r"^(Требуется|Уровень предмета|Гнезда|Качество|Размер стопки|Броня|Уклонение|Энергетический щит|Рунический барьер|Дух|Уровень|Редкость)[^:]*: ")
+HEADS = {"Собственное": "implicit", "Улучшение": "enchant", "Расколотое": "fractured", "Очернённое": "desecrated", "Ремесленное": "crafted"}      # заголовки { … } из Ctrl+Alt+C
 # суммы, как их считает сайт: (шаблон строки, во сколько суммы, множитель)
 EL = {"огню": "fire", "холоду": "cold", "молнии": "light"}
 PSEUDO = {"life": "pseudo.pseudo_total_life", "mana": "pseudo.pseudo_total_mana", "res": "pseudo.pseudo_total_elemental_resistance", "chaos": "pseudo.pseudo_total_chaos_resistance",
@@ -41,7 +44,6 @@ def sums(t):
 
 
 NUM = re.compile(r"(?<![\d)])[+-]?\d+(?:[.,]\d+)?(?:\((?:[^)]*)\))?")
-DEVICE = ("Путевые камни", "Таблички", "Фрагменты карт", "Ключи от сокровищницы", "Осколки")      # то, что кладут в устройство карт
 
 
 def lines(t): return [l.strip() for l in t.replace("\r", "").split("\n")]
@@ -49,7 +51,8 @@ def lines(t): return [l.strip() for l in t.replace("\r", "").split("\n")]
 
 def parse(t):
     """Вещь из текста игры или None. Свойства: [(строка без чисел, [числа], вид)]."""
-    if not t or not t.lstrip().startswith("Класс предмета:") or len(t) > 10000: return None
+    t = live.item(t)
+    if not t: return None
     L = lines(t); parts, cur = [], []
     for l in L:
         if l == "--------": parts.append(cur); cur = []
@@ -71,10 +74,11 @@ def parse(t):
     if not it["tier"]:
         m = re.search(r"\(Ур\. (\d+)\)", it["base"]); it["tier"] = int(m[1]) if m else 0
     for p in parts[1:]:
-        if any(re.match(r"^(Требуется|Уровень предмета|Гнезда|Качество|Размер стопки|Броня|Уклонение|Энергетический щит|Уровень|Редкость)", l) for l in p): continue
+        if any(PROPS.match(l) for l in p): continue                          # «Броня увеличивается на…» — уже свойство, а не строка «Броня: 90»
+        top = "explicit"
         for l in p:
-            if l.startswith("{") or ": " in l and not l.endswith(tuple(TAGS)): continue
-            kind = next((v for s, v in TAGS.items() if l.endswith(s)), "explicit"); l = next((l[:-len(s)] for s in TAGS if l.endswith(s)), l)
+            if l.startswith("{"): top = next((v for w, v in HEADS.items() if l[1:].strip().startswith(w)), "explicit"); continue
+            kind = next((v for s, v in TAGS.items() if l.endswith(s)), top); l = next((l[:-len(s)] for s in TAGS if l.endswith(s)), l)
             st = stat(l)
             if st: it["mods"].append((*st, kind))
     return it
@@ -89,11 +93,13 @@ def stat(l):
         e = STATS[bare]; v = statistics.mean(nums) if nums else (e[3] if len(e) > 3 else None)
         if v is not None and len(e) > 2 and e[2] == 1: v = -v
         return bare, v, e
+    sign = NUM.sub(lambda m: m[0][0] * (m[0][0] in "+-") + "#", l)      # у некоторых знак — часть текста
+    if sign in STATS: return sign, abs(statistics.mean(nums)), STATS[sign]
     if l in STATS: e = STATS[l]; return l, (e[3] if len(e) > 3 else None), e
-    for i in range(len(vals)):                                      # число — часть текста («в 2 раза»): по одному оставляем как есть
-        t = NUM.sub(lambda m, c=iter(range(99)): m[0] if next(c) == i else "#", l)
+    for keep in [k for n in (1, 2, 3) for k in itertools.combinations(range(len(vals)), n)] if len(vals) < 6 else ():      # число — часть текста («в 2 раза», «за 6 секунд, до 5 раз»): оставляем как есть
+        t = NUM.sub(lambda m, c=iter(range(99)): m[0] if next(c) in keep else "#", l)
         if t in STATS:
-            e = STATS[t]; rest = [x for j, x in enumerate(nums) if j != i]
+            e = STATS[t]; rest = [x for j, x in enumerate(nums) if j not in keep]
             return t, (statistics.mean(rest) if rest else None), e
     return None
 
@@ -101,7 +107,8 @@ def stat(l):
 def kind(it):
     """Как оценивать: ninja (обмен), unique, gem, waystone, tablet, gear (редкие и волшебные), base (обычные), None."""
     if it["rar"] == "Уникальный": return "unique"
-    if it["rar"] == "Камень": return "uncut" if it["base"].startswith("Неогранённ") else "gem"
+    if it["base"].startswith("Неогранённ"): return "uncut"                    # игра пишет им редкость «Валюта»
+    if it["rar"] == "Камень": return "gem"
     if it["tier"] and it["cls"].startswith("Путев"): return "waystone"
     if (stack_en(it) or "") in pricewatch.RU: return "ninja"
     b = BASES.get(it["base"]) or BASES.get(base_of(it))
@@ -114,14 +121,15 @@ def kind(it):
 def stack_en(it):
     """Английское имя для poe.ninja: валюта, руны и т.п.; неогранённые камни — с уровнем."""
     n = it["base"]
-    if n.startswith("Неогранённ"): n = f"{n} (уровень {it['lvl']})"
+    if n.startswith("Неогранённ") and "(уровень" not in n: n = f"{n} (уровень {it['lvl']})"
     return pricewatch.NAMES["items"].get(n) or (BASES.get(n) or [None])[0]
 
 
 def base_of(it):
     """База волшебной вещи: в имени приставка и окончание."""
-    n = it["base"]
-    return next((b for b in LONG if b in n), n)
+    n = it["base"]; low = n.lower()
+    if n in BASES: return n
+    return next((b for b in (PLATES if "плитки" in it["cls"].lower() or "реликвии" in it["cls"].lower() else LONG) if b.lower() in low and re.search(r"(?<![а-яё])" + re.escape(b.lower()) + r"(?![а-яё])", low)), n)
 
 
 def query(it, loose=0):
@@ -129,12 +137,18 @@ def query(it, loose=0):
     q = {"status": {"option": "securable"}, "stats": [{"type": "and", "filters": []}], "filters": {}}
     f = q["filters"]; k = kind(it)
     if k == "unique":
+        if it["name"] not in UNIQ:                                      # неопознанная: известна только основа
+            b = BASES.get(it["base"])
+            if not b: return None
+            q["type"] = b[0]; f["type_filters"] = {"filters": {"rarity": {"option": "unique"}}}; return {"query": q, "sort": {"price": "asc"}}
         en, bases = UNIQ[it["name"]]; base = next((b for b in bases if b.startswith("Runemastered ")) if it["base"].startswith("Рунномастерск") else (b for b in bases if not b.startswith("Runemastered ")), bases[0]) if bases else None
         q["name"] = en
         if base: q["type"] = base
         if it["corrupt"]: f["misc_filters"] = {"filters": {"corrupted": {"option": "true"}}}
     elif k == "gem":
-        q["type"] = GEMS.get(it["base"]) or GEMS.get(it["name"]); f["misc_filters"] = {"filters": {"gem_level": {"min": it["lvl"]}, **({"quality": {"min": it["q"]}} if it["q"] else {})}}
+        q["type"] = GEMS.get(it["base"]) or GEMS.get(it["name"])
+        if not q["type"]: return None
+        f["misc_filters"] = {"filters": {"gem_level": {"min": it["lvl"]}, **({"quality": {"min": it["q"]}} if it["q"] else {})}}
     elif k == "waystone":
         f["type_filters"] = {"filters": {"category": {"option": "map.waystone"}}}; f["map_filters"] = {"filters": {"map_tier": {"min": it["tier"], "max": it["tier"]}}}
     elif k in ("base", "type"):
@@ -208,14 +222,14 @@ class Checker:
     def tier(self, t):
         """Обычная цена путевого камня ранга t (для затрат карты, если камень не скопировали). Ждать не заставляет."""
         if t <= 0: return None
-        v = self.tiers.get(t)
-        if (not v or time.time() - v[0] > 7200) and t not in self.busy:
+        lg = self.w.league(); t0, t = t, (lg, t); v = self.tiers.get(t)
+        if (not v or time.time() - v[0] > (7200 if v[1] else 900)) and t not in self.busy:      # не ответили — не долбим сайт, спросим через четверть часа
             self.busy.add(t)
             def run():
-                r = dict(it=dict(tier=t, cls="Путевые камни", rar="Обычный", base="", name="", stack=1, mods=[], corrupt=False, unid=False, ilvl=0, lvl=0, q=0), kind="waystone")
-                try: self.trade(r, r["it"], self.w.league())
+                r = dict(it=dict(tier=t0, cls="Путевые камни", rar="Обычный", base="", name="", stack=1, mods=[], corrupt=False, unid=False, ilvl=0, lvl=0, q=0), kind="waystone")
+                try: self.trade(r, r["it"], lg)
                 except Exception: pass
-                if r.get("value"): self.tiers[t] = (time.time(), r["value"])
+                self.tiers[t] = (time.time(), r.get("value") or (v and v[1]))
                 self.busy.discard(t)
             threading.Thread(target=run, daemon=True).start()
         return v[1] if v else None
@@ -228,17 +242,17 @@ class Checker:
         k = self.key(t)
         if k in self.res and self.res[k].get("state") != "error": return k
         self.res[k] = dict(state="wait", it=it, kind=kind(it), ts=time.time())
-        threading.Thread(target=self.run, args=(k,), daemon=True).start(); return k
+        threading.Thread(target=self.run, args=(k, self.res[k]), daemon=True).start(); return k
 
-    def run(self, k):
-        r = self.res[k]; it = r["it"]; lg = self.w.league()
+    def run(self, k, r):
+        it = r["it"]; lg = self.w.league()
         try:
             if r["kind"] in ("ninja", "uncut"): self.ninja(r, it, lg)
             elif r["kind"]: self.trade(r, it, lg)
             else: r.update(state="none", why="такую вещь не оцениваю")
         except Exception as x: r.update(state="error", why=f"ошибка: {type(x).__name__}")
         with self.lock: self.news.append(k)
-        for o in [o for o, v in self.res.items() if time.time() - v["ts"] > 3600]: self.res.pop(o, None)
+        for o in [o for o, v in list(self.res.items()) if time.time() - v["ts"] > 3600]: self.res.pop(o, None)
 
     def ninja(self, r, it, lg):
         en = stack_en(it); n = url = None; self.w.cx.load()
@@ -255,7 +269,7 @@ class Checker:
             if not q: return r.update(state="none", why="такую вещь не оцениваю")
             code, d = self.w.trade("www", f"/api/trade2/search/poe2/{urllib.parse.quote(lg)}", q)
             if code != 200 or not isinstance(d, dict): return r.update(state="error", why=self.w.why(code, "сайт торговли не принял поиск"))
-            if d.get("total", 0) >= 3 or loose == 2 or len(pick(it)) - loose <= 2: break
+            if (d.get("total") or 0) >= 3 or loose == 2 or len(pick(it)) - loose <= 2: break
         sid, ids = d.get("id"), d.get("result", [])[:10]
         r.update(total=d.get("total", len(d.get("result", []))), url=f"{pricewatch.TRADE['ru']}/trade2/search/poe2/{urllib.parse.quote(lg)}/{sid}", loose=loose, query=q, src="аукцион (сайт торговли)")
         if not ids: return r.update(state="none", why="похожих не продают")

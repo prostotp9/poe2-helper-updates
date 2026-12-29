@@ -1,11 +1,18 @@
 """Вещи игрока. Понимает текст предмета, который игра сама кладёт в буфер по Ctrl+C.
 Ничего не нажимает и не читает память игры. Текст, который не похож на предмет PoE 2, сразу отбрасывается."""
 import json, os, re
+import live, pricecheck
 import treeview as tv
+from build import plan
 from follow import near
 from market import BARE, ICE, bare, caster, gun, kind, life, res, speed
 BASES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gear_bases.json"), encoding="utf8"))
+KINDS = {"Helmet": "Шлем", "Body Armour": "Нагрудник", "Gloves": "Перчатки", "Boots": "Сапоги", "Shield": "Щит", "Targe": "Щит", "CrestShield": "Щит", "Buckler": "Баклер", "Focus": "Фокус", "Quiver": "Колчан",
+         "Amulet": "Амулет", "Ring": "Кольцо", "Belt": "Пояс", "Bow": "Лук", "Crossbow": "Самострел", "Wand": "Жезл", "Sceptre": "Скипетр", "Staff": "Посох", "Warstaff": "Боевой посох", "One Hand Mace": "Булава", "Two Hand Mace": "Двуручная булава",
+         "Spear": "Копьё", "One Hand Sword": "Одноручный меч", "Two Hand Sword": "Двуручный меч", "One Hand Axe": "Топор", "Two Hand Axe": "Двуручный топор", "Dagger": "Кинжал", "Flail": "Кистень", "Talisman": "Талисман"}
+BASES = {**{b: KINDS[v[1]] for b, v in pricecheck.BASES.items() if v[1] in KINDS}, **live.even(BASES)}      # на сайте торговли основ больше, чем в нашем списке
 LONG = sorted(BASES, key=len, reverse=True)
+def word(b, n): return re.search(r"(?<![а-яё])" + re.escape(b) + r"(?![а-яё])", n, re.I)      # «Сапфир» не должен найтись в «Сапфировые сапоги»
 ARMOUR = ("Шлем", "Нагрудник", "Перчатки", "Сапоги", "Амулет", "Пояс"); OFF = ("Щит", "Баклер", "Фокус", "Колчан")
 SLOTS = ("Оружие", "Вторая рука", "Оружие 2", "Шлем", "Нагрудник", "Перчатки", "Сапоги", "Амулет", "Кольцо 1", "Кольцо 2", "Пояс")
 ATTR = {"str": "сила", "dex": "ловкость", "int": "интеллект"}; GEN = {"str": "силы", "dex": "ловкости", "int": "интеллекта"}; ACC = {"str": "силу", "dex": "ловкость", "int": "интеллект"}
@@ -53,34 +60,37 @@ def stat(l, s):
 
 def parse(t):
     """Предмет из текста или None, если это не надеваемая вещь."""
-    if not t or not t.lstrip().startswith("Класс предмета:") or len(t) > 8000: return None
-    L = list(lines(t)); head = L[:L.index("--------")] if "--------" in L else L[:5]
+    t = live.item(t)
+    if not t: return None
+    unid = bool(re.search(r"^Неопознано", t, re.M)); L = list(lines(t)); head = L[:L.index("--------")] if "--------" in L else L[:5]
     names = [l for l in head if not l.startswith(("Класс предмета:", "Редкость:"))]
-    base = next((b for n in reversed(names) for b in LONG if b.lower() in n.lower()), None); cls = head[0].split(":", 1)[1].strip()
+    base = next((b for n in reversed(names) for low in (n.lower(),) for b in LONG if b.lower() in low and word(b, n)), None); cls = head[0].split(":", 1)[1].strip()
     if not base: return None
     rar = next((l.split(":", 1)[1].strip() for l in head if l.startswith("Редкость:")), ""); s, req, dmg, aps = {}, {}, 0, 0
     for l in L[len(head):]:
         k, _, v = l.partition(": ")
         if k == "Требуется" or k in ("Уровень", "Сила", "Ловкость", "Интеллект") and v[:1].isdigit():
-            q = l if k != "Требуется" else v
+            q = re.sub(r"\s*\([^)]*\)", "", l if k != "Требуется" else v)          # «106 (unmet) Сила»
             for rx, a in ((r"Уровень:?\s*(\d+)", "lvl"), (r"(\d+)\s*Сил|Сила:?\s*(\d+)", "str"), (r"(\d+)\s*Ловк|Ловкость:?\s*(\d+)", "dex"), (r"(\d+)\s*Инт|Интеллект:?\s*(\d+)", "int")):
                 m = re.search(rx, q)
                 if m: req[a] = int(next(x for x in m.groups() if x))
-        elif k in ("Броня", "Уклонение", "Энергетический щит"): s[{"Б": "ar", "У": "ev", "Э": "es"}[k[0]]] = num(re.match(r"[\d\s.,]+", v)[0].strip(" ,."))
-        elif k == "Атак в секунду": aps = num(re.match(r"[\d.,]+", v)[0])
+        elif k in ("Броня", "Уклонение", "Энергетический щит") and v[:1].isdigit(): s[{"Б": "ar", "У": "ev", "Э": "es"}[k[0]]] = num(re.match(r"[\d\s.,]+", v)[0].strip(" ,."))
+        elif k == "Атак в секунду" and v[:1].isdigit(): aps = num(re.match(r"[\d.,]+", v)[0])
         elif re.match(r"^(Физический урон|Урон от )", k) and re.match(r"\d+\s*[-–]", v): dmg += sum(sum(map(int, p)) / 2 for p in ((a, b) for a, b in re.findall(r"(\d+)\s*[-–]\s*(\d+)", v)))
         else: stat(l, s)
     if dmg and aps: s["dps"] = round(dmg * aps)
     flat = s.pop("es_flat", 0)
     if flat and "es" not in s: s["es"] = flat                                # на броне прибавка уже внутри общего числа
-    return dict(name=names[0] if names else base, base=base, cat=BASES[base], rar=rar, req=req, st=s, cls=cls)
+    return dict(name=names[0] if names else base, base=base, cat=BASES[base], rar=rar, req=req, st=s, cls=cls, **({"unid": True} if unid else {}))
 
 
-def slot(g, it, fresh=()):
-    """Куда надеть. fresh: слоты, уже записанные в этом заходе."""
+def slot(g, it, fresh=(), key=None):
+    """Куда надеть. fresh: слоты, уже записанные в этом заходе. key: сборка — новое кольцо сравниваем с худшим из двух."""
     c = it["cat"]; twice = next((s for s in fresh if g.get(s) == it), None)
     if twice: return twice                                                   # скопировал одну вещь два раза подряд
     if c == "Кольцо":
+        two = [s for s in ("Кольцо 1", "Кольцо 2") if s in g]
+        if len(two) == 2 and not fresh and key: w = weights(key); return next((s for s in two if g[s] == it), None) or min(two, key=lambda s: sum(v * w.get(k, 0) for k, v in g[s]["st"].items()))
         free = [s for s in ("Кольцо 1", "Кольцо 2") if s not in g]; return free[0] if free else next((s for s in ("Кольцо 1", "Кольцо 2") if s not in fresh), "Кольцо 2")
     if c in ARMOUR: return c
     if c in OFF: return "Вторая рука"
@@ -127,19 +137,77 @@ def attrs(g, cls, key, lvl):
     return a, free
 
 
-def attribute(g, cls, key, lvl):
-    """Какую характеристику брать в узлах «+5 к любой»: (текст, чего не хватает)."""
-    if not g: return "Характеристику бери главную для класса. Скопируй свои вещи, и подскажу точнее", {}
-    a, free = attrs(g, cls, key, lvl); lack = {}; who = {}
-    for s, i in g.items():
-        for k in ATTR:
-            d = i["req"].get(k, 0) - a[k]
-            if d > lack.get(k, 0): lack[k], who[k] = round(d), s.rstrip(" 12").lower()
-    if lack:
-        k = max(lack, key=lack.get); n = -(-lack[k] // 5)
-        return f"В «Характеристике» бери {ACC[k]}: {who[k]} просит {max(i['req'].get(k, 0) for i in g.values())}, без этих узлов у тебя {round(a[k])}. Всего {n} узл. на {ACC[k]}", lack
-    b = BASE.get(cls, (7, 7, 7)); m = list(ATTR)[b.index(max(b))]
-    return f"Вещам характеристик хватает, бери {ACC[m]}", {}
+try: ASK = live.load("attrs.json")                                           # сколько характеристик просят камни умений и основы вещей, собирает make_attrs.py
+except (OSError, ValueError): ASK = {"gems": {}, "bases": {}}
+COST = {100: 1.7, 75: 1.31, 60: 1.07, 50: .911, 40: .74, 34: .63, 33: .62, 25: .49}      # требование камня: 4 + столько за уровень (poe2db); поддержка просит +5
+def ask(p, lvl): return round(4 + COST.get(p, p * .0171) * lvl) if p else 0
+
+
+def wants(key, lvl, g=()):
+    """Чему в сборке нужны характеристики на этом уровне: [(вес, {характеристика: число}, что просит)]. g: записанные вещи, у них требования точные."""
+    out = []; own, arm = gun(key); g = g or {}; have = {i["cat"]: i for i in worn(g).values()}
+    row = lambda n: next((r for r in reversed(ASK["bases"].get(n, ())) if r[0] <= lvl), None)
+    for i in worn(g).values():
+        if i["req"]: out.append((12, {k: i["req"].get(k, 0) for k in ATTR}, i["name"]))
+    for name, cat, _ in () if bare(key, lvl) else own:
+        r = row(cat)
+        if r: out.append((3 if cat.startswith("weapon") else 1, dict(zip(ATTR, r[1:])), name.lower()))
+    for piece in ("Нагрудник", "Шлем", "Перчатки", "Сапоги") if arm else ():
+        r = row(f"{piece} {arm}")
+        if r: out.append((.5, dict(zip(ATTR, r[1:])), piece.lower()))
+    st = [s for s in plan(key)["stages"] if s[0] <= lvl and s[2]]; last = {}; order = []
+    for n, s in enumerate(st):
+        for gem, sup, *_ in s[2]: last[gem] = (n, s[0], sup or last.get(gem, ("", "", ""))[2]); order = [gem] + [o for o in order if o != gem]
+    sup = dict.fromkeys(ATTR, 0)
+    for gem, (n, at, ss) in last.items():
+        w = ASK["gems"].get(gem); new = n >= len(st) - 2                    # камни последних двух этапов растут с тобой, про старые так сказать нельзя
+        if w and not w[3]: out.append((2 if new and gem == st[-1][2][0][0] else 1 if new else .5, {k: ask(p, lvl if new else at) for k, p in zip(ATTR, w)}, f"«{gem}»"))
+        for x in re.sub(r" \(с \d+ ур\.\)", "", ss).split(", ") if new else ():
+            w = ASK["gems"].get(x)
+            if w and w[3]:
+                for k, p in zip(ATTR, w): sup[k] += 5 if p == max(w[:3]) else 0
+    if any(sup.values()): out.append((1, sup, "камни поддержки"))
+    return out
+
+
+def picks(key, cls, lvl, g=None, taken=None, chosen=None):
+    """Что брать в узлах «+5 к любой характеристике»: {узел: (характеристика, почему)}. Смотрим на требования сборки на уровне узла.
+    chosen: что игрок взял на самом деле. Записанные вещи учитываем только для узлов, которые ещё впереди."""
+    P = [q for q in tv.PLANS.get(key, ()) if not tv.NODES[q[0]][5]]; chosen = chosen or {}; a = dict(zip(ATTR, BASE.get(cls, (7, 7, 7)))); out = {}; memo = {}
+    on = lambda q: q[0] in taken if taken is not None else q[1] <= lvl
+    P = [q for q in P if on(q)] + [q for q in P if not on(q)]; worn_ = {k: sum(i["st"].get(k, 0) for i in worn(g).values()) for k in ATTR} if g else {}
+    for q in P:
+        n = tv.NODES[q[0]]
+        if n[2] != "a":
+            s = {}
+            for p in n[4].split(";"): stat(p.strip(), s)
+            for k in ATTR: a[k] += s.get(k, 0)
+            continue
+        real = bool(g) and not on(q); have = {k: a[k] + worn_.get(k, 0) * real for k in ATTR}; at = q[1] if on(q) else max(q[1], lvl); best = None
+        for L in (at, at + 8, at + 20, 65, 90):                               # на этом уровне всего хватает — смотрим, что понадобится дальше
+            if L < at: continue
+            L = min(L, 90)
+            if (L, real) not in memo: memo[L, real] = wants(key, L, g if real else None)
+            W = memo[L, real]; sc = {k: sum(w * (r[k] - have[k]) / r[k] for w, r, _ in W if r[k] > have[k]) for k in ATTR}
+            if max(sc.values()) > 0:
+                k = max(sc, key=sc.get); w, r, who = max((x for x in W if x[1][k] > have[k]), key=lambda x: (x[0], x[1][k])); best = k, f"{who} — нужно {r[k]} {GEN[k]}" + (f" к {L} ур." if w < 5 else ""); break
+        if not best:
+            tot = {k: sum(w * r[k] for w, r, _ in memo[90, real]) for k in ATTR}; best = max(tot, key=tot.get), "главная для этой сборки"
+        if q[0] in chosen: best = chosen[q[0]], "так ты выбрал"
+        out[q[0]] = best; a[best[0]] += 5
+    return out
+
+
+def attribute(g, cls, key, lvl, taken=None, chosen=None):
+    """Какую характеристику брать в ближайшем узле «+5 к любой»: (текст, чего не хватает вещам сверх взятых узлов)."""
+    P = picks(key, cls, lvl, g, taken, chosen); on = lambda q: q[0] in taken if taken is not None else q[1] <= lvl
+    A = [q for q in tv.PLANS.get(key, ()) if q[0] in P]; have, _ = attrs(g or {}, cls, key, lvl); lack = {}
+    for q in A:
+        if on(q): have[P[q[0]][0]] += 5
+    for i in (g or {}).values():
+        for k in ATTR: lack[k] = max(lack.get(k, 0), i["req"].get(k, 0) - have[k])
+    n = next((P[q[0]] for q in A if not on(q)), None)
+    return (f"В «+5 к характеристике» бери {ACC[n[0]]}: {n[1]}" if n else "Все узлы «+5 к характеристике» по сборке уже взяты"), {k: round(v) for k, v in lack.items() if v > 0}
 
 
 def holes(g, cls, key, lvl, done=(), act=1):

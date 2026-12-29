@@ -1,12 +1,13 @@
 """Лут трекер: что принесла каждая карта и во что она обошлась.
 Источник добычи — вещи, скопированные в игре (Ctrl+C), и быстрые кнопки «+1» для валюты. Карты и время — из журнала игры.
 На карте всё скопированное — добыча этой карты. В убежище в первые 10 минут после карты — тоже её добыча,
-а путевые камни, таблички и фрагменты — затраты на следующую карту. Решение можно поменять кнопкой в карточке цены."""
+а путевые камни, плитки и фрагменты — затраты на следующую карту. Решение можно поменять кнопкой в карточке цены."""
 import json, os, time
+import live
 
 AFTER = 600                          # сколько секунд после карты скопированное ещё считается её добычей
 GAP = 2400                           # перерыв больше 40 минут — новая сессия
-DEVICE = ("Путевые камни", "Таблички", "Фрагменты карт", "Ключи от сокровищницы", "Осколки", "Реликварии")
+DEVICE = ("Путевые камни", "Плитки", "Обрывки карт", "Верховные ключи", "Прочие предметы карт", "Камни Разлома", "Начертанные Ультиматумы", "Журналы экспедиции", "Журнал экспедиции")      # так классы называет игра
 QUICK = [("Сфера возвышения", "Exalted Orb", "возвышения"), ("Божественная сфера", "Divine Orb", "божественная"), ("Сфера хаоса", "Chaos Orb", "хаоса"),
          ("Сфера ваал", "Vaal Orb", "ваал"), ("Сфера отмены", "Orb of Annulment", "отмены"), ("Сфера царей", "Regal Orb", "царей")]
 TIER0 = 64                           # уровень области = 64 + ранг путевого камня
@@ -15,13 +16,15 @@ TIER0 = 64                           # уровень области = 64 + ра
 class Loot:
     def __init__(self, path):
         self.path = path
-        try:
-            with open(path, encoding="utf8") as f: d = json.load(f)
-        except (OSError, ValueError): d = {}
-        self.maps, self.next, self.out = d.get("maps", {}), d.get("next", []), d.get("out", [])      # out: добыча вне карт
+        d = live.read(path); get = lambda k, kind: d[k] if isinstance(d.get(k), kind) else kind()
+        self.maps, self.next, self.out = get("maps", dict), get("next", list), get("out", list)      # out: добыча вне карт
 
     def save(self):
         for s in sorted(self.maps, key=lambda s: self.maps[s]["t"])[:-500]: self.maps.pop(s)      # хватит последних 500 карт
+        try: self.write()
+        except OSError: pass                                            # файл держит антивирус: запишем в следующий раз
+
+    def write(self):
         os.makedirs(os.path.dirname(self.path) or ".", exist_ok=True)
         with open(self.path + ".tmp", "w", encoding="utf8") as f: json.dump({"maps": self.maps, "next": self.next[-20:], "out": self.out[-200:]}, f, ensure_ascii=False, separators=(",", ":"))
         os.replace(self.path + ".tmp", self.path)
@@ -70,23 +73,23 @@ class Loot:
 
     def move(self, h, to, cur=None):
         """Переложить запись: в добычу карты, в затраты следующей карты или убрать совсем."""
-        rec = None
-        for l in [m["loot"] for m in self.maps.values()] + [m["cost"] for m in self.maps.values()] + [self.next, self.out]:
-            for r in list(l):
-                if r["h"] == h: l.remove(r); rec = r
-        if not rec or to == "drop": return
+        got = self.find(h)                                              # такая же стопка могла выпасть и на прошлых картах: их добычу не трогаем
+        if not got: return
+        l, rec = got; l[:] = [r for r in l if r is not rec]
+        if to == "drop": return
         if to == "cost": self.next.append(rec)
         elif to == "loot":
             m = cur or self.last() or (max(self.maps.values(), key=lambda m: m["t"]) if self.maps else None)
             (m["loot"] if m else self.out).append(rec)
 
     def where(self, h):
-        for m in self.maps.values():
-            if any(r["h"] == h for r in m["loot"]): return "loot"
-            if any(r["h"] == h for r in m["cost"]): return "cost"
-        if any(r["h"] == h for r in self.next): return "cost"
-        if any(r["h"] == h for r in self.out): return "out"
-        return None
+        got = self.find(h)
+        return got and ("cost" if got[0] is self.next or any(got[0] is m["cost"] for m in self.maps.values()) else "out" if got[0] is self.out else "loot")
+
+    def find(self, h):
+        """Самая свежая запись этой вещи: (список, запись) или None."""
+        L = [m["loot"] for m in self.maps.values()] + [m["cost"] for m in self.maps.values()] + [self.next, self.out]
+        return max(((l, r) for l in L for r in l if r["h"] == h), key=lambda q: q[1].get("ts", 0), default=None)
 
     def quick(self, cur, ru, en, n=1, v=None):
         """Кнопка «+1»: валюта в добычу текущей или только что законченной карты."""

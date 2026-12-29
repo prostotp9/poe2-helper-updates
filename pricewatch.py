@@ -9,11 +9,16 @@ TRADE = {"ru": "https://ru.pathofexile.com", "www": "https://www.pathofexile.com
 NINJA = "https://poe.ninja/poe2/api/economy/exchange/current/overview?league={}&type={}"
 TYPES = ("Currency", "Fragments", "Runes", "Essences", "SoulCores", "Idols", "Abyss", "UncutGems", "LineageSupportGems", "Expedition", "Ritual", "Delirium", "Breach", "Verisium")
 EVERY, NINJA_EVERY, GAP = 600, 900, 3          # поиск раз в 10 минут, poe.ninja раз в 15, между запросами к сайту не меньше 3 секунд
+LONG = 60                                      # ждать разрешения сайта дольше минуты не заставляем: скажем и проверим позже
 STEPS = [1, 2, 3, 5, 7, 10, 15, 20, 30, 50, 70, 100, 150, 200, 300, 500, 700, 1000, 1500, 2000, 3000, 5000, 7000, 10000]
 try: NAMES = live.load("pricewatch_ru.json")
 except (OSError, ValueError): NAMES = {"uniques": {}, "items": {}}
+NAMES = {**NAMES, "uniques": live.even(NAMES["uniques"]), "items": live.even(NAMES["items"])}
 RU = {en: ru for ru, en in NAMES["items"].items()}
 LINK = re.compile(r"https?://(?:(ru|www)\.)?pathofexile\.com/trade2/search/poe2/([^/?#\s]+)(?:/([A-Za-z0-9]+))?/?(?:\?q=(\S+))?")
+
+
+def real(v): return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
 def offer(t):
@@ -26,7 +31,8 @@ def offer(t):
         except ValueError: q = None
         if not (sid or q): return None
         return dict(kind="trade", host=host, league=league, sid=sid, query=q, name="Поиск с сайта торговли", url=t)
-    if not t.startswith("Класс предмета:"): return None
+    t = live.item(t)
+    if not t: return None
     L = [l.strip() for l in t.splitlines() if l.strip()]; head = L[:L.index("--------")] if "--------" in L else L[:4]
     rar = next((l.split(":", 1)[1].strip() for l in head if l.startswith("Редкость:")), "")
     names = [l for l in head if not l.startswith(("Класс предмета:", "Редкость:"))]
@@ -67,37 +73,45 @@ class Limit:
         self.until = max(self.until, time.time() + GAP)
 
     def read(self, h, code):
+        h = {k.lower(): v for k, v in h.items()}                       # регистр заголовков у серверов разный
         now, wait = time.time(), 0
-        for rule in (h.get("X-Rate-Limit-Rules") or "").split(","):
-            rule = rule.strip()
+        for rule in (h.get("x-rate-limit-rules") or "").split(","):
+            rule = rule.strip().lower()
             if not rule: continue
-            lim, st = h.get(f"X-Rate-Limit-{rule}") or "", h.get(f"X-Rate-Limit-{rule}-State") or ""
+            lim, st = h.get(f"x-rate-limit-{rule}") or "", h.get(f"x-rate-limit-{rule}-state") or ""
             for a, b in zip(lim.split(","), st.split(",")):
                 try: mx, per, _ = map(int, a.split(":")); cur, _, ban = map(int, b.split(":"))
                 except ValueError: continue
                 if ban: wait = max(wait, ban)
                 elif cur >= mx - 1: wait = max(wait, per)                # следующий запрос упрётся в предел: переждём окно
         if code == 429:
-            try: wait = max(wait, int(h.get("Retry-After") or 60))
+            try: wait = max(wait, int(h.get("retry-after") or 60))
             except ValueError: wait = max(wait, 60)
         self.until = max(self.until, now + wait)
 
 
+SOON = ("нет связи с сайтом", "сайт просит подождать — проверю позже")
+
+
 class Watch:
     """Список слежения. Поток проверяет цены; помощник раз в полсекунды забирает новости из self.news."""
-    def __init__(self, path, league=lambda: "Conquerors of Wraeclast", get=None):
-        self.path, self.league, self.lock, self.news, self.stop = path, league, threading.Lock(), [], threading.Event()
+    def __init__(self, path, league=lambda: "Conquerors of Wraeclast", get=None, sell=lambda: ""):
+        self.sell = sell; self.path, self.league, self.lock, self.news, self.stop = path, league, threading.Lock(), [], threading.Event()
         self.get = get or self._get; self.tlock = threading.Lock(); self.lim = {"search": Limit(), "fetch": Limit()}; self.ninja, self.nfresh, self.nwait, self.thread = {}, {}, {}, None; self.cx = exchange.Exchange(lambda u: self.get(u), os.path.join(os.path.dirname(path), "exchange.json"))
-        try:
-            with open(path, encoding="utf8") as f: self.items = [e for e in json.load(f)["items"] if isinstance(e, dict) and e.get("kind") in ("trade", "ninja")]
-        except (OSError, ValueError, KeyError, TypeError): self.items = []
+        self.items, self.flock = [], threading.Lock()
+        for n, e in enumerate(live.read(path).get("items") or []):
+            if isinstance(e, dict) and (e.get("en") if e.get("kind") == "ninja" else e.get("kind") == "trade" and (e.get("query") or e.get("sid"))):      # чего не хватает — по умолчанию
+                self.items.append({"id": f"old{n}", "name": "Поиск", "league": league(), "target": None, "err": "", "fired": False, **e, "hist": e.get("hist") or [], "last": e.get("last") or 0})
 
     # --- список
     def save(self):
-        with self.lock: d = json.dumps({"items": self.items}, ensure_ascii=False)
-        os.makedirs(os.path.dirname(self.path), exist_ok=True)
-        with open(self.path + ".tmp", "w", encoding="utf8") as f: f.write(d)
-        os.replace(self.path + ".tmp", self.path)
+        with self.flock:                                               # пишут и окно, и поток проверки
+            with self.lock: d = json.dumps({"items": self.items}, ensure_ascii=False)
+            try:
+                os.makedirs(os.path.dirname(self.path), exist_ok=True)
+                with open(self.path + ".tmp", "w", encoding="utf8") as f: f.write(d)
+                os.replace(self.path + ".tmp", self.path)
+            except OSError: pass                                       # файл держит антивирус: запишем в следующий раз, поток проверки падать не должен
 
     def add(self, c):
         """Добавить из offer(). Возвращает запись (новую или уже бывшую)."""
@@ -107,7 +121,7 @@ class Watch:
             c = {**c, "league": c.get("league") or self.league()}; c["orig"] = key(c)
             old = next((e for e in self.items if same(e, c)), None)
             if old: return old
-            e = {**c, "id": f"{time.time():.3f}", "hist": [], "target": None, "last": 0, "err": "", "fired": False}
+            e = {**c, "id": f"{time.time():.3f}", "hist": [], "target": None, "last": 0, "err": "", "fired": False, "sold": self.sell(), "paid": bool(c.get("sid") or "?q=" in (c.get("url") or "") and c.get("name") == "Поиск с сайта торговли")}      # вставленная ссылка — со своими условиями
             self.items.append(e)
         self.save(); self.kick(); return e
 
@@ -125,12 +139,26 @@ class Watch:
             e["fired"] = bool(e["target"] and now is not None and now <= e["target"])     # уже дешевле цели — не кричим сразу
         self.save()
 
+    def eff(self, e):
+        """Запрос, который уйдёт на сайт: сферы общие, если для этого поиска игрок не выбрал свои."""
+        import wishes
+        return wishes.pay(e["query"], self.sell()) if e.get("query") and not e.get("paid") else e.get("query")
+
+    def turn(self):
+        """Общие сферы сменились: проверить заново. Прежние цены — за другие сферы, их откладываем и вернём вместе с выбором."""
+        with self.lock:
+            for e in self.items:
+                if e["kind"] != "trade" or e.get("paid"): continue
+                H = e.setdefault("hists", {}); H[e.get("sold", "")] = e["hist"]; e["sold"] = self.sell()
+                e.update(hist=H.pop(e["sold"], []), url=None, total=None, got=None, near=None, last=0, err="", fired=False, here=None, after=time.time() + 2, rev=e.get("rev", 0) + 1)
+        self.save()
+
     def edit(self, i, q):
         """Поменять сам поиск. Прежние цены были для другого поиска, их забываем; проверка — через пару секунд, когда игрок закончит нажимать."""
         with self.lock:
             e = next((e for e in self.items if e["id"] == i), None)
             if not e: return
-            e.setdefault("first", e.get("query")); e.update(query=q, sid=None, url=None, total=None, hist=[], last=0, err="", fired=False, src=e.get("lot") or e.get("src"), lot=None, got=None, near=None, after=time.time() + 2, rev=e.get("rev", 0) + 1)
+            e.setdefault("first", e.get("query")); import wishes; e.update(query=q, paid=wishes.sell(q) != self.sell(), sold=self.sell(), hists={}, sid=None, url=None, total=None, hist=[], last=0, err="", fired=False, src=e.get("lot") or e.get("src"), lot=None, got=None, near=None, after=time.time() + 2, rev=e.get("rev", 0) + 1)
         self.save()
 
     def price(self, e): return e["hist"][-1][1] if e.get("hist") else None
@@ -167,13 +195,17 @@ class Watch:
         k = (league, kind)
         if time.time() - self.nfresh.get(k, 0) > NINJA_EVERY and time.time() > self.nwait.get(k, 0):
             code, _, d = self.get(NINJA.format(urllib.parse.quote(league), kind))
-            if code == 200 and isinstance(d, dict):
-                names = {i["id"]: i for i in d.get("items", [])}; t = {}
-                for l in d.get("lines", []):
+            t = {}
+            try:
+                names = {i["id"]: i for i in d["items"]}
+                for l in d["lines"]:
                     i = names.get(l.get("id"))
-                    if i and l.get("primaryValue"): t[l["id"]] = {"v": l["primaryValue"], "name": i.get("name"), "slug": i.get("detailsId"), "type": kind, "week": (l.get("sparkline") or {}).get("totalChange")}
-                for v in list(t.values()): t["name:" + (v["name"] or "")] = v
-                self.ninja[k] = t; self.nfresh[k] = time.time()
+                    v, w = l.get("primaryValue"), (l.get("sparkline") or {}).get("totalChange")
+                    if i and real(v) and v > 0 and isinstance(i.get("name"), str): t[l["id"]] = {"v": v, "name": i["name"], "slug": i.get("detailsId"), "type": kind, "week": w if real(w) else None}
+                for v in list(t.values()): t["name:" + v["name"]] = v
+                good = code == 200
+            except (KeyError, TypeError, ValueError, AttributeError): good = False     # непонятный ответ: потоки цен падать не должны
+            if good: self.ninja[k] = t; self.nfresh[k] = time.time()
             else: self.nwait[k] = time.time() + 120                        # не ответил: спросим через пару минут
         return self.ninja.get(k)
 
@@ -207,7 +239,9 @@ class Watch:
 
     def trade(self, host, path, data=None, kind="search"):
         with self.tlock:                                               # проверка цены и слежение — из разных потоков, лимиты общие
-            lim = self.lim[kind]; lim.wait(self.stop)
+            lim = self.lim[kind]
+            if lim.until - time.time() > LONG: return 429, None
+            lim.wait(self.stop)
             code, h, d = self.get(TRADE[host] + path, data); lim.read(h, code); return code, d
 
     def check_trade(self, e):
@@ -216,7 +250,7 @@ class Watch:
             code, d = self.trade(host, f"/api/trade2/search/poe2/{urllib.parse.quote(lg)}/{e['sid']}")
             if code != 200 or not isinstance(d, dict) or not d.get("query"): return None, self.why(code, "не удалось прочитать поиск по ссылке")
             q = e["query"] = {"query": d["query"], "sort": d.get("sort") or {"price": "asc"}}
-        q = {**q, "sort": {"price": "asc"}}
+        q = {**self.eff(e), "sort": {"price": "asc"}}; host = self.host(q, host)
         code, d = self.trade(host, f"/api/trade2/search/poe2/{urllib.parse.quote(lg)}", q)
         if code != 200 or not isinstance(d, dict) or "result" not in d: return None, self.why(code, "сайт торговли не принял поиск")
         sid, ids, total = d.get("id"), d["result"][:10], d.get("total", len(d["result"]))
@@ -229,6 +263,11 @@ class Watch:
         e["got"] = self.lots(e, q, d); got = [r["v"] for r in e["got"] if r["v"]]; self.similar(e, q)
         return (round(min(got), 2), None) if got else (None, "у предложений нет цены")
 
+    @staticmethod
+    def host(q, own="www"):
+        """Где искать: русский сайт отвечает по-русски, и видно, чего вещи не хватает. Но названия он понимает только русские, а у нас они бывают английские."""
+        t = str(q["query"].get("name") or "") + str(q["query"].get("type") or ""); return own if isinstance(q["query"].get("type"), dict) else "ru" if not t or re.search("[а-яё]", t, re.I) else "www"
+
     def lots(self, e, q, d):
         """Предложения сайта для показа: [{id, name, v, say, bad}]. Вещь, с которой начали, — в конце: ищут ведь другую."""
         import upgrade, wishes
@@ -237,10 +276,12 @@ class Watch:
             p = ((r or {}).get("listing") or {}).get("price") or {}; i = (r or {}).get("item") or {}
             try: v = self.ex(e["league"], float(p["amount"]), p["currency"])
             except (KeyError, TypeError, ValueError): v = None
-            try: say, bad = wishes.judge(q, upgrade.text(i))
+            M = [upgrade.mod(m)[0] for m in i.get("explicitMods") or []]
+            try: say, bad = wishes.judge(q, upgrade.text(i)) if not M or re.search("[а-яё]", " ".join(M), re.I) else ("", [])      # ответ на английском со словарём не сверить
             except Exception: say, bad = "", []                         # вещь с непонятными свойствами всё равно показываем
-            say = say or ", ".join(upgrade.MARK.sub(r"\1", str(m)) for m in (i.get("explicitMods") or [])[:3])
-            out.append(dict(id=(r or {}).get("id"), name=i.get("name") or i.get("typeLine") or "Вещь", v=v and round(v, 2), raw=[p.get("amount"), p.get("currency")], say=say, bad=bad))
+            say = say or ", ".join(M[:3])
+            raw = [p.get("amount"), p.get("currency")]; raw = raw if real(raw[0]) and isinstance(raw[1], str) else [None, None]
+            out.append(dict(id=(r or {}).get("id"), name=str(i.get("name") or i.get("typeLine") or "Вещь"), v=v and round(v, 2), raw=raw, say=say, bad=bad))
         old = e.get("lot") or e.get("src"); return sorted(out, key=lambda r: r["id"] == old)
 
     def similar(self, e, q):
@@ -253,7 +294,7 @@ class Watch:
         for miss in ((0,) if n < 2 else (1, 2) if n > 3 else (1,)):
             z = wishes.loosen(q, miss)
             if not z or e.get("rev", 0) != rev: break
-            path = urllib.parse.quote(e["league"]); host = e.get("host") or "www"; code, d = self.trade(host, f"/api/trade2/search/poe2/{path}", z)
+            path = urllib.parse.quote(e["league"]); host = self.host(z, e.get("host") or "www"); code, d = self.trade(host, f"/api/trade2/search/poe2/{path}", z)
             if code != 200 or not isinstance(d, dict): return
             ids = [i for i in d.get("result") or [] if i not in seen][:10]
             if not ids: continue
@@ -265,7 +306,7 @@ class Watch:
 
     @staticmethod
     def why(code, t):
-        return {0: "нет связи с сайтом", 429: "сайт просит подождать — проверю позже", 403: "сайт закрыл доступ", 404: "поиск не найден или устарел"}.get(code, t)
+        return {0: SOON[0], 429: SOON[1], 403: "сайт закрыл доступ", 404: "поиск не найден или устарел"}.get(code, t)
 
     def check(self, e):
         rev = e.get("rev", 0)
@@ -274,6 +315,7 @@ class Watch:
         with self.lock:
             if e.get("rev", 0) != rev: e.update(url=None, got=None, near=None, total=None); return             # пока проверяли, поиск поменяли
             e["last"], e["err"] = time.time(), err or ""
+            if err in SOON and e["kind"] == "trade": e["last"] -= EVERY - 120         # нет связи или просят подождать: ещё раз через пару минут
             if v is None: return
             e["hist"] = (e["hist"] + [[int(time.time()), v, e.get("total")]])[-96:]
             t = e.get("target")

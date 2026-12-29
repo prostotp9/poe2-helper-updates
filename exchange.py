@@ -16,7 +16,7 @@ def digest(d):
     """Ответ за час -> {лига: {(предмет, валюта расчёта): [штук, валюты]}}. Берём только пары с возвышением, божественной и хаосом."""
     out = {}
     for m in d["markets"]:
-        a, b = (i.removeprefix(HEAD) for i in m["market_id"].split("|")); v = {k.removeprefix(HEAD): n for k, n in m["volume_traded"].items()}
+        a, b = (i.removeprefix(HEAD) for i in m["market_id"].split("|")); v = {k.removeprefix(HEAD): n for k, n in m["volume_traded"].items() if isinstance(n, (int, float))}
         if not v.get(a) or not v.get(b): continue
         t = out.setdefault(m["league"], {})
         for x, y in ((a, b), (b, a)):

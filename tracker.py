@@ -70,7 +70,7 @@ class Tracker:
         try:
             with open(path, encoding="utf8") as f: self.s.update(json.load(f))
         except FileNotFoundError: pass
-        except ValueError: os.replace(path, path + ".broken")
+        except (ValueError, TypeError): os.replace(path, path + ".broken")
         if self.s.get("v", 1) < 2: self._heal(); self.s["v"] = 2
         self.zone, self.zone_lvl, self.scene, self.fight = None, 0, "", None
         self.asks, self.now = [], ""                          # письма о покупке, только пока окно открыто
@@ -133,6 +133,10 @@ class Tracker:
             if tmp.get("full") and not c.get("tree"): c["full"] = True
             if tmp.get("tree"): c["tree"] = {**c.get("tree", {}), **tmp["tree"]}
             if c["lvl"] == 1 and tmp.get("est"): c["lvl"], c["est"] = tmp["lvl"], True
+            if tmp.get("gear"): c["gear"] = {**c.get("gear", {}), **tmp["gear"]}      # вещи, сборка и отметки, пока имени ещё не знали
+            if tmp.get("did"): c["did"] = list(dict.fromkeys(c.get("did", []) + tmp["did"]))
+            for k in ("build", "alt", "sure", "stay", "mk", "mkf", "last", "attr"):
+                if k in tmp: c.setdefault(k, tmp[k])
             c["far"], c["act"] = max(c["far"], tmp["far"]), max(c["act"], tmp["act"])
             del self.s["chars"][TEMP]
         if self.zone: self._visit()
@@ -286,7 +290,8 @@ class Tracker:
         if m:
             if m[1] < self.s["last_ts"] or m[2] in ("(null)", "(unknown)"): return False
             self.scene = m[2]
-            if self.c and self.c.get("run") and not self.c["maps"][-1]["n"]: self.c["maps"][-1]["n"] = m[2]
+            r = self.c and self.c.get("run"); e = r and next((e for e in reversed(self.c.get("maps", ())) if e["s"] == r[0]), None)
+            if e and not e["n"]: e["n"] = m[2]
             return True
         m = RX_ASK.match(line)
         if m: return m[1] >= self.s["last_ts"] and self._ask(*m.groups())

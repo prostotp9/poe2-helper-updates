@@ -7,6 +7,7 @@ NODES, EDGES, PLANS = D["nodes"], D["edges"], D["plans"]
 PHASES = {k[:-1]: (PLANS[k[:-1]], PLANS.pop(k)) for k in list(PLANS) if k[-1] == "b"}      # сборки, чьё древо на каком-то уровне меняется: до и после
 R = {"": 34, "a": 34, "j": 50, "n": 62, "k": 85, "s": 110}                 # радиусы узлов в единицах древа
 BACK, LINE, DOT, GOLD, TXT, GREEN = "#0c0a08", "#2d261c", "#40372a", "#e2b866", "#ece3cf", "#93c784"
+ATTR = {"str": ("С", "#cf5f52"), "dex": ("Л", "#5fae5a"), "int": ("И", "#5b8fe0")}      # буква и цвет характеристики, как в игре: сила красная, ловкость зелёная, интеллект синий
 LINK = {}
 IDS = D["ids"]                                                              # номер узла в журнале игры: узел древа
 _one = {}
@@ -56,10 +57,11 @@ def steps(key, asc=False):
     return out + [cur] if cur else out
 
 
-def names(step):
-    """Мелкие узлы шага одной строкой: «Урон чарами ×4»."""
+WORDS = {"str": "сила", "dex": "ловкость", "int": "интеллект"}
+def names(step, marks=()):
+    """Мелкие узлы шага одной строкой: «Урон чарами ×4». marks: какую характеристику брать в узлах «+5»."""
     n = {}
-    for q in step[:-1] if big(step[-1][0]) else step: t = NODES[q[0]][3]; n[t] = n.get(t, 0) + 1
+    for q in step[:-1] if big(step[-1][0]) else step: t = f"+5 {WORDS[marks[q[0]]]}" if q[0] in marks else NODES[q[0]][3]; n[t] = n.get(t, 0) + 1
     return ", ".join(t + (f" ×{c}" if c > 1 else "") for t, c in n.items())
 
 
@@ -95,8 +97,10 @@ def tiers(old, new, later):
     return _tiers[key]
 
 
-def draw(w, h, cam, acc, old, now, later, sel=None, k=1.0, q=2, extra=()):
-    """Картинка w×h. old, later — множества узлов; extra — крюк ради вещей; now — узлы шага по порядку, они пронумерованы."""
+def draw(w, h, cam, acc, old, now, later, sel=None, k=1.0, q=2, extra=(), marks=None):
+    """Картинка w×h. old, later — множества узлов; extra — крюк ради вещей; now — узлы шага по порядку, они пронумерованы.
+    marks: {узел: характеристика} — такие узлы красим её цветом и подписываем буквой."""
+    marks = marks or {}
     cx, cy, z = cam; z *= q; W, H = w * q, h * q
     im = Image.new("RGB", (W, H), BACK); d = ImageDraw.Draw(im); P = lambda x, y: ((x - cx) * z + W / 2, (y - cy) * z + H / 2)
     num = {i: n for n, i in enumerate(now, 1)}; new = set(num); start = {i for i, n in NODES.items() if n[2] == "s"}; far = mix(acc, BACK, .45)
@@ -122,7 +126,17 @@ def draw(w, h, cam, acc, old, now, later, sel=None, k=1.0, q=2, extra=()):
         if st == 3: r = max(r, (6.5 if big(i) else 5) * q * k)
         if not (-r < x < W + r and -r < y < H + r): continue
         o = max(1, round(1.3 * q * k)); box = (x - r, y - r, x + r, y + r)
-        if SHEET and i in ICON and n[2] != "s" and r >= 7 * q * k:            # крупно: иконка в кольце цвета состояния
+        m = ATTR.get(marks.get(i)) if st in (1, 2, 3) else None
+        if m:
+            r = max(r, (9 if st == 3 else 3.8) * q * k); box = (x - r, y - r, x + r, y + r); ring = (0, far, acc, GOLD)[st]; rw = max(o, round(r * .16)); big_ = r >= 5 * q * k
+            if st == 3: d.ellipse((x - r - 2 * o, y - r - 2 * o, x + r + 2 * o, y + r + 2 * o), fill=mix(GOLD, BACK, .35))
+            d.ellipse(box, fill=ring); d.ellipse((x - r + rw, y - r + rw, x + r - rw, y + r - rw), fill=mix(m[1], BACK, .62) if st == 1 else m[1])
+            if big_: d.text((x, y), m[0], fill=TXT if st == 1 else BACK, font=font(r * 1.15), anchor="mm")
+            if st == 3:
+                b = max(6 * q * k, r * .42); bx, by = x + r * .72 + b * .72, y - r * .72 - b * .72
+                d.ellipse((bx - b - o, by - b - o, bx + b + o, by + b + o), fill=BACK); d.ellipse((bx - b, by - b, bx + b, by + b), fill=GOLD)
+                d.text((bx, by), str(num[i]), fill=BACK, font=font(b * 1.25), anchor="mm")
+        elif SHEET and i in ICON and n[2] != "s" and r >= 7 * q * k:            # крупно: иконка в кольце цвета состояния
             ring = (DOT, far, acc, GOLD, GREEN)[st]; rw = max(o, round(r * (.16 if st else .1)))
             if st == 3: d.ellipse((x - r - 2 * o, y - r - 2 * o, x + r + 2 * o, y + r + 2 * o), fill=mix(GOLD, BACK, .35))
             d.ellipse(box, fill=ring); c = max(4, round(2 * (r - rw))); pic = icon(i, c, (2, 1, 0, 0, 0)[st]); im.paste(pic, (round(x - c / 2), round(y - c / 2)), pic)

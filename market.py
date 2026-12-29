@@ -124,6 +124,7 @@ def mine(own, lvl, budget, sell=""):
     if own.get("cap"):
         p = f.setdefault("trade_filters", {}).setdefault("filters", {}); p.pop("price", None)
         if budget or sell: p["price"] = price(budget, sell)
+    elif not own.get("paid"): import wishes; q = wishes.pay(q, sell)             # цену правил сам, а сферы — общие
     return q
 
 

@@ -5,7 +5,7 @@ from route import ZONES, BONUS
 from PIL import Image, ImageDraw, ImageTk
 from build import BUILDS, FEEL, FILE, LIB, PART_TREE, TREE_SRC, base, cls_of as b_cls, key_of, keys, num, plan
 from bosses import DMG, advice
-import coach, exchange, extra, filters, follow, fresh, gear, market, novice, suggest, treeview as tv, pricewatch, pricecheck, loot, upgrade, why, wishes
+import coach, exchange, extra, filters, follow, fresh, gear, live, market, novice, suggest, treeview as tv, pricewatch, pricecheck, loot, upgrade, why, wishes
 from extra import SEARCH, MAPS, TIERS
 try: import winsound
 except ImportError: winsound = None
@@ -108,10 +108,10 @@ class App:
         self.tr = Tracker(os.path.join(data, "progress.json"))
         self.log = Log(log); self.log.saved = tuple(self.tr.s.get("log", ("", 0)))
         self.cfg = {"x": 40, "y": 160, "alpha": 0.95, "compact": False, "prices": True, "zoom": 1, "width": 384, "small": 384, "height": 0, "wide": False, "wwide": 1120, "swide": 760, "hwide": 440, "pos": {}, "auto": True, "fresh": True, "news": [], "novice": True, "known": [], "met": False, "look": {"town": False, "field": True}}; self.prices = Prices();
-        try: self.cfg.update(json.load(open(CFG, encoding="utf8")))
-        except (OSError, ValueError): pass
-        try: self.changes = json.load(open(os.path.join(HERE, "changes.json"), encoding="utf8"))
-        except (OSError, ValueError): self.changes = []
+        num_ = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
+        self.cfg.update({k: v for k, v in live.read(CFG).items() if k not in self.cfg or type(v) is type(self.cfg[k]) or num_(v) and num_(self.cfg[k])})      # испорченная настройка — берём обычную
+        self.cfg["look"] = {"town": False, "field": True, **self.cfg["look"]}
+        self.changes = live.read(os.path.join(HERE, "changes.json"), list)
         top = max((q["n"] for q in self.changes), default=0); self.hist = False                       # «Что нового»: с чем игрок уже знаком; новичку прошлые обновления не показываем
         if type(self.cfg.get("told")) is not int: self.cfg["told"] = max(0, top - 3) if self.cfg["met"] or self.tr.s.get("chars") else top
         if self.cfg["told"] < top: self.cfg["news"] = [t for t in self.cfg["news"] if not t.startswith("Помощник обновился")]
@@ -120,13 +120,13 @@ class App:
         r.overrideredirect(True); r.attributes("-topmost", True); r.attributes("-alpha", self.cfg["alpha"])
         G = u32.GetSystemMetrics; x = max(G(76), min(self.cfg["x"], G(76) + G(78) - 100)); y = max(G(77), min(self.cfg["y"], G(77) + G(79) - 100))      # 76, 77: экран бывает и слева от главного
         r.geometry(f"+{x}+{y}")
+        sold = self.cfg.pop("sell", ""); self.cfg["cur"] = sold if sold in wishes.PAY else self.cfg.get("cur", "auto")            # раньше сферы поиска выбирали отдельно
         global W; W = self.cfg[self.wkey()]; self.game, self.seen, self.ini, self.lit = None, 0, (0, {}), None; self.h = 0; self.base = 1; self.k = self.cfg["zoom"]; self.pull = None; self.mset, self.mopen, self.fhelp, self.bopen = False, None, False, None; self.help, self.word, self.part = False, None, 0; self.view_h = self.head = self.foot = self.off = self.extra = 0; self.cut = (0, 0); self.undo, self.more, self.recent, self.full = None, False, {}, 0; self.parts, self.hover, self.tips = {}, None, {}; self.imgs, self.hits, self.stage, self.bact, self.pick = {}, [], None, None, False; self.page, self.toast = None, None; self.look, self.cam, self.sel, self.box, self.tj = "near", None, None, None, None; self.side = None; self.taken = []; self.way = 0; r.report_callback_exception = self.oops
-        try: self.files = json.load(open(os.path.join(os.path.dirname(CFG), "builds.json"), encoding="utf8"))
-        except (OSError, ValueError): self.files = {}
+        self.files = {p: f for p, f in live.read(os.path.join(os.path.dirname(CFG), "builds.json")).items() if isinstance(f, dict) and {"mark", "raw", "note"} <= f.keys() and self.whole(f["raw"])}
         self.skip, self.found, self.flvl, self.fnext = {}, set(), None, 0; self.inbox, self.upt, self.busy, self.stale, self.mx, self.born = queue.Queue(), None, False, False, None, time.time(); self.hand, self.ran, self.told = False, False, None      # нажали «Обновить»; чем это кончилось: (текст, цвет)
         self.item, self.rec, self.seq = None, None, u32.GetClipboardSequenceNumber()      # что скопировано до запуска, не трогаем
         self.pcard = None
-        self.watch, self.wcand, self.wnews = pricewatch.Watch(os.path.join(os.path.dirname(CFG), "watch.json"), lambda: self.cfg.get("league", market.LEAGUES[0][0])), None, []
+        self.watch, self.wcand, self.wnews = pricewatch.Watch(os.path.join(os.path.dirname(CFG), "watch.json"), lambda: self.cfg.get("league", market.LEAGUES[0][0]), sell=self.sell), None, []
         self.pextra, self.pfnext, self.pknown = "", 0, None; self.pkind, self.pfull, self.npull, self.cpull = {}, None, 0, 0      # вкладки «Цены»: раздел, развёрнутый список, пауза загрузки
         self.upf, self.upnews = upgrade.Finder(self.watch, os.path.join(os.path.dirname(CFG), "finds.json")), []; self.wopen, self.wadd, self.asking, self.plan, self.redo, self.seek, self.back, self.pone = None, False, None, None, None, {}, None, None      # «Слежу»: у какой вещи открыта правка; выбор вида для нового поиска; закрыть окошко ввода
         self.pc, self.lt = pricecheck.Checker(self.watch), loot.Loot(os.path.join(os.path.dirname(CFG), "loot.json"))
@@ -137,6 +137,12 @@ class App:
         ctypes.windll.dwmapi.DwmSetWindowAttribute(self.h, 33, ctypes.byref(ctypes.c_int(2)), 4)   # скруглённые углы Windows 11
         threading.Thread(target=self.hotkeys, daemon=True).start()
         self.last = time.time(); self.saved = 0; self.tr.backfill(self.log.find()); self.retire(); follow.sync(); self.follow(not os.path.exists(os.path.join(os.path.dirname(CFG), "builds.json"))); self.draw(); self.loop()
+
+    @staticmethod
+    def whole(raw):
+        """Сборка из прошлого запуска ещё читается."""
+        try: return bool(follow.make(raw))
+        except Exception: return False
 
     # --- окно: не забирает фокус у игры
     def style(self):
@@ -233,8 +239,10 @@ class App:
         f(); self.save(); self.say("Готово: " + name, back)
 
     def save_cfg(self):
-        with open(CFG + ".tmp", "w", encoding="utf8") as f: json.dump(self.cfg, f)
-        os.replace(CFG + ".tmp", CFG)                          # выключили компьютер посреди записи — старые настройки целы
+        try:
+            with open(CFG + ".tmp", "w", encoding="utf8") as f: json.dump(self.cfg, f)
+            os.replace(CFG + ".tmp", CFG)
+        except OSError: pass                                   # файл держит антивирус: окно из-за этого работать не перестаёт, запишем в следующий раз. Выключили компьютер посреди записи — старые настройки целы
 
     def oops(self, *e):
         """Ошибку в файл: окна с ошибками у помощника нет. Одна и та же подряд не повторяется."""
@@ -273,9 +281,9 @@ class App:
         c = self.tr.c; k = self.key() if c else None
         if k and self.cfg.get("autou", True) and self.upf.due(now) and c["lvl"] >= 10 and self.gear():          # сам ищет улучшения
             lvl, cap, lg, sale = c["lvl"], self.cfg.get("budget", 5) or 50, self.cfg.get("league", market.LEAGUES[0][0]), self.cfg.get("sale", "securable")
-            self.upf.start([(s["name"], market.link(s, lvl, cap, lg, sale, self.cfg.get("sell", ""))) for s, have, new, old in self.offers(k) if have], k, b_cls(k), lvl, self.gear(), self.tr.s.get("current") or "")
+            self.upf.start([(s["name"], market.link(s, lvl, cap, lg, sale, self.sell())) for s, have, new, old in self.offers(k) if have], k, b_cls(k), lvl, self.gear(), self.tr.s.get("current") or "")
         if k and self.redo and now >= self.redo[1] and not self.upf.busy and self.gear():                      # условия на «Рынке» поменяли: искать улучшение по ним сейчас, а не через 20 минут
-            n, self.redo = self.redo[0], None; J = [(s["name"], market.link(s, c["lvl"], self.cfg.get("budget", 5) or 50, self.cfg.get("league", market.LEAGUES[0][0]), self.cfg.get("sale", "securable"), self.cfg.get("sell", ""))) for s, have, *_ in self.offers(k) if have and s["name"] == n]
+            n, self.redo = self.redo[0], None; J = [(s["name"], market.link(s, c["lvl"], self.cfg.get("budget", 5) or 50, self.cfg.get("league", market.LEAGUES[0][0]), self.cfg.get("sale", "securable"), self.sell())) for s, have, *_ in self.offers(k) if have and s["name"] == n]
             if J: self.upf.start(J, k, b_cls(k), c["lvl"], self.gear(), self.tr.s.get("current") or "", True)
         changed = self.seeking(now) or changed
         with self.upf.lock: found, self.upf.news = self.upf.news, []
@@ -322,22 +330,27 @@ class App:
         if not u32.IsClipboardFormatAvailable(13): self.seq = n; return False
         try: t = self.r.clipboard_get()
         except tk.TclError: return False                      # буфер занят другой программой, попробуем через полсекунды
-        self.seq = n; w = pricewatch.offer(t)
-        if w: self.wcand = (w, now)
+        self.seq = n; w = pricewatch.offer(t) if t != self.mycopy else None; self.mycopy = None      # свою же ссылку не предлагаем
         it = pricecheck.parse(t); k = it and self.pc.check(t, it)
+        if w: self.wcand = (w, now)
+        elif it: self.wcand = None                              # предложение и цена были про прошлую вещь
+        if it and not k: self.pcard = None
         if k:                                                   # цена и, если идёт карта, запись в добычу
             r = self.pc.res[k]; en = it["base"] if r["kind"] != "ninja" else pricecheck.stack_en(it)
             nm = it["name"] if it["rar"] in ("Уникальный", "Редкий") else it["base"]
             got, _ = self.lt.add(dict(h=k, name=nm, n=it["stack"], v=r.get("value"), cls=it["cls"], en=en), self.lt.sync(self.tr.c, self.tr.s.get("current", "")), now)
             self.pcard = (k, now, got); self.lt.save()
-        return self.take(t, now) or bool(w) or bool(k)
+        got = self.take(t, now) or bool(w) or bool(k)
+        if not got and live.item(t): self.say("Вещь не опознана: сначала опознай" if it and it["unid"] else "Вещь из кампании: её цену не ищу" if it and pricecheck.kind(it) in ("gear", "base") else "Такую вещь помощник не оценивает", ms=4000)      # молчать нельзя: кажется, что копирование сломалось
+        elif t.lstrip().startswith(live.ALIEN): self.say("Помощник понимает вещи только на русском языке игры", ms=6000)
+        return got
 
     def gear(self): return self.tr.c.setdefault("gear", {}) if self.tr.c else {}
 
     def take(self, t, now):
         it = gear.parse(t)
-        if not it or not self.tr.c: return False
-        s = gear.slot(self.gear(), it, self.rec or ())
+        if not it or it.get("unid") or not self.tr.c: return False
+        s = gear.slot(self.gear(), it, self.rec or (), self.key() if self.rec is None else None)
         if self.rec is not None: self.gear()[s] = it; self.rec += [s] if s not in self.rec else []
         else: self.item = (it, s, now)
         return True
@@ -352,7 +365,10 @@ class App:
             return self.say(f"Записано: {s.lower()}", back)
         self.item = None; self.draw()
 
-    def save(self): self.tr.s["log"] = self.log.mark(); self.tr.save()
+    def save(self):
+        self.tr.s["log"] = self.log.mark()
+        try: self.tr.save()
+        except OSError: pass                                   # запишем в следующий раз
 
     def time_text(self):
         c = self.tr.c
@@ -836,7 +852,11 @@ class App:
             if p != (pick if pick in mine else max(mine, key=lambda x: self.files[x]["mark"][0])): continue
             _, b, P, t = follow.make(f["raw"]); b["note"] = f["note"]; b["path"] = p; FILE[q + "3"] = b; tv.PLANS[q + "3"] = [x[:3] for x in P if x[3] >= lvl]; TREE[q + "3"] = t
         if told is not None or first:
-            with open(os.path.join(os.path.dirname(CFG), "builds.json"), "w", encoding="utf8") as f: json.dump(self.files, f, ensure_ascii=False)
+            p = os.path.join(os.path.dirname(CFG), "builds.json")
+            try:
+                with open(p + ".tmp", "w", encoding="utf8") as f: json.dump(self.files, f, ensure_ascii=False)
+                os.replace(p + ".tmp", p)
+            except OSError: pass
         self.stage = self.page = self.cam = self.sel = None
         if isinstance(told, tuple):                                          # файл скачали ради нынешнего персонажа: сразу включаем
             c = self.tr.c; s = c if c and base(c["cls"]) else self.cfg; v = self.variant() or False; s["alt"] = 3; self.save(); self.save_cfg()
@@ -850,7 +870,8 @@ class App:
         self.cfg.setdefault("file", {})[follow.who(self.files[p]["raw"])[0]] = p; self.save_cfg(); self.flvl = None; self.follow(); self.alt(3)
 
     def copy(self, t, name):
-        self.r.clipboard_clear(); self.r.clipboard_append(t); self.say(name)
+        self.r.clipboard_clear(); self.r.clipboard_append(t); self.mycopy = t; self.say(name)
+    mycopy = None
 
     def say(self, t, undo=None, ms=None):
         self.toast, self.undo = t, undo; self.draw()
@@ -938,9 +959,11 @@ class App:
         if self.tab == "route" and self.tr.c and not self.tr.c.get("run") and self.lt.last():          # между картами: совет, если есть что сказать
             adv = loot.advise(self.lt, sorted(self.lt.maps.values(), key=lambda m: m["t"]), self.pc.tier, lambda v: self.money(v, self.watch.league()))
             if adv and adv["say"] and (adv["down"] or adv["best"] != adv["cur"]): self.mapcard(adv, False)
+        card = self.pcard and self.pcard[0] in self.pc.res; both = card and self.item and self.pcard[1] != self.item[2]      # скопировали вещь, а следом — валюту: карточки две
+        if both: self.pricecard()
         if self.item and c: self.fresh(c)
-        elif self.pcard and self.pcard[0] in self.pc.res: self.pricecard()
-        elif self.wcand: self.woffer()
+        elif card: self.pricecard()
+        if self.wcand and not (card and self.pcard[1] == self.wcand[1]) and not (self.item and self.item[2] == self.wcand[1]): self.woffer()
         tab = "route" if small else self.tab; meet = not small and not self.cfg["met"] and not c and tab == "route"
         if not small and not meet: self.about()
         if meet: self.classes() if self.pick else self.meet()
@@ -1317,8 +1340,8 @@ class App:
         lg = self.watch.league(); N = self.watch.ninja; cur = N.get((lg, "Currency")) or {}; e = cur.get("exalted")
         if not e or not e["v"]: return False
         if self.pknown is None:
-            try: self.pknown = filters.names(open(os.path.join(filters.GAME, filters.SRC), encoding="utf8").read())
-            except OSError: self.pknown = set(); return False
+            try: self.pknown = filters.names(open(os.path.join(filters.GAME, filters.SRC), encoding="utf8", errors="replace").read())
+            except OSError: return False                      # NeverSink ещё качается: посмотрим через пять минут
         rows = [(v["name"], self.watch.merge(lg, v["name"], v["v"] / e["v"])["one"]) for kind in pricewatch.TYPES for k, v in (N.get((lg, kind)) or {}).items() if not k.startswith("name:")]
         extra, st = filters.priced(rows, 1 / e["v"], self.pknown, 0.3 if self.cfg.get("fhide", True) else 0)
         if extra == self.pextra: return False
@@ -1336,7 +1359,7 @@ class App:
         return sg > 0 and not warn
 
     def fresh(self, c):
-        it, s, _ = self.item; k = self.key()
+        it, s, at = self.item; k = self.key()
         if not k: self.item = None; return
         v, sg, diff, warn = gear.compare(k, b_cls(k), max(1, c["lvl"]), self.gear(), it, s)
         def body(x, w):
@@ -1346,9 +1369,9 @@ class App:
                 t = ", ".join(d for d, u in diff if u == up)
                 if t: self.y = self.text(x, self.y, t, col, 12.5, w=w)[2] + 1
             for t in warn: self.y = self.text(x, self.y, t, GOLD, 12.5, w=w)[2] + 1
-            if self.pcard and self.pcard[0] in self.pc.res: self.y += 3; self.priceline(x, w, self.pc.res[self.pcard[0]])
+            if self.pcard and self.pcard[0] in self.pc.res and self.pcard[1] == at: self.y += 3; self.priceline(x, w, self.pc.res[self.pcard[0]])
             if self.better(): self.y = self.text(x, self.y + 3, "Через полминуты запишу её как надетую. Не надел — нажми «Не надел»", DIM, 12, w=w)[2] + 1
-            self.y += 5; self.buttons(x, (("Надел · Ctrl+F10", lambda: self.wear(True)), *((("Следить за ценой", self.track),) if self.wcand else ()), ("Не надел", lambda: (setattr(self, "wcand", None), self.wear(False))))); self.y += 24
+            self.y += 5; self.buttons(x, (("Надел · Ctrl+F10", lambda: self.wear(True)), *((("Следить за ценой", self.track),) if self.wcand and self.wcand[1] == at else ()), ("Не надел", lambda: (setattr(self, "wcand", None), self.wear(False))))); self.y += 24
         self.card(body)
 
     # --- проверка цены и добыча
@@ -1383,8 +1406,8 @@ class App:
             if it["rar"] == "Редкий" and it["base"]: self.y = self.text(x, self.y, it["base"], DIM, 12, w=w)[2] + 1
             self.priceline(x, w, r); self.y += 5
             b = []
-            if r.get("url"): b.append(("Открыть", lambda: webbrowser.open(r["url"])))
-            c = self.wcand[0] if self.wcand else (dict(kind="trade", host="www", league=None, sid=None, name=it["name"] or it["base"], url=r.get("url"), query=r["query"]) if r.get("query") else None)
+            if r.get("url"): b.append(("Открыть", lambda: self.site(r["url"], r.get("query"))))
+            c = self.wcand[0] if self.wcand and self.wcand[1] == self.pcard[1] else (dict(kind="trade", host="www", league=None, sid=None, name=it["name"] or it["base"], url=r.get("url"), query=r["query"]) if r.get("query") else None)
             if c: b.append(("Следить", lambda: (self.track(c), setattr(self, "pcard", None))))
             nxt = {"loot": ("Это затрата", "cost"), "cost": ("Не считать", "drop"), "out": ("В добычу", "loot"), None: ("В добычу", "loot")}[where]
             b.append((nxt[0], lambda: (self.lt.move(k, nxt[1], self.lt.sync(self.tr.c)), self.lt.save(), self.draw())))
@@ -1399,7 +1422,7 @@ class App:
         def now_(x, w):
             if not m:
                 self.y = self.text(x, self.y, "Сейчас не на карте", TXT, 14, True)[2] + 2
-                self.y = self.text(x, self.y, "Зайди на карту — добыча начнёт считаться. Затраты: перед картой скопируй путевой камень, табличку и фрагменты (Ctrl+C)", DIM, 12.5, w=w)[2]
+                self.y = self.text(x, self.y, "Зайди на карту — добыча начнёт считаться. Затраты: перед картой скопируй путевой камень, плитку и фрагменты (Ctrl+C)", DIM, 12.5, w=w)[2]
                 if L.next: self.y = self.text(x, self.y + 3, f"Отложено на следующую карту: {M(L.worth(L.next))}", GOLD, 12.5, w=w)[2]
                 return
             y = self.y; nm = m["n"] or m["z"]; t = max(0, m["l"] - loot.TIER0)
@@ -1508,6 +1531,32 @@ class App:
         if self.cfg.get("cur", "auto") == "auto": return lambda v: self.money(v, league) if v else "0", ""
         return lambda v: self.money(v, league).rsplit(" ", 1)[0] if v else "0", f"Цены — {'в сферах хаоса' if (u := self.money(1, league).rsplit(' ', 1)[1]) == CUR['chaos'] else 'в божественных' if u == CUR['divine'] else 'в сферах возвышения'}. "
 
+    def sell(self):
+        """За какие сферы искать на аукционе: выбор один на показ, поиск и ссылки. "" — любые."""
+        c = self.cfg.get("cur", "auto"); return c if c in wishes.PAY else ""
+
+    def pick_orb(self, k):
+        """Сменили сферы: прежние находки искали за другие — ищем заново."""
+        if k == self.cfg.get("cur", "auto"): return
+        self.cfg["cur"] = k; self.save_cfg(); self.watch.turn(); self.anew()
+
+    def anew(self):
+        """Общие условия другие — сферы, цена, строгость, лига: прежние находки и списки забываем и ищем заново."""
+        self.upf.reset(); self.upnews = []; old, self.seek = self.seek, {}
+        if self.tab == "market" and self.mopen and f"{self.key()}:{self.mopen}" in old:                 # открытая вещь: показать новое сразу
+            q = next((q for n, q in self.wants() if n == self.mopen), None)
+            if q: self.hunt(self.key(), self.mopen, q)
+        self.draw()
+
+    def wants(self):
+        c = self.tr.c; lvl = max(1, c["lvl"]) if c else 1
+        return [(s["name"], pricewatch.offer(market.link(s, lvl, self.cfg.get("budget", 5), self.watch.league(), self.cfg.get("sale", "securable"), self.sell()))["query"]) for s, *_ in self.offers(self.key())]
+
+    def site(self, url, q=None, league=None):
+        """Открыть поиск на сайте; выбраны сферы — вместе с этим условием."""
+        if q and self.sell() and wishes.sell(q) != self.sell(): url = f"{market.HOST.replace('//ru.', '//www.') if self.watch.host(q) == 'www' else market.HOST}{market.quote(league or self.watch.league())}?q={market.quote(json.dumps(wishes.pay(q, self.sell()), separators=(',', ':')))}"
+        webbrowser.open(url)
+
     def orbs(self, x, w, first, zero, on, f):
         """Ряд выбора сферы; ширина кнопки — по длине слова."""
         y, F = self.y, min(w + 8, 480); at = x - 4
@@ -1517,25 +1566,35 @@ class App:
     def paid(self, x, w, on, cap, f):
         """За какие сферы продают: уходит условием на сайт."""
         self.y = self.text(x, self.y, "Продают за сферы", DIM, 12, w=w)[2] + 1; self.orbs(x, w, "Любые", "", on, f)
+        self.low(x, w, on, cap)
+
+    def low(self, x, w, on, cap):
+        """Предел в возвышениях отсекает вещи за божественные: сказать об этом."""
         d = self.watch.rate(self.watch.league(), "divine")
         if not on and cap and d and cap < d: self.y = self.text(x, self.y + 1, f"Предел — {amount(cap)} сф., а 1 бож. = {amount(d)} сф.: вещи за божественные не попадут. Выбери «Божественные»", GOLD, 11.5, w=w)[2]
 
     def cost(self, r, lg):
         """Цена предложения так, как её поставил продавец; выбраны свои сферы — в них."""
         n, c = r.get("raw") or (None, None)
-        return f"{amount(float(n))} {CUR[c]}" if n and c in CUR and self.cfg.get("cur", "auto") == "auto" else self.money(r["v"], lg) if r["v"] else f"{amount(float(n))} {c}" if n and c else "—"
+        return f"{amount(float(n))} {CUR[c]}" if n and c in CUR and self.cfg.get("cur", "auto") in ("auto", c) else self.money(r["v"], lg) if r["v"] else f"{amount(float(n))} {c}" if n and c else "—"
 
     def curs(self, x, w, game=False):
         """В каких сферах показывать цены: выбор и нынешний курс."""
         on = self.cfg.get("cur", "auto"); lg = self.watch.league(); d, c = (self.watch.rate(lg, k, game) for k in ("divine", "chaos"))
-        self.y = self.text(x, self.y, "Показывать цены в сферах", DIM, 12, w=w)[2] + 1
-        self.orbs(x, w, "Авто", "auto", on, lambda k: (self.cfg.update(cur=k), self.save_cfg(), self.draw()))
+        self.y = self.text(x, self.y, "Цены и поиск на аукционе — в сферах", DIM, 12, w=w)[2] + 1
+        self.orbs(x, w, "Авто", "auto", on, self.pick_orb)
         r = " · ".join(f"1 {CUR[k]} = {amount(v)} сф." for k, v in (("divine", d), ("chaos", c)) if v)
         self.y = self.text(x, self.y + 1, "Курс: " + r if r else "Курс ещё загружается, пока цены в сферах возвышения", DIM, 11.5, w=w)[2]
 
+    def table(self, t):
+        """Таблица цен как при открытии: сверху, свёрнутая, ничего не раскрыто."""
+        self.pfull = None; self.show(t, None)
+
     def goback(self):
-        """Вернуться туда, где нажали: та же вкладка, тот же раздел, то же место списка."""
-        t, y, self.pfull, m = self.back; self.show(t, None); self.mopen = m; self.draw()
+        """Вернуться туда, где нажали. Цены — к таблице с начала, рынок — к той же вещи."""
+        t, y, _, m = self.back
+        if t != "market": return self.table(t)
+        self.show(t, None); self.mopen = m; self.draw()
         if self.full: self.cv.yview_moveto(y / max(1, self.full)); self.pins()
 
     def track(self, c=None, name=None):
@@ -1747,12 +1806,12 @@ class App:
                 if e["err"]: self.y = self.text(x, self.y, e["err"], RED if v is None else DIM, 12, w=w)[2] + 1
                 if e.get("url"): self.zone(x - 6, y - 2, x + w - 30, self.y, lambda: webbrowser.open(e["url"]), "Открыть на сайте")
                 if e["kind"] == "trade" and e.get("query"):
-                    on = self.wopen == e["id"]; T = [n + (f" {say}" if v is not None else "") for _, n, u, v, how, say in wishes.rows(e["query"])]
+                    on = self.wopen == e["id"]; T = [n + (f" {say}" if v is not None else "") for _, n, u, v, how, say in wishes.rows(W_.eff(e))]
                     if T and not on: self.y = self.text(x, self.y + 1, ", ".join(T[:4]) + (f" и ещё {len(T) - 4}" if len(T) > 4 else ""), DIM, 12, w=w)[2]
                     if on:
                         put = lambda n: (W_.edit(e["id"], n), self.draw()); b = [("Готово", lambda: (setattr(self, "wopen", None), self.draw()))]
                         if e.get("first") and e["first"] != e["query"]: b.append(("Вернуть как было", lambda: put(e["first"])))
-                        self.tuner(x, w, e["query"], put, v, b, show=lambda x, w: self.lots(x, w, e, 6) if e.get("got") is not None or not e["last"] else None)
+                        self.tuner(x, w, W_.eff(e), put, v, b, show=lambda x, w: self.lots(x, w, e, 6) if e.get("got") is not None or not e["last"] else None)
                     else: self.y += 4; self.flow(x, w, [("Изменить условия", lambda: (setattr(self, "wopen", e["id"]), self.draw()))], 24)
                     if not on and e.get("got") is not None: self.lots(x, w, e, 2)
                 self.y += 6; y = self.y; t = e["target"]
@@ -1794,7 +1853,7 @@ class App:
         R = [(k, self.watch.rate(lg, k, game)) for k in CUR]; e = next((e for e in self.watch.items if e["kind"] == "ninja" and e.get("en") == en and e["league"] == lg), None)
         self.y = self.text(x + 8, self.y, " = ".join(f"{amount(v / r)} {CUR[k]}" for k, r in R if r), GOLD, 12, w=w - 8)[2] + 4
         def add(): e = self.watch.add(dict(kind="ninja", en=en, name=ru, league=lg)); self.watch.kick(); self.say(f"Слежу: {cut(ru, 40)}", lambda: (self.watch.drop(e["id"]), self.untoast(), self.draw()))
-        close = ("Закрыть", lambda: (setattr(self, "pone", None), self.draw()))
+        close = ("‹ К таблице", lambda: self.table(self.tab))
         self.flow(x + 8, w - 8, [("Не следить", lambda: (self.watch.drop(e["id"]), self.draw())), ("Мои цены", self.follow_price(en, ru)), close] if e else [("Следить за ценой", add), close], 24); self.y += 8
 
     def follow_price(self, en, ru): return lambda: self.track(dict(kind="ninja", en=en, name=ru))
@@ -1812,7 +1871,7 @@ class App:
         def rows(kind):
             if kind == "items":
                 l = sorted((r for r in list(self.pc.res.values()) if r.get("url") and r["kind"] not in ("ninja", "uncut") and r["state"] in ("ok", "none")), key=lambda r: -r["ts"])
-                return [(r["it"]["name"] or r["it"]["base"], r.get("value"), f"от {self.money(r['low'], self.watch.league())}" if r.get("low") is not None else "не продают", DIM, lambda u=r["url"]: webbrowser.open(u), "Открыть на сайте игры") for r in l] or None
+                return [(r["it"]["name"] or r["it"]["base"], r.get("value"), f"от {self.money(r['low'], self.watch.league())}" if r.get("low") is not None else "не продают", DIM, lambda r=r: self.site(r["url"], r.get("query")), "Открыть на сайте игры") for r in l] or None
             if not T: return None
             f = lambda n: f"{n / 1e6:.1f} млн".replace(".", ",") if n >= 1e6 else f"{n / 1e3:.0f} тыс." if n >= 1e4 else f"{n:,}".replace(",", " ")
             l = [(en, *v) for en, v in T[0].items() if (exchange.KIND.get(en) if exchange.KIND.get(en) in known else "") == kind]
@@ -1877,7 +1936,7 @@ class App:
             self.buttons(x, (("Готово" if on else "Записать надетое", rec),)); self.y += 24
         if not g or self.rec is not None: self.card(how)     # пока вещей нет, это главное на экране, потом уходит вниз
         if not g: return
-        bad = gear.wrong(key, g); weak = gear.holes(g, cls, key, lvl, c["done"], self.pen(c)); tip, lack = gear.attribute(g, cls, key, lvl); side = gear.detour(key, lvl, g, cls, c["done"], self.pen(c))
+        bad = gear.wrong(key, g); weak = gear.holes(g, cls, key, lvl, c["done"], self.pen(c)); tip, lack = gear.attribute(g, cls, key, lvl, self.took(), (c.get("attr") or {}).get(key)); side = gear.detour(key, lvl, g, cls, c["done"], self.pen(c))
         def todo(x, w):
             self.y = self.text(x, self.y, "Что подтянуть", TXT, 14, True)[2] + 3
             for t, col in ([(bad, RED)] if bad else []) + [(t, GOLD) for _, t in weak[:5]] + ([(side[1] + ", в древе показан зелёным", OK)] if side else []) + [(tip, TXT)]:
@@ -1958,10 +2017,28 @@ class App:
     def paint(self, q=2):
         a, b, c, d = self.box; s = self.steps(); p = self.cur_step(); ids = lambda l: {n[0] for t in l for n in t}; T = self.took()
         old, now, later = (ids(s[:p]), [n[0] for n in s[p]], ids(s[p + 1:])) if T is None else (T, [n[0] for n in s[p] if n[0] not in T], ids(s) - T - ids(s[p:p + 1]))
-        self.shot = ImageTk.PhotoImage(tv.draw(c - a, d - b, self.cam, self.acc, old, now, later, self.sel, self.k, q, self.side[0] if self.side else ()), master=self.r)
+        self.shot = ImageTk.PhotoImage(tv.draw(c - a, d - b, self.cam, self.acc, old, now, later, self.sel, self.k, q, self.side[0] if self.side else (), {i: v[0] for i, v in self.marks.items()}), master=self.r)
         self.cv.itemconfig(self.pane, image=self.shot)
 
+    marks = {}
+    def attr_of(self, key):
+        """Что брать в каждом узле «+5 к характеристике»: {узел: (характеристика, почему)}. Совет для взятого узла запоминаем: новые вещи не должны менять прошлое."""
+        c = self.tr.c or {}; T = self.took(); lvl = max(1, c.get("lvl", 1)); mine = c.setdefault("attr", {}).setdefault(key, {}) if c else {}; own = {i: k for i, k in mine.items() if k in gear.ATTR}
+        P = gear.picks(key, b_cls(key), lvl, c.get("gear"), T, own); on = {q[0] for q in tv.PLANS.get(key, ()) if q[1] <= lvl} if T is None else T
+        for i, (k, _) in P.items():
+            if T is not None and i in on and i not in mine and i in self.marks and self.mkey == (key, self.tr.s.get("current")): mine[i] = self.marks[i][0]; P[i] = mine[i], P[i][1]
+        return P
+    mkey = None
+
+    def set_attr(self, key, i, k):
+        """Игрок взял не то, что советовали: дальше считаем от его выбора. Повторное нажатие возвращает совет."""
+        mine = self.tr.c.setdefault("attr", {}).setdefault(key, {})
+        if mine.get(i) == k: mine.pop(i)
+        else: mine[i] = k
+        self.save(); self.draw()
+
     def map(self, key):
+        self.marks = self.attr_of(key); self.mkey = key, self.tr.s.get("current")
         s = self.steps()
         if not s:
             def no(x, w): self.y = self.text(x, self.y, "Порядок восхождения — во вкладке «Список»", DIM, 12.5, w=w)[2]
@@ -1980,21 +2057,33 @@ class App:
         self.y += H + 8
         if n > 1: self.row = [[self.y] * (n - 1) + [y0], self.y]; self.runs.append(self.cols)
         if self.sel:
-            n = tv.NODES[self.sel]; mine = next((q for t in s for q in t if q[0] == self.sel), None)
+            nd = tv.NODES[self.sel]; mine = next((q for t in s for q in t if q[0] == self.sel), None)
             def info(x, w):
-                self.text(x + w, self.y + 1, f"~{mine[1]} ур." if mine else "не в сборке", OK if mine else DIM, 12, anchor="ne"); self.y = self.text(x, self.y, n[3], TXT, 13.5, True, w - 84)[2] + 1
-                if n[4]: self.y = self.text(x, self.y, n[4], DIM, 12, w=w)[2]
+                self.text(x + w, self.y + 1, f"~{mine[1]} ур." if mine else "не в сборке", OK if mine else DIM, 12, anchor="ne"); self.y = self.text(x, self.y, nd[3], TXT, 13.5, True, w - 84)[2] + 1
+                if nd[4]: self.y = self.text(x, self.y, nd[4], DIM, 12, w=w)[2]
+                m = self.marks.get(self.sel)
+                if m:
+                    self.y = self.text(x, self.y + 3, f"Бери {gear.ACC[m[0]]}", tv.ATTR[m[0]][1], 14, True, w)[2]; self.y = self.text(x, self.y, m[1][:1].upper() + m[1][1:], DIM, 12, w=w)[2]
+                    if self.tr.c:
+                        self.y = self.text(x, self.y + 4, "Взял другое? Нажми что, и дальше посчитаю от этого:", DIM, 12, w=w)[2] + 3; i = self.sel
+                        self.buttons(x, tuple(((("✓ " if m[0] == k else "") + tv.WORDS[k].capitalize()), lambda k=k: self.set_attr(key, i, k)) for k in gear.ATTR)); self.y += 24
             self.card(info)
         def side(): self.cam = tv.fit(self.side[0], self.box[2] - self.box[0], self.box[3] - self.box[1], .008 * self.k, .13 * self.k); self.paint()
         def now(x, w):
             near, far = step[0][1], step[-1][1]; when = f"{near} ур." if near == far else f"{near}–{far} ур."; T = self.took(); done = far < lvl if T is None else all(q[0] in T for q in step); on = near <= lvl <= far if T is None else not done and (self.page is None or p == next((i for i, q in enumerate(s) if any(n[0] not in T for n in q)), -1))
             self.text(x + w, self.y + 1, f"шаг {p + 1} из {len(s)} · {when}", OK if on else DIM, 12, anchor="ne")
             self.y = self.text(x, self.y, "Бери сейчас" if on else "Уже взято" if done else "Дальше", GOLD, 12, True)[2] + 1
-            small = tv.names(step); st = step[-1][2]
+            mk = {i: v[0] for i, v in self.marks.items()}; small = tv.names(step, mk); st = step[-1][2]
             if small and tv.big(step[-1][0]): self.y = self.text(x, self.y, small, TXT, 12.5, w=w)[2] + 1
             self.y = self.text(x, self.y, (last[3] if tv.big(step[-1][0]) else small) + (f" · набор {st}" if st else ""), self.acc, 15, True, w)[2]
             if last[4] and tv.big(step[-1][0]): self.y = self.text(x, self.y, last[4], DIM, 12, w=w)[2]
-            if any(tv.NODES[q[0]][2] == "a" for q in step): self.y = self.text(x, self.y + 2, gear.attribute(g, b_cls(key), key, max(1, lvl))[0], TXT if g else DIM, 12, w=w)[2]
+            why_ = {}; left = [q[0] for q in step if T is None or q[0] not in T]
+            for q in step:
+                if q[0] in self.marks: k, t = self.marks[q[0]]; e = why_.setdefault(k, [[], t]); e[0].append(str(left.index(q[0]) + 1)) if on and q[0] in left else None
+            if why_: self.y += 4
+            for k, (ns, t) in why_.items():                      # какой узел чем взять и зачем: номера те же, что на древе
+                y = self.y; self.pic(x, y + 1, "box", 15, 15, tv.ATTR[k][1], 7); self.text(x + 7.5, y + 8, tv.ATTR[k][0], tv.BACK, 11, True, anchor="center")
+                self.y = self.text(x + 22, y, f"В «+5 к характеристике»{' №' + ', '.join(ns) if ns else ''} бери {gear.ACC[k]}: {t}", TXT, 12.5, w=w - 22)[2] + 3
             no = gear.idle(last, g)
             if no: self.y = self.text(x, self.y + 2, no, RED, 12, w=w)[2]
             if self.side: y = self.y + 2; self.y = self.text(x, y, self.side[1] + " (зелёный)", OK, 12, w=w)[2]; self.zone(x - 6, y, x + w + 6, self.y, side)
@@ -2002,7 +2091,12 @@ class App:
         def key_(x, w):
             for t, col, o in (("взято", self.acc, 0), ("сейчас, по номерам", GOLD, 66), ("потом", tv.mix(self.acc, tv.BACK, .45), 214)): self.pic(x + o, self.y + 4, "ring" if t == "потом" else "box", 10, 10, col, 5); self.text(x + o + 15, self.y, t, DIM, 11.5)
             self.y += 14
-        def legend(x, w): key_(x, w); self.y = self.text(x, self.y + 4, " ".join(filter(None, ("Взятые узлы посчитаны по уровню." if self.took() is None else "Взятые узлы помощник видит сам, по журналу игры.", "Тяни мышью, приближай колесом.", PART_TREE.get(key)))), DIM, 11.5, w=w)[2]
+        def dots(x, w):
+            if self.look == "asc" or not self.marks: return
+            self.y += 4; o = 0
+            for k, (_, col) in tv.ATTR.items(): self.pic(x + o, self.y + 4, "box", 10, 10, col, 5); self.text(x + o + 15, self.y, "+5 " + tv.WORDS[k], DIM, 11.5); o += 78 + 14 * (k == "dex")
+            self.y += 14
+        def legend(x, w): key_(x, w); dots(x, w); self.y = self.text(x, self.y + 4, " ".join(filter(None, ("Взятые узлы посчитаны по уровню." if self.took() is None else "Взятые узлы помощник видит сам, по журналу игры.", "Тяни мышью, приближай колесом.", PART_TREE.get(key)))), DIM, 11.5, w=w)[2]
         if n > 1: self.card(legend)
         else: legend(P + 4, W - 2 * P - 8); self.y += 8
 
@@ -2034,7 +2128,7 @@ class App:
         for n, s in enumerate(market.slots(key, lvl)):
             m = self.mine_slot(s); old = was.get(s["name"]); new = not m[1] if m else old is None or lvl - old >= 8
             f = market.refine(s, self.cfg.get("strict", 1), m and m[0]["st"], bool(m and m[1]), lack, cap); own = self.own().get(f"{key}:{s['name']}")
-            if own and own.get("q"): f["q"] = market.mine(own, lvl, self.cfg.get("budget", 5), self.cfg.get("sell", "")); f["own"] = True      # правил сам: живёт, пока не сбросит
+            if own and own.get("q"): f["q"] = market.mine(own, lvl, self.cfg.get("budget", 5), self.sell()); f["own"] = True      # правил сам: живёт, пока не сбросит
             elif own and abs(own["lvl"] - lvl) < 6: f = market.tune(f, own["v"]); f["own"] = True      # свой фильтр живёт, пока уровень почти тот же
             rank = 0 if bad_weapon(key, g, s) else 1 if m and not m[1] else 2 if not m and g else 3
             out.append((not new, rank, n, f, m, old))
@@ -2044,28 +2138,29 @@ class App:
 
     def set_own(self, key, s, q):
         """Свой поиск для этой вещи. Его же возьмёт и помощник, когда сам ищет улучшения."""
-        p = (((q["query"].get("filters") or {}).get("trade_filters") or {}).get("filters") or {}).get("price"); cap = market.price(self.cfg.get("budget", 5), self.cfg.get("sell", ""))
-        self.own()[f"{key}:{s['name']}"] = {"lvl": max(1, self.tr.c["lvl"]) if self.tr.c else 1, "q": q, "cap": (p or {}) == cap}
+        p = (((q["query"].get("filters") or {}).get("trade_filters") or {}).get("filters") or {}).get("price"); cap = market.price(self.cfg.get("budget", 5), self.sell())
+        self.own()[f"{key}:{s['name']}"] = {"paid": wishes.sell(q) != self.sell(), "lvl": max(1, self.tr.c["lvl"]) if self.tr.c else 1, "q": q, "cap": (p or {}) == cap}
         who = self.tr.s.get("current") or ""; self.upf.drop(s["name"], who); self.upnews = [f for f in self.upnews if f.get("search") != s["name"]]; self.redo = (s["name"], time.time() + 25)
         self.hunt(key, s["name"], q); self.keep()
 
     # «Рынок»: что продают по этим условиям прямо сейчас
     def hunt(self, key, name, q, wait=2):
         """Поставить поиск: начнётся, когда игрок закончит нажимать. Прежний ответ для других условий уже не нужен."""
-        self.seek[f"{key}:{name}"] = dict(kind="trade", host="ru", league=self.cfg.get("league", market.LEAGUES[0][0]), sid=None, name=name, url=None, query=q, after=time.time() + wait, last=0, err="", hist=[])
+        self.seek[f"{key}:{name}"] = dict(kind="trade", paid=True, host="ru", league=self.cfg.get("league", market.LEAGUES[0][0]), sid=None, name=name, url=None, query=q, after=time.time() + wait, last=0, err="", hist=[])
 
     def seeking(self, now):
         new = False
         for e in list(self.seek.values()):
-            if not e.get("busy") and now >= e["after"]: e["busy"] = True; threading.Thread(target=self.watch.check, args=(e,), daemon=True).start()
-            if e["last"] and not e.get("shown"): e["shown"] = new = True
+            if e.get("busy") and e["err"] in pricewatch.SOON and e["last"] and now > e["last"] + pricewatch.EVERY: e["busy"] = False      # нет связи или сайт просил подождать
+            if not e.get("busy") and now >= e["after"]: e["busy"] = True; e["last"] = 0; threading.Thread(target=self.watch.check, args=(e,), daemon=True).start()
+            if e["last"] and e.get("shown") != e["last"]: e["shown"] = e["last"]; new = True
         return new and self.tab == "market"
 
     def lots(self, x, w, e, top=5):
         """Найденные вещи: подходящие и похожие."""
         got, near = e.get("got"), e.get("near")
         if got is None and not e.get("last"): self.y = self.text(x, self.y + 4, "Ищу на аукционе по этим условиям…", GOLD, 12.5, w=w)[2] + 2; return
-        if e.get("err") and not got and not near: self.y = self.text(x, self.y + 4, e["err"][:1].upper() + e["err"][1:] + ". Убавь числа или убери условие", DIM, 12.5, w=w)[2] + 2; return
+        if e.get("err") and not got and not near: self.y = self.text(x, self.y + 4, e["err"][:1].upper() + e["err"][1:] + ("" if e["err"] in pricewatch.SOON else ". Убавь числа или убери условие"), DIM, 12.5, w=w)[2] + 2; return
         two = w > 640 and got and near; X, F, y0, low = x, w, self.y, 0; w = w / 2 - 10 if two else w
         for t, L, url, col in (("Подходят" + (f" · продают {e['total']}" if e.get("total") else ""), got, e.get("url"), OK), ("Похожие: чуть слабее или без одного-двух свойств", near, e.get("nurl"), GOLD)):
             if not L: continue
@@ -2084,15 +2179,19 @@ class App:
     def keep(self): self.save() if self.tr.c else self.save_cfg(); self.draw()
 
     def market(self, key):
-        c = self.tr.c; lvl = max(1, c["lvl"]) if c else 1; cap = self.cfg.get("budget", 5); lg = self.cfg.get("league", market.LEAGUES[0][0]); strict, sale = self.cfg.get("strict", 1), self.cfg.get("sale", "securable"); sell = self.cfg.get("sell", "")
+        c = self.tr.c; lvl = max(1, c["lvl"]) if c else 1; cap = self.cfg.get("budget", 5); lg = self.cfg.get("league", market.LEAGUES[0][0]); strict, sale = self.cfg.get("strict", 1), self.cfg.get("sale", "securable"); sell = self.sell()
         names = dict(market.LEAGUES)
-        def put(k, v): self.cfg[k] = v; self.save_cfg(); self.draw()
+        def put(k, v):
+            if self.cfg.get(k, {"budget": cap, "strict": strict, "sale": sale, "league": lg}[k]) == v: return
+            self.cfg[k] = v
+            if k == "league": self.pc.res.clear(); self.pcard = None; self.pfnext = 0; self.cfg["ftime"] = 0; self.watch.kick()      # цены другой лиги
+            self.save_cfg(); self.anew()
         def setup(x, w):
             y = self.y; self.text(x + w, y + 2, "свернуть" if self.mset else "настроить", self.acc, 12, anchor="ne"); self.y = self.text(x, y, plan(key)["name"], TXT, 14, True, w - 80)[2] + 1
             line = " · ".join((f"до {lvl} ур.", (f"цена до {cap} {CUR[sell or 'exalted']}" if cap else "любая цена") + (f", только за {dict(exalted='возвышения', divine='божественные', chaos='хаос')[sell]}" if sell else ""), dict(market.STRICT)[strict], names.get(lg, lg)))
             self.y = self.text(x, self.y, line, DIM, 12, w=w)[2]; self.zone(x - 6, y - 6, x + w + 12, self.y + 6, lambda: (setattr(self, "mset", not self.mset), self.draw()))
-            if not self.mset: return
-            self.y += 8; self.paid(x, w, sell, cap, lambda k: put("sell", k)); self.y += 6
+            self.y += 8; self.curs(x, w); self.low(x, w, sell, cap); self.y += 6
+            if not self.mset: self.y -= 4; return
             for t, k, l, v in ((f"Цена не выше, в {dict(divine='божественных', chaos='сферах хаоса').get(sell, 'сферах возвышения')}", "budget", [(str(b) if b else "любая", b) for b in market.BUDGET], cap), ("Строгость: мало вещей — ставь мягче, много хлама — строже", "strict", [(n, q) for q, n in market.STRICT], strict),
                                ("Покупка: только мгновенный выкуп или ещё и обмен при встрече", "sale", [(n, q) for q, n in market.SALE], sale), ("Лига", "league", [(n.replace(" 1.0", "").replace(" лига", ""), q) for q, n in market.LEAGUES], lg)):
                 self.y = self.text(x, self.y, t, DIM, 12, w=w)[2] + 2; self.chips([(n, q == v, self.acc if q == v else TXT, lambda k=k, q=q: put(k, q)) for n, q in l], x - 4, w + 8, 26, 12.5); self.y += 6

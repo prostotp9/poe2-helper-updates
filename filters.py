@@ -81,7 +81,7 @@ def auto(cls, out=None, extra=""):
         if os.path.exists(p) and open(p, encoding="utf8").read() == s: return False
         with open(p, "w", encoding="utf8", newline="\n") as h: h.write(s)
         return True
-    except (OSError, KeyError): return False
+    except (OSError, KeyError, ValueError): return False
 
 
 if __name__ == "__main__": print("\n".join(make(*sys.argv[1:2])))

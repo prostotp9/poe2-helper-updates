@@ -49,6 +49,7 @@ def fresh(cat, lvl=None):
 def num(t):
     """Что вписал игрок: «50» — от 50, «до 80», «50-80», пусто — любое. (от, до) или None, если не понял."""
     t = t.lower().replace(",", ".").replace("%", "").replace("+", "").strip()
+    t = re.sub(r"(?<=\d)[ \u00a0](?=\d{3}(?!\d))", "", t)                         # «1 500»
     if not t or t == "любое": return None, None
     m = re.fullmatch(r"(?:от\s*)?(-?\d+(?:\.\d+)?)(?:\s*(?:-|–|—|\.\.|до)\s*(-?\d+(?:\.\d+)?))?", t)
     if m: a, b = float(m[1]), float(m[2]) if m[2] else None
@@ -115,7 +116,7 @@ def rows(q):
     for k, v in ((f.get("equipment_filters") or {}).get("filters") or {}).items():
         if isinstance(v, dict) and ("min" in v or "max" in v): e = EQ.get(k, (k, "")); out.append((("eq", k), *e, *val({"value": v}, e[1])))
     for i, g in enumerate(q.get("stats") or []):
-        few = g.get("type") == "count" and (g.get("value") or {}).get("min", 0) < len(g["filters"])
+        few = g.get("type") == "count" and (g.get("value") or {}).get("min", 0) < len(g.get("filters") or [])
         for j, s in enumerate(g.get("filters") or []):
             if s.get("disabled") or g.get("disabled"): continue
             n, u = NAME.get(s["id"], ("свойство с сайта", "")); u = ("%" if "#%" in n else "") if u is None else u
@@ -171,7 +172,7 @@ def cap(q, v):
 
 def more(q):
     """Что ещё можно добавить: [(номер, минимум, название)]. Только то, чего в поиске нет и что бывает на такой вещи."""
-    have = {s["id"] for g in q["query"].get("stats") or [] for s in g["filters"]}; cat = ((((q["query"].get("filters") or {}).get("type_filters") or {}).get("filters") or {}).get("category") or {}).get("option") or ""
+    have = {s["id"] for g in q["query"].get("stats") or [] for s in g.get("filters") or []}; cat = ((((q["query"].get("filters") or {}).get("type_filters") or {}).get("filters") or {}).get("category") or {}).get("option") or ""
     return [(i, v, NAME[i][0]) for i, v, w in MORE if i not in have and (w is None or not cat or cat.startswith(w))]
 
 
@@ -180,6 +181,7 @@ def like(text, sale="securable", lvl=None):
     it = pricecheck.parse(text)
     if not it or pricecheck.kind(it) not in ("gear", "unique"): return None
     q = pricecheck.query(it)
+    if not q: return None
     for g in q["query"]["stats"]:                             # целые числа легче читать и менять
         for f in g["filters"]:
             v = f.get("value") or {}
